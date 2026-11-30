@@ -1,9 +1,11 @@
 import type { GameDifficulty } from "../../types/progress";
+import { ARCADE_TITLES } from "./arcadeTitles";
 
 export interface CatalogEntry {
   readonly id: string;
   readonly title: string;
-  readonly kind: "game" | "experiment";
+  /** "arcade" entries live in `ARCADE_GAMES` (the Games section), never in a world's entries. */
+  readonly kind: "game" | "experiment" | "arcade";
   readonly path: string;
   readonly summary: string;
   readonly difficulty: GameDifficulty;
@@ -1215,9 +1217,12 @@ export function getPlayableGameIds(): string[] {
 }
 
 export function findCatalogEntry(id: string): CatalogEntry | undefined {
-  return PHYSICS_WORLDS.flatMap((world) => world.entries).find(
-    (entry) => entry.id === id,
-  );
+  const entry = PHYSICS_WORLDS.flatMap((world) => world.entries).find((candidate) => candidate.id === id);
+  if (entry) {
+    return entry;
+  }
+  const title = ARCADE_TITLES[id];
+  return title ? { id, title, kind: "arcade", path: `/games/${id}`, summary: "", difficulty: "Beginner", topics: [] } : undefined;
 }
 
 /** Every catalog entry that teaches the given topic. */

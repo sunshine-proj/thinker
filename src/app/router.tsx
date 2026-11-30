@@ -93,6 +93,8 @@ const PlaygroundGameRoute = lazy(() => import("../features/playground-games/Play
 const LiveGameRoute = lazy(() => import("../features/live-games/LiveGameRoute").then((module) => ({ default: module.LiveGameRoute })));
 const ThoughtExperimentsPage = lazy(() => import("../features/thought-experiments/ThoughtExperimentsPage").then((module) => ({ default: module.ThoughtExperimentsPage })));
 const ThoughtExperimentRoute = lazy(() => import("../features/thought-experiments/ThoughtExperimentRoute").then((module) => ({ default: module.ThoughtExperimentRoute })));
+const GamesHubPage = lazy(() => import("../features/arcade/GamesHubPage").then((module) => ({ default: module.GamesHubPage })));
+const ArcadeGameRoute = lazy(() => import("../features/arcade-games/ArcadeGameRoute").then((module) => ({ default: module.ArcadeGameRoute })));
 const KnowledgeBasePage = lazy(() => import("../features/knowledge-base/KnowledgeBasePage").then((module) => ({ default: module.KnowledgeBasePage })));
 const KnowledgeEntryPage = lazy(() => import("../features/knowledge-base/KnowledgeEntryPage").then((module) => ({ default: module.KnowledgeEntryPage })));
 const LabRoute = lazy(() => import("../features/experiments/labs/LabRoute").then((module) => ({ default: module.LabRoute })));
@@ -111,6 +113,8 @@ export const router = createBrowserRouter([
     element: <AppShell />,
     children: [
       { index: true, element: <HomePage /> },
+      { path: "games", element: <GamesHubPage /> },
+      { path: "games/:gameId", element: <ArcadeGameRoute /> },
       { path: "worlds", element: <PhysicsWorldsPage /> },
       {
         path: "worlds/mechanics/projectile-master",

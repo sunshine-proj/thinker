@@ -66,6 +66,7 @@ export function startProgressSync(target: Window = window): () => void {
   const unsubscribe = useProgressStore.subscribe((state, previous) => {
     if (
       state.results !== previous.results ||
+      state.levelResults !== previous.levelResults ||
       state.experiments !== previous.experiments ||
       state.achievements !== previous.achievements
     ) {

@@ -9,6 +9,7 @@ import { StarRating } from "../../game-engine/components/StarRating";
 import { bestStarsByGame } from "../../game-engine/scoring/stars";
 import { useLearnerPreferences } from "../../services/preferences";
 import { useProgressStore } from "../../store/progressStore";
+import { StickerAlbum } from "../arcade/StickerAlbum";
 
 function formatDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString(undefined, {
@@ -64,6 +65,8 @@ export function ProfilePage() {
           </p>
         </>
       )}
+
+      {status === "ready" && <StickerAlbum />}
 
       <section aria-labelledby="preferences-title" className="world-section">
         <h2 id="preferences-title">How the app talks to you</h2>

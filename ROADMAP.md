@@ -254,3 +254,160 @@ Most games are slider-and-submit rounds. That works for learning, but it is not 
 
 - [ ] 166. Playtest the playground games with pupils aged 8–12, using [docs/PLAYTEST.md](./docs/PLAYTEST.md).
 - [ ] 167. Run the manual accessibility checks on the playground games (keyboard only, screen reader, colour-blindness simulator).
+
+## Phase 10: Games Arcade
+
+**Goal:** give the app a real games section. The games should be beautiful and full of character, so that children aged about 7–12 pick them for fun and learn the physics as a side effect. Each game is placed in a new top-level **Games** section and also on the page of every physics topic it teaches.
+
+### Why the Phase 9 games still feel dry
+
+The physics in Phase 9 is right, but the games sit inside the same page as the labs (`LiveGamePage`). The canvas is surrounded by sliders, measurement grids and long text, the art is flat shapes, there are no characters, and each game has only three levels. Children can only find the games through the Physics Worlds, which are laid out like a syllabus. Phase 10 fixes the frame first (10.1) and then builds new games inside it.
+
+### Design bar for every arcade game
+
+- **Play first, numbers later.** The stage fills the screen. There are no sliders during play: you drag, swipe, tap, hold or tilt. A "How it works" panel shows the numbers, the formula and the graph after a level, or whenever the player opens it.
+- **The physics decides.** Every win and every failure comes from a tested model in `src/physics`, with a fixed time step on `SimulationEngine`. Exaggerations needed to make something visible (time scale, sizes) are shown on screen and documented, and are never presented as real.
+- **Predict, disguised as play.** Before the big moment the player places a "guess marker" (where will it land, which tower falls first). A good guess earns a bonus star.
+- **Juice and character.** An original cast of characters, animated sprites, parallax backgrounds, particles, squash and stretch, small screen shakes, music and sound effects. Every effect has a reduced-motion version, and colour is never the only signal.
+- **Short and replayable.** A level lasts 30–90 seconds. Each game has 10–15 levels on a small illustrated level map, with stickers to collect and an optional "hard mode" that brings in the real numbers.
+- **Readable for 7-year-olds.** Short sentences, icons, a "read it to me" option (speech synthesis) and no reading needed during play.
+- **Same standards as before:** offline, keyboard and touch, catalog entry with PRD topics, a test that every level can be won and that each failure state can happen, and each game in its own lazily loaded chunk within the 60 kB gzip budget, art included.
+
+### 10.1 Foundations: the Games section and the arcade shell
+
+**Status (2026-11-30):** 168–174 are done, along with **187 Kingfisher Dive**, built as the pilot game that tests the shell. Where the work differs from the plan:
+
+- **168:** the hub also lists the 30 Phase 9 playground games (marked "Playground"), so it is not nearly empty before the new games exist. They still open on their current pages until task 213 moves them into the shell. Filters are kept in the address (`/games?world=optics`).
+- **169:** arcade games are a separate list, `ARCADE_GAMES` in `src/data/games/arcadeCatalog.ts` (catalog kind `arcade`), not entries in `PHYSICS_WORLDS`. This keeps the world maps, "complete every game" achievements and world progress unchanged. `findCatalogEntry` finds arcade games too. The strips (`PlayGameStrip`) show both arcade and playground games.
+- **170:** the HUD is drawn as accessible HTML on top of the stage, not painted into the canvas, so screen readers can read it. Games draw on a fixed 960 × 540 stage and the shell scales it. The prediction step is built in: a game can ask for a guess marker before the level, and a good guess earns a bonus star. On screens narrower than 700 px, the title, level map, results and pause panels sit below the picture instead of covering it.
+- **171:** art is data (`ArtPart` lists) drawn both on canvas and as SVG, so the game cards, stickers and characters use the same art as the games. The arcade palette is new (`art/themes.ts`) instead of an extension of `scenery.ts`, and a test checks every label colour pair for contrast.
+- **173:** a "Read it to me" button (speech synthesis) reads goals and results aloud. Games can send sound events from their pure step function; the shell plays each one once.
+- **174:** won levels are saved as ordinary game results with the id `<game>@<level>`, and skipped levels as "abandoned". This means IndexedDB and Supabase sync needed no schema change. The store keeps them in `levelResults`, apart from `results`, so they never count as extra games. Lost tries towards "skip this level" are counted only within the current visit. The daily-challenge reward is a daily sticker for each day the daily challenge was done, plus a new "Arcade explorer" challenge (win three arcade levels).
+- **Performance:** first-visit scripts are 129.4 of the 130 kB gzip budget (127.2 kB before this work). About 1 kB is new code in the catalog and store; the rest comes from the build now splitting the first-visit code into four chunks instead of two. Task 216 should deal with this before more games are added.
+
+- [x] 168. **Games section.** Add a "Games" item to `PRIMARY_NAVIGATION` with the route `/games`. The hub has big illustrated game cards, a "Continue playing" row, a featured game of the week, and filters by world, topic, age and play time. Classic games and labs stay in Physics Worlds.
+- [x] 169. **Games on topic pages.** Add an `arcade` entry type to the catalog, linked to `PHYSICS_TOPICS`. Each world page and each Knowledge Base topic page (`KnowledgeEntryPage`) shows a "Play a game about this" strip. A test checks that every arcade game appears in `/games`, on its world page and on every topic page it is tagged with.
+- [x] 170. **Arcade shell (`src/game-engine/arcade`).** A full-screen, landscape-friendly stage with an in-canvas HUD (score, stars, lives, pause), a title screen, a level map, a pause menu, a results screen with a celebration, and the "How it works" panel. It runs on `SimulationEngine` with a fixed step, cleans up on unmount, and offers a fullscreen and orientation hint on phones.
+- [x] 171. **Art kit (`src/game-engine/arcade/art`).** Vector sprites drawn in code (no large image files), a sprite animation and tweening helper, parallax layers, a particle system, camera pan, zoom and shake, and day, night, space and underwater themes. It extends the palette in `scenery.ts`, is checked for contrast, and includes a reduced-motion version of every effect.
+- [x] 172. **Cast of characters.** Four original hosts who appear across the games and in the Games hub, each with idle, happy, surprised and "oops" animations: Pip the robot inventor, Nova the space fox, Bubbles the octopus scientist and Ember the little dragon. Each world has one host who introduces its games in one or two spoken or written lines.
+- [x] 173. **Music and sound.** Short music loops and a sound-effect kit made with Web Audio, so they work offline with no audio files. Separate music and effects volumes, a global mute, and sound never as the only feedback.
+- [x] 174. **Collect and come back.** A sticker album in Profile (one sticker set per game), a level map with gentle unlocking (a "skip this level" option appears after three tries), and sticker rewards in the daily challenge. Progress is stored in IndexedDB and synced like other progress.
+
+### 10.2 Mechanics
+
+**Status (2026-11-30):** all five games are done. Their physics has its own tested modules in `src/physics/mechanics`: `trebuchet.ts` (rigid-lever swing, RK4, energy conserved), `spinningTop.ts` (cord work → spin, exact spin-down, sleeping-top stability limit), `stacking.ts` (centre-of-mass tipping), `pulleys.ts`, `stepPendulum` (full nonlinear pendulum) and the tangent velocity and centripetal force in `circular.ts`. Tests in `tests/games/mechanicsArcade.test.ts` play every level with a sensible strategy and show that typical mistakes lose. Where the games differ from the plan:
+
+- **175 Pumpkin Launcher:** you drag a release pin on the arc (as on a real trebuchet) instead of tapping at the right moment. The swing lasts about half a second, which would test reflexes, not physics. The pin sets the launch angle, and the game shows the tangent direction.
+- **176 Spinning Top Arena:** there is no nudging and the tops don't bump into each other; the duel is decided by the design and by how far you pull the cord. Time runs 6× faster, as the stage says. Stars measure how close your design comes to the best possible one, and when the rival falls first your remaining spin is worked out exactly.
+- **177 Sky Crane Stacker:** the crane climbs as the tower grows, and a dashed plumb line shows the tower's centre of mass.
+- **178 Sling Toss Festival:** your hand keeps the bag on a perfect circle while it whirls. A red arrow shows the tangent, and a "hand pull" meter shows m v²/r.
+- **179 Pulley Pals:** you choose the number of rope segments with More and Fewer buttons rather than by dragging rope. The battery budget is the energy needed with the fewest workable pulleys, plus 3–15 %.
+- **Shell:** the HUD gained a meter (battery, spin, hand pull).
+- **Performance:** the full arcade catalog no longer loads on the first visit. `findCatalogEntry` uses a small title index (`arcadeTitles.ts`, kept in step by a test). First-visit scripts went from 129.4 to 129.2 kB gzip with six games, and each game is a 4–5 kB lazy chunk.
+
+- [x] 175. **Pumpkin Launcher.** Build a trebuchet, choose the counterweight and the release point, and fling pumpkins at a scarecrow fort. *Play:* drag the counterweight, then tap to release. *Physics:* potential energy of the counterweight becomes kinetic energy, then projectile motion (a hinged-lever model). *Topics:* `energy`, `rotation`, `motion`.
+- [x] 176. **Spinning Top Arena.** Design a top (rim mass, radius) and pull the cord. The last top spinning wins the bout. *Play:* swipe to pull the cord, then tilt or drag to nudge your top. *Physics:* moment of inertia, angular momentum and friction torque. *Topics:* `rotation`, `momentum`, `friction`.
+- [x] 177. **Sky Crane Stacker.** A swinging crane hook drops building blocks. Stack the tallest tower that does not topple. *Play:* tap to drop at the right moment of the swing. *Physics:* pendulum motion, centre of mass over the base, and equilibrium. *Topics:* `equilibrium`, `forces`.
+- [x] 178. **Sling Toss Festival.** Whirl a sling and let go at the right moment to land beanbags in moving baskets. *Play:* circle your finger to whirl, lift it to release. *Physics:* circular motion and centripetal force; the bag flies off along the tangent. *Topics:* `circular-motion`, `velocity`.
+- [x] 179. **Pulley Pals.** Help Pip lift crates onto warehouse shelves before the robot's battery runs out, by choosing pulley systems. *Play:* drag ropes onto pulleys, then hold to pull. *Physics:* work, power and mechanical advantage (pull with less force over a longer rope). *Topics:* `work-power`, `forces`.
+
+### 10.3 Electricity & Magnetism
+
+**Status (2026-11-30):** all four games are done. New tested physics in `src/physics/electromagnetism`: `magnetForce.ts` (facing dipoles, F ∝ 1/d⁴, with the matching energy), `dynamo.ts` (ε = kω, appliances in parallel, exact electrical braking, full energy accounting), `stepChargeInField` and `calculateElectricPotential` in `electrostatics.ts` (energy conserved), and `calculateParallelSpeed` (helix along B, checked with the existing Boris pusher). Tests in `tests/games/electromagnetismArcade.test.ts` win every level with a sensible strategy and show that typical mistakes lose. Where the games differ from the plan:
+
+- **180 Maglev Dash:** you hold Pull or Push for all the track magnets together instead of tapping magnets one by one. Fixed magnets can't speed a train up overall (the magnetic force is conservative), so the game is about switching in time with the train: pull in, push out. Braking is the reverse, and a slow train is caught by the station magnet. Eddy-current drag sets a top speed of about 1.5 m/s, and the time limits are based on that.
+- **181 Dynamo Disco:** a pedal stroke adds a fixed amount of angular momentum (taps rather than rhythm). Going above 14.5 V makes the lights flicker, and stars count flickers. That teaches not to pedal flat out with little plugged in; spinning up before switching appliances on also helps.
+- **182 Spark Soccer:** a brute-force search showed that one charge can only bend the ball one way. So the matches that go round a defender, the wall and the charged keeper give two charges, and the goal is 4 m wide. Charges can't be placed within 3 m of the kick spot, where they would simply re-aim the kick. In the keeper match, a minus charge beside the keeper cancels its field (a dipole).
+- **183 Aurora Guardians:** first I simulated the full planetary dipole (3D Lorentz-force orbits, Boris pusher). It showed what real physics says: the field turns the solar wind away or traps it in belts, and almost none reaches the poles. (Real aurorae are fed through the magnetotail, which a game can't model honestly.) So the game models the region near a pole, where the field is nearly uniform. There the motion is an exact helix along the field, and you turn and strengthen the field lines to lead particles to the polar sky. Field power costs ∝ B², so "maximum field" is not the answer. Electrons spiral the other way, in smaller circles. The model's limits are written out in "How it works".
+
+- [x] 180. **Maglev Dash.** Flip electromagnets along the track between attract and repel to speed a maglev train through stations and stop it exactly at the platform. *Play:* tap magnets to flip them. *Physics:* like poles repel, unlike poles attract, and the force falls off with distance. *Topics:* `magnetic-fields`, `forces`.
+- [x] 181. **Dynamo Disco.** Pedal a bike dynamo to the beat to power the lights, the speakers and a smoke machine at a forest party. *Play:* tap or press keys in rhythm. *Physics:* electromagnetic induction (faster spin gives more voltage), and more appliances take more current. *Topics:* `electromagnetic-induction`, `voltage`, `current`.
+- [x] 182. **Spark Soccer.** Place plus and minus charges on the pitch to curve a charged ball into the goal past defenders. *Play:* drag charges into place, then tap to kick. *Physics:* Coulomb's law and electric field lines (shown faintly). *Topics:* `electric-charge`, `electric-fields`.
+- [x] 183. **Aurora Guardians.** Solar-wind particles stream at a planet. Shape its magnetic field so they spiral to the poles and paint aurorae instead of hitting the cities. *Play:* drag to bend and strengthen the field. *Physics:* the Lorentz force makes charged particles spiral along field lines. *Topics:* `lorentz-force`, `magnetic-fields`.
+
+### 10.4 Thermodynamics
+
+**Status (2026-11-30):** all three games are done. New tested physics in `src/physics/thermodynamics`:
+- `popcorn.ts`: a pan heated by the flame and losing heat by convection and radiation; kernels with a skin and a core; steam pressure from Clausius–Clapeyron, which bursts a 0.93 MPa hull at 176 °C.
+- `meltingIce.ts`: the sunshine arc, McAdams convection h = 5.7 + 3.8 v, conduction from the ground, and melting by Q = m L.
+- `hardDiskGas.ts`: a 2D hard-disk gas with a diffuse thermal floor, a piston under gravity, a partition with a door, and the mixing entropy.
+
+Tests in `tests/games/thermodynamicsArcade.test.ts` win every level with a sensible strategy and show that typical mistakes lose. Where the games differ from the plan:
+
+- **184 Popcorn Party:** the flame is a knob (Hotter and Cooler, or drag the slider), and time runs 5× faster. A kernel keeps its place in the pile until you shake the pan, so a full pan needs shaking. A flame left on full scorches kernels in a light pan, and a flame that is too low never pops any. The heavy cast-iron pan teaches that a bigger heat capacity heats more slowly; for a uniform pan the temperature it settles at doesn't depend on the mass, so the game doesn't claim an "overshoot".
+- **185 Ice Palace Keeper:** it plays like tower defence with four slots: the roof (a parasol or shiny foil), the west and east sides (a snow wall or a fan) and the floor (a straw mat). The heat arrows show the watts coming in by each route. Stars count the coins' worth of defences standing at once, compared with a par found by checking every placement. The fan is honest: it helps only on the side of a cold ice cave (that air mixes half and half with the day's air on the way), while on the warm side it blows warm air harder and melts the palace faster. On one day the wind turns at noon, so the snow wall has to move.
+- **186 Molecule Mosh Pit:** there are eight rounds of three kinds. In the cake rounds, heating the floor lifts the piston to h ≈ N k T / (M g); the critters take up room, so the piston floats a little higher than this, and with 30 to 45 critters it jiggles by about 1/√N. The cake must rest at the shelf for 2.5 s without touching the ceiling. In the mixing round, opening the door mixes the colours and they stay mixed. In two "Maxwell's demon" rounds you hold the door for the right critters, sorting them by colour or by speed (a hot side and a cold side, judged only while the door is shut). "How it works" explains why a real demon would have to pay for its memory.
+
+- [x] 184. **Popcorn Party.** Heat pans of kernels on a camp stove for a queue of hungry animals: pop them all without burning any. *Play:* hold to turn up the flame, shake to stir. *Physics:* Q = mcΔT, heat transfer through the pan, and steam pressure inside a kernel popping it at about 180 °C. *Topics:* `heat`, `specific-heat`, `temperature`.
+- [x] 185. **Ice Palace Keeper.** Keep a snow queen's ice palace from melting through a sunny day by placing shades, reflective panels, snow walls and fans. *Play:* drag defences into place, tower-defence style. *Physics:* conduction, convection and radiation, and melting needs latent heat. *Topics:* `heat-transfer`, `thermal-equilibrium`.
+- [x] 186. **Molecule Mosh Pit.** Gas molecules are bouncy cartoon critters in a box. Heat them to lift a piston carrying a cake to the top shelf, then open a door and watch two colours mix, which never unmix on their own. *Play:* hold the flame, drag the door. *Physics:* kinetic theory (temperature as average kinetic energy), gas pressure, and entropy. *Topics:* `temperature`, `entropy`, `thermodynamic-laws`.
+
+### 10.5 Optics & Light
+
+- [x] 187. **Kingfisher Dive.** Dive for fish that look shallower than they are. Aim where the fish really is, not where it appears. *Play:* drag to aim the dive. *Physics:* refraction at the water surface (Snell's law, apparent depth). *Topics:* `refraction`.
+- [ ] 188. **Stage Light Show.** Mix red, green and blue spotlights to match the dancers' costumes, then add filters for the encore. *Play:* drag spotlights and their brightness dials. *Physics:* additive colour mixing, colour filters, and the eye's three types of cone. *Topics:* `light-spectrum`, `human-vision`.
+- [ ] 189. **Star Spotter Telescope.** Slide two lenses along a tube to bring alien planets into focus and spot hidden creatures on them. *Play:* drag the lenses, pinch to compare. *Physics:* focal length, the lens equation and magnification f_objective / f_eyepiece. *Topics:* `lenses`, `optical-instruments`.
+- [ ] 190. **Kaleidoscope Studio.** A creative toy: set the angle between mirrors and draw. Count the reflected copies to unlock new patterns. *Play:* rotate the mirrors, draw with a finger. *Physics:* the law of reflection and multiple images (360° / angle − 1). *Topics:* `mirrors`, `reflection`.
+
+### 10.6 Waves & Sound
+
+- [ ] 191. **Opera Glass Smash.** Help a singing cat find the exact note that makes each glass ring louder and louder until it shatters. *Play:* slide the pitch, hold to sing. *Physics:* natural frequency and resonance; a damped, driven oscillator decides whether the glass breaks. *Topics:* `resonance`, `frequency`.
+- [ ] 192. **Monster Hush.** Monsters roar at a sleeping baby dragon. Send "anti-waves" that cancel each roar before it reaches the cradle. *Play:* drag to set the timing and size of your wave. *Physics:* superposition and destructive interference; amplitude and phase. *Topics:* `wave-interference`, `amplitude`.
+- [ ] 193. **Whale Post.** Deliver whale songs across the ocean and through the air to friends. Choose the pitch so messages arrive in time and fit through gaps. *Play:* tap to sing, slide the pitch. *Physics:* wave speed in water and in air, and λ = v / f. *Topics:* `wave-propagation`, `wavelength`, `sound`.
+- [ ] 194. **Pendulum Wave Show.** Tune a row of pendulum lengths so the swinging balls make snakes, ripples and other patterns that match a picture. *Play:* drag each bob up or down. *Physics:* the period T = 2π√(L/g) depends on length only. *Topics:* `frequency`, `wave-propagation`.
+
+### 10.7 Astronomy
+
+- [ ] 195. **Satellite Juggler.** Launch satellites from Nova's space station into orbit, keep as many circling at once as you can, and avoid crashes and escapes. *Play:* drag to set the launch speed and direction. *Physics:* circular orbit speed, ellipses, and escape velocity. *Topics:* `orbital-mechanics`, `gravity`, `escape-velocity`.
+- [ ] 196. **Eclipse Chaser.** Move the Moon around Earth to show the phases that are asked for, then fly to the right spot on Earth to catch a total eclipse. *Play:* drag the Moon, steer the plane. *Physics:* Sun–Earth–Moon geometry, phases and shadows (umbra and penumbra). *Topics:* `planetary-motion`, `gravity`.
+- [ ] 197. **Star Garden.** Plant star seeds of different masses and watch them grow, change colour and end their lives as white dwarfs, supernovae or black holes. Fill a galaxy to order. *Play:* drag seeds, fast-forward time. *Physics:* mass decides colour, brightness and lifetime (lifetime roughly proportional to M^−2.5, documented as an approximation). *Topics:* `stars`, `black-holes`.
+- [ ] 198. **Black Hole Courier.** Deliver parcels close to a black hole and back. Clocks near it tick slower, so you must beat the clock as seen from far away. *Play:* thrust and steer. *Physics:* the event horizon, escape speed, and gravitational time dilation (Schwarzschild factor). Motion uses a documented pseudo-Newtonian potential, and the limitation is stated. *Topics:* `black-holes`, `relativity`.
+
+### 10.8 Modern Physics
+
+- [ ] 199. **Ghost Hide-and-Seek.** A quantum ghost can be in several boxes at once. Arrange beam splitters and mirrors so the ghost always comes out at the door you want, then peek and watch it pick one box. *Play:* drag optical pieces, tap to peek. *Physics:* superposition and measurement, using exact Mach–Zehnder amplitudes. *Topics:* `quantum-superposition`, `quantum-mechanics`.
+- [ ] 200. **Double-Slit Paintball.** Fire electrons one at a time through slits at a wall. Dot by dot, stripes appear. Choose slit widths and spacing to paint the target pattern. *Play:* hold to fire, drag the slits. *Physics:* each hit is drawn from the true two-slit intensity, showing wave–particle duality. *Topics:* `wave-particle-duality`, `diffraction`.
+- [ ] 201. **Particle Zoo.** Smash particles in a mini collider to collect quark cards, then combine quarks into protons, neutrons and other particles whose charges add up to a whole number. *Play:* card-combining puzzle. *Physics:* quark charges, conservation of charge and the structure of hadrons. *Topics:* `particle-physics`, `atomic-structure`.
+
+### 10.9 Fluid Mechanics
+
+- [ ] 202. **Water Rocket Club.** Choose how much water to fill and how many pump strokes to give, then launch bottle rockets to land on target pads. *Play:* drag the water level, tap to pump, swipe to launch. *Physics:* air pressure pushing water out gives thrust (Newton's third law); there is a best fill level. The model's simplifications are documented. *Topics:* `pressure`, `newtons-laws`.
+- [ ] 203. **Splash Fountain Park.** Design pipes and the height of the water tank so the fountains reach the right heights to splash every visitor in the water park. *Play:* drag pipes, raise or lower the tank. *Physics:* pressure grows with depth, and Torricelli's law gives v = √(2gh). *Topics:* `pressure`, `fluid-dynamics`.
+- [ ] 204. **Kite Festival.** Fly a kite through gusts to collect ribbons without stalling or crashing it. *Play:* drag the line to change the angle of the kite. *Physics:* lift and drag depend on the angle of attack and the wind speed. The explanation avoids the false "equal transit time" story. *Topics:* `aerodynamics`, `bernoulli`.
+- [ ] 205. **Potion Racers.** Drop marbles through bubbling potions of different thickness so they arrive at the cauldron floor in the right order. *Play:* drag potions into the tubes, tap to drop. *Physics:* viscosity, drag and terminal velocity (Stokes' law). *Topics:* `viscosity`, `density`.
+
+### 10.10 Nuclear Physics
+
+- [ ] 206. **Chain Reaction Pinball.** Neutrons are pinballs. Uranium bumpers split and release more balls. Use control-rod flippers to keep the glow steady and power the town without a meltdown. *Play:* flipper buttons or tap the left and right sides. *Physics:* fission, neutron multiplication and the multiplication factor k (a stochastic model, simplified geometry). *Topics:* `nuclear-fission`.
+- [ ] 207. **Radiation Goalie.** A tower-defence game: stop alpha, beta and gamma rays with paper, aluminium and lead shields before they reach the plants in the greenhouse. *Play:* drag shields into lanes. *Physics:* the penetrating power of each kind of radiation, and decay over time. *Topics:* `radioactive-decay`.
+- [ ] 208. **Mass Magic Market.** Weigh the nuclei before and after fusing or splitting them on a magic scale. The missing mass becomes energy that lights up the market. *Play:* drag nuclei onto the scale. *Physics:* mass defect and E = mc², using measured nuclear masses. *Topics:* `mass-energy`.
+
+### 10.11 Everyday Life
+
+- [ ] 209. **Mini Golf Planet.** Mini golf on courses with slopes, ice, sand, bouncy walls and a low-gravity moon hole. *Play:* pull back to putt. *Physics:* friction on different surfaces, energy loss in bounces, and the angle of reflection off walls. *Topics:* `sports-physics`, `friction`, `momentum`.
+- [ ] 210. **Egg Crash Buddies.** Design crumple zones, seatbelts and airbags so the egg passengers survive the test crash. *Play:* drag parts onto the car, tap to crash. *Physics:* impulse, so the same momentum change spread over a longer time means a smaller force. *Topics:* `transportation`, `momentum`.
+- [ ] 211. **Sensor Spy Robot.** Program Pip with sensor blocks (light, distance by echo, tilt) to sneak through a museum at night and return a lost painting. *Play:* a block-coding puzzle, then watch the run. *Physics:* how everyday sensors measure light, distance (echo timing) and tilt. *Topics:* `sensors`, `engineering-applications`.
+- [ ] 212. **Treehouse Bridges.** Build bridges between treehouses for squirrels from a limited pile of sticks. The weakest joint shows its strain in colour and with a label. *Play:* drag sticks between joints, tap to test. *Physics:* forces in trusses, tension and compression, and why triangles are strong. *Topics:* `engineering-applications`, `forces`, `equilibrium`.
+
+### 10.12 Topics without a new arcade game
+
+Not every topic gets a new game in this phase:
+
+- **Thermal expansion.** Everyday expansions are millimetres. A fun game would need exaggerated expansion and would teach the wrong scale. Railway Gap Engineer already covers it honestly.
+- **Ohm's law and resistance.** These are better as puzzles than as action. Light Up the City and Circuit Builder cover them, and Dynamo Disco adds current and voltage.
+- **Doppler effect, photoelectric effect, isotopes, nuclear structure, fusion.** Doppler Chase, Solar Power Plant, Isotope Puzzle and Star Furnace already cover these in a playful way. They move into the arcade shell in task 213 instead of getting duplicates (AGENTS §7).
+- **Quantum mechanics beyond superposition** (wave functions, uncertainty as a formula). Only the parts that can be shown exactly (Ghost Hide-and-Seek, Double-Slit Paintball) become games. Anything more would mean inventing mechanics that are not real.
+- **Special relativity at speed.** Lightspeed Voyager already covers it. Black Hole Courier adds gravitational time dilation.
+
+### 10.13 Bring the older kid games into the arcade
+
+- [ ] 213. **Move the Phase 9 playground games into the arcade shell.** Replace sliders with direct controls, add art, characters, music and 10 or more levels, and list them in `/games`. Keep their physics modules and tests, and do it game by game so that nothing stops working.
+- [ ] 214. **Arcade mode for the flagship live games.** Give Projectile Master, Moon Landing, Laser Maze and the other task 116 games an arcade version in `/games`. The lab version stays in Physics Worlds.
+
+### 10.14 Quality
+
+- [ ] 215. **Tests for each game:** the physics module (formulas, units, limits), every level can be won, every failure state can happen, keyboard-only play, reduced motion, and the game appears in `/games` and on its topic pages.
+- [ ] 216. **Performance:** steady 60 fps on a mid-range phone with particles on, a lower-detail mode chosen automatically on slow devices, and the 60 kB gzip chunk budget per game.
+- [ ] 217. **Offline:** precache the Games hub and every arcade game. A Playwright test plays one level offline.
+- [ ] 218. **Playtest with children aged 7–12**, using [docs/PLAYTEST.md](./docs/PLAYTEST.md). Record which games they choose on their own, which they replay and where they get stuck, and add the findings as follow-up tasks.
+- [ ] 219. Update the README, PRD and this roadmap when the phase is complete.

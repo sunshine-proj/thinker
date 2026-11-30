@@ -74,6 +74,7 @@ export {
 export {
   calculateBrakingGForce, calculateCentripetalAcceleration, calculateFreeFallSpeed, calculatePeriodForAcceleration,
   calculateRotorMinimumAngularSpeed, calculateWallGForce, rpmToRadiansPerSecond,
+  calculateCentripetalForce, calculateTangentialVelocity,
 } from "./circular";
 export {
   calculateDistanceForIlluminance, calculateElevatorReading, calculateIlluminance, calculateRotationAngleDegrees,
@@ -82,6 +83,7 @@ export {
 export { SURFACES, calculateCriticalAngle, calculateFriction, calculateSlideTime, type FrictionState, type Surface } from "./friction";
 export {
   calculateExactPendulumPeriod, calculateFallTime, calculateImpactSpeed, calculatePendulumPeriod, calculateSmallAngleSwing,
+  stepPendulum, type PendulumState,
 } from "./pendulum";
 export {
   calculateAccelerationFromForce,
@@ -121,3 +123,13 @@ export {
   type LanderState,
   type ProjectileState,
 } from "./liveDynamics";
+export {
+  calculateTrebuchetEnergy, calculateTrebuchetImbalance, calculateTrebuchetInertia, calculateTrebuchetRelease, stepTrebuchet,
+  type TrebuchetArm, type TrebuchetSpecification,
+} from "./trebuchet";
+export {
+  calculateCordAngularAcceleration, calculateSleepingSpin, calculateSpinFromCord, calculateSpinInertia, calculateStandingTime,
+  calculateTiltInertia, spinDown, topMass, type TopDesign,
+} from "./spinningTop";
+export { calculateCentreOfMass, findTippingSupport, type StackBlock } from "./stacking";
+export { calculateLiftSpeed, calculatePulleyEffort, calculatePulleyWork, calculateRopePulled } from "./pulleys";

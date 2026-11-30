@@ -13,6 +13,7 @@ export {
   calculateKineticEnergy,
   calculateLorentzForce,
   calculateOrbitRadius,
+  calculateParallelSpeed,
   calculateParticleAcceleration,
   calculatePerpendicularSpeed,
   getParticleSpecies,
@@ -36,6 +37,9 @@ export {
 export {
   calculateCoulombForceMagnitude,
   calculateDistanceFromForce,
+  calculateElectricPotential,
+  stepChargeInField,
+  type MovingCharge,
   calculateElectricField,
   calculateElectricFieldFromCharge,
   calculateForceOnCharge,
@@ -73,3 +77,10 @@ export {
   calculateWireField,
 } from "./fieldSources";
 export { wireCity, type CityReading, type StreetReading } from "./streetLights";
+export {
+  calculateCoaxialDipoleEnergy, calculateCoaxialDipoleForce, calculateTrackMagnetEnergy, calculateTrackMagnetForce, type TrackMagnetMode,
+} from "./magnetForce";
+export {
+  calculateApplianceResistance, calculateDynamoCurrent, calculateDynamoDecayRate, calculateDynamoVoltage, calculateLoadEnergy,
+  calculateParallelLoad, pedalStroke, stepDynamo, type DynamoSpecification,
+} from "./dynamo";

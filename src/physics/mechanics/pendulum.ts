@@ -47,3 +47,33 @@ export function calculateExactPendulumPeriod(lengthMeters: number, gravity: numb
 export function calculateSmallAngleSwing(lengthMeters: number, gravity: number, amplitudeDegrees: number, timeSeconds: number): number {
   return amplitudeDegrees * Math.cos((2 * Math.PI * timeSeconds) / calculatePendulumPeriod(lengthMeters, gravity));
 }
+
+export interface PendulumState {
+  /** Angle from straight down, rad (positive: swung to the right). */
+  readonly angle: number;
+  readonly angularVelocity: number;
+}
+
+/**
+ * One RK4 step of the full (not small-angle) pendulum equation θ'' = −(g/L) sin θ, for swings
+ * of any size. The bob is at pivot + L(sin θ, −cos θ) and moves with velocity L ω (cos θ, sin θ).
+ */
+export function stepPendulum(state: PendulumState, lengthMeters: number, gravity: number, dt: number): PendulumState {
+  assertPositive(lengthMeters, "lengthMeters");
+  assertPositive(gravity, "gravity");
+  assertPositive(dt, "dt");
+  const k = gravity / lengthMeters;
+  const acceleration = (angle: number) => -k * Math.sin(angle);
+  const k1v = acceleration(state.angle);
+  const k1x = state.angularVelocity;
+  const k2v = acceleration(state.angle + (dt / 2) * k1x);
+  const k2x = state.angularVelocity + (dt / 2) * k1v;
+  const k3v = acceleration(state.angle + (dt / 2) * k2x);
+  const k3x = state.angularVelocity + (dt / 2) * k2v;
+  const k4v = acceleration(state.angle + dt * k3x);
+  const k4x = state.angularVelocity + dt * k3v;
+  return {
+    angle: state.angle + (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x),
+    angularVelocity: state.angularVelocity + (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v),
+  };
+}

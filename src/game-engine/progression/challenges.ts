@@ -15,7 +15,9 @@ export type ChallengeRequirement =
       /** Saved parameters that must match, for example the particle. */
       readonly parameters?: Readonly<Record<string, string | number | boolean>>;
     }
-  | { readonly kind: "thought-experiments"; readonly count: number };
+  | { readonly kind: "thought-experiments"; readonly count: number }
+  /** Win this many levels of any game in the Games arcade. */
+  | { readonly kind: "arcade-levels"; readonly count: number };
 
 export interface ChallengeDefinition {
   readonly id: string;
@@ -30,7 +32,12 @@ export interface ChallengeContext {
   readonly results: readonly GameResult[];
   readonly experiments: readonly SavedExperiment[];
   readonly predictions?: readonly RecordedPrediction[];
+  /** Won and skipped Games arcade levels (game ids `<game>@<level>`). */
+  readonly levelResults?: readonly GameResult[];
 }
+
+const wonLevels = (context: ChallengeContext) =>
+  (context.levelResults ?? []).filter((result) => result.completionStatus === "completed");
 
 function meetsMeasurement(
   experiment: SavedExperiment,
@@ -93,6 +100,8 @@ export function isChallengeComplete(
       return context.experiments.some((experiment) => meetsMeasurement(experiment, requirement));
     case "thought-experiments":
       return finishedThoughtExperiments(context.predictions).size >= requirement.count;
+    case "arcade-levels":
+      return wonLevels(context).length >= requirement.count;
   }
 }
 
@@ -133,6 +142,8 @@ export function isChallengeCompleteOnDay(
         [...thoughtFinishTimes(context.predictions).values()].filter((at) => isOnDay(at, dateKey)).length >=
         requirement.count
       );
+    case "arcade-levels":
+      return wonLevels(context).filter((result) => isOnDay(result.completedAt, dateKey)).length >= requirement.count;
   }
 }
 
@@ -148,4 +159,47 @@ export function selectDailyChallenge(
     Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000,
   );
   return challenges[dayNumber % challenges.length] as ChallengeDefinition;
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Local days (YYYY-MM-DD, oldest first) on which the learner completed that day's daily
+ * challenge: one daily sticker each in the sticker album. Days are checked from the
+ * earliest recorded activity to `now`, at most `maximumDays` days back.
+ */
+export function dailyChallengeDays(
+  challenges: readonly ChallengeDefinition[],
+  context: ChallengeContext,
+  now: Date,
+  maximumDays = 366,
+): string[] {
+  const timestamps = [
+    ...context.results.map((result) => result.completedAt),
+    ...(context.levelResults ?? []).map((result) => result.completedAt),
+    ...context.experiments.map((experiment) => experiment.createdAt),
+    ...(context.predictions ?? []).map((prediction) => prediction.recordedAt),
+  ]
+    .map((iso) => Date.parse(iso))
+    .filter((time) => Number.isFinite(time));
+  if (timestamps.length === 0 || challenges.length === 0) {
+    return [];
+  }
+  const earliest = Math.max(Math.min(...timestamps), now.getTime() - maximumDays * DAY_MS);
+  const days: string[] = [];
+  // Walk calendar days at local noon so daylight-saving changes cannot skip or repeat a day.
+  const day = new Date(earliest);
+  day.setHours(12, 0, 0, 0);
+  const last = toLocalDateKey(now);
+  for (let guard = 0; guard <= maximumDays + 1; guard += 1) {
+    const key = toLocalDateKey(day);
+    if (isChallengeCompleteOnDay(selectDailyChallenge(challenges, day), context, key)) {
+      days.push(key);
+    }
+    if (key === last) {
+      break;
+    }
+    day.setDate(day.getDate() + 1);
+  }
+  return days;
 }

@@ -302,3 +302,13 @@ export function calculateRelativisticCyclotronFrequency(
   const classical = calculateCyclotronFrequency(chargeCoulombs, massKilograms, magneticFieldTeslas);
   return classical === null ? null : classical / calculateParticleLorentzFactor(velocityMetersPerSecond);
 }
+
+/**
+ * Speed along the field, v · B̂ (m/s). In a uniform field this part of the velocity never
+ * changes, so a charged particle moves along the field line at this speed while it circles
+ * round it: a helix (the Lorentz force q v × B has no component along B).
+ */
+export function calculateParallelSpeed(velocityMetersPerSecond: Vector3, magneticFieldTeslas: Vector3): number {
+  const fieldMagnitude = magneticFieldTeslas.magnitude;
+  return fieldMagnitude === 0 ? 0 : velocityMetersPerSecond.dot(magneticFieldTeslas) / fieldMagnitude;
+}

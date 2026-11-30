@@ -44,6 +44,11 @@ export function subscribeMuted(listener: (muted: boolean) => void): () => void {
   return () => listeners.delete(listener);
 }
 
+/** The shared audio context (created on first use, after a user gesture), or null without Web Audio. */
+export function getAudioContext(): AudioContext | null {
+  return getContext();
+}
+
 function getContext(): AudioContext | null {
   const Constructor = audioConstructor();
   if (!Constructor) {

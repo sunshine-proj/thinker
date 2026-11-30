@@ -3,6 +3,7 @@ import axe from "axe-core";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { router } from "../../src/app/router";
+import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
 import { PHYSICS_WORLDS } from "../../src/data/games/gameCatalog";
 import { PHYSICS_TOPICS } from "../../src/data/topics";
 import { LIVE_GAMES } from "../../src/features/live-games";
@@ -17,6 +18,8 @@ const ROUTES = [
   "/knowledge",
   ...LIVE_GAMES.map((game) => `/worlds/${game.worldId}/${game.relatedGameId}/live`),
   ...PHYSICS_TOPICS.map((topic) => `/knowledge/${topic.id}`),
+  "/games",
+  ...ARCADE_GAMES.map((game) => game.path),
 ];
 
 // Colour contrast depends on computed styles and layout, which jsdom does not provide; it is checked by hand

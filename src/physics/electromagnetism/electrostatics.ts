@@ -119,3 +119,42 @@ export function solveHangingSeparation(chargeA: number, chargeB: number, massKg:
   }
   return (low + high) / 2;
 }
+
+/** Electric potential (V) at `point` from several charges: V = Σ k qᵢ / rᵢ. */
+export function calculateElectricPotential(sources: readonly PointCharge[], point: Vector2): number {
+  return sources.reduce((total, source) => {
+    const distance = point.subtract(source.position).magnitude;
+    if (distance === 0) {
+      throw new RangeError("The potential is undefined at the position of a charge.");
+    }
+    return total + (COULOMB_CONSTANT * source.chargeCoulombs) / distance;
+  }, 0);
+}
+
+export interface MovingCharge {
+  readonly position: Vector2;
+  readonly velocity: Vector2;
+}
+
+/**
+ * One RK4 step of a point charge moving among fixed charges: m a = q E (Coulomb forces only,
+ * no friction, no magnetic effects). Energy ½ m v² + q V is conserved.
+ */
+export function stepChargeInField(state: MovingCharge, chargeCoulombs: number, massKilograms: number, sources: readonly PointCharge[], dt: number): MovingCharge {
+  assertFiniteNumber(chargeCoulombs, "chargeCoulombs");
+  assertPositive(massKilograms, "massKilograms");
+  assertPositive(dt, "dt");
+  const acceleration = (position: Vector2) => calculateElectricField(sources, position).scale(chargeCoulombs / massKilograms);
+  const k1v = acceleration(state.position);
+  const k1x = state.velocity;
+  const k2v = acceleration(state.position.add(k1x.scale(dt / 2)));
+  const k2x = state.velocity.add(k1v.scale(dt / 2));
+  const k3v = acceleration(state.position.add(k2x.scale(dt / 2)));
+  const k3x = state.velocity.add(k2v.scale(dt / 2));
+  const k4v = acceleration(state.position.add(k3x.scale(dt)));
+  const k4x = state.velocity.add(k3v.scale(dt));
+  return {
+    position: state.position.add(k1x.add(k2x.scale(2)).add(k3x.scale(2)).add(k4x).scale(dt / 6)),
+    velocity: state.velocity.add(k1v.add(k2v.scale(2)).add(k3v.scale(2)).add(k4v).scale(dt / 6)),
+  };
+}

@@ -26,6 +26,7 @@ function formatWhen(iso: string): string {
 /** Home sections that depend on the learner's own progress (PRD §4.1). */
 function useHomeProgress() {
   const results = useProgressStore((state) => state.results);
+  const levelResults = useProgressStore((state) => state.levelResults);
   const predictions = useProgressStore((state) => state.predictions);
   const experiments = useProgressStore((state) => state.experiments);
   const status = useProgressStore((state) => state.status);
@@ -48,6 +49,7 @@ function useHomeProgress() {
   const streak = calculateStreak(
     [
       ...results.map((result) => result.completedAt),
+      ...levelResults.map((result) => result.completedAt),
       ...experiments.map((experiment) => experiment.createdAt),
       ...predictions.map((prediction) => prediction.recordedAt),
     ],

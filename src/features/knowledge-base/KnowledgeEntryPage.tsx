@@ -4,6 +4,9 @@ import { PHYSICS_WORLDS, findEntriesForTopic } from "../../data/games/gameCatalo
 import { findKnowledgeEntry } from "../../data/knowledge";
 import { findTopic } from "../../data/topics";
 import { THOUGHT_EXPERIMENTS } from "../thought-experiments/thoughtExperiments";
+import { hubGamesForTopic, WORLD_LOOKS } from "../../data/games/gamesHub";
+import { worldGreeting } from "../../game-engine/arcade/cast";
+import { PlayGameStrip } from "../arcade/PlayGameStrip";
 
 export function KnowledgeEntryPage() {
   const { topicId = "" } = useParams();
@@ -25,6 +28,14 @@ export function KnowledgeEntryPage() {
         <h1>{topic.title}</h1>
         <p>{entry.introduction}</p>
       </header>
+
+      <PlayGameStrip
+        games={hubGamesForTopic(topic.id)}
+        greeting={worldGreeting(topic.worldId)}
+        headingId="ke-play"
+        headingLevel={2}
+        host={WORLD_LOOKS[topic.worldId]?.host ?? "pip"}
+      />
 
       <section aria-labelledby="ke-objectives" className="lab-panel">
         <h2 id="ke-objectives">You will learn to</h2>

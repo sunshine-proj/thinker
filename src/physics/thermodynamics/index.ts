@@ -69,3 +69,37 @@ export {
   lnBinomial,
   simulateEhrenfest,
 } from "./statisticalEntropy";
+export {
+  calculatePanHeatCapacity,
+  calculatePanHeatLoss,
+  calculatePanSteadyTemperature,
+  calculatePopTemperature,
+  calculateSteamPressure,
+  stepKernel,
+  stepPan,
+  type KernelSpecification,
+  type KernelTemperatures,
+  type PanSpecification,
+} from "./popcorn";
+export {
+  calculateAirConvectionCoefficient,
+  calculateDaySunshine,
+  calculateIceHeatGain,
+  calculateMeltRate,
+  type IceExposure,
+  type IceHeatGain,
+} from "./meltingIce";
+export {
+  calculateGasKT,
+  calculateKTForHeight,
+  calculateMaximumMixingEntropy,
+  calculateMixingEntropy,
+  calculatePistonBalanceHeight,
+  createGas,
+  sampleWallVelocity,
+  stepHardDiskGas,
+  type GasBox,
+  type GasMolecule,
+  type GasStep,
+  type Piston,
+} from "./hardDiskGas";

@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { getPlayableGameIds } from "../data/games/gameCatalog";
 import { findNewlyUnlocked } from "../game-engine/progression/achievements";
+import { isLevelResult } from "../game-engine/progression/arcadeProgress";
 import { summarizeProgress, validateGameResult } from "../game-engine/progression/progress";
 import {
   createProgressRepository,
@@ -19,7 +20,10 @@ export type NewExperiment = Omit<SavedExperiment, "id" | "createdAt">;
 
 export interface ProgressState {
   readonly status: "idle" | "loading" | "ready";
+  /** Results of whole games (what totals, achievements and challenges count). */
   readonly results: readonly GameResult[];
+  /** Won and skipped levels of Games arcade games (ids `<game>@<level>`), kept apart from `results`. */
+  readonly levelResults: readonly GameResult[];
   readonly experiments: readonly SavedExperiment[];
   readonly achievements: readonly UnlockedAchievement[];
   readonly predictions: readonly RecordedPrediction[];
@@ -98,6 +102,7 @@ export function createProgressStore(
     return {
       status: "idle",
       results: [],
+      levelResults: [],
       experiments: [],
       achievements: [],
       predictions: [],
@@ -115,13 +120,15 @@ export function createProgressStore(
               repository.listAchievements(),
               repository.listPredictions(),
             ]);
+            const gameResults = results.filter((result) => !isLevelResult(result));
             set({
               status: "ready",
-              results,
+              results: gameResults,
+              levelResults: results.filter(isLevelResult),
               experiments,
               achievements,
               predictions,
-              progress: summarizeProgress(results),
+              progress: summarizeProgress(gameResults),
               persistenceError: null,
             });
           } catch (error) {
@@ -145,6 +152,15 @@ export function createProgressStore(
         validateGameResult(result);
         // Load stored results first so the saved result is not counted twice.
         await get().hydrate();
+        if (isLevelResult(result)) {
+          set({ levelResults: [...get().levelResults, result] });
+          try {
+            await repository.saveGameResult(result);
+          } catch (error) {
+            set({ persistenceError: describeError(error, "saved") });
+          }
+          return;
+        }
         const results = [...get().results, result];
         set({ results, progress: summarizeProgress(results) });
         try {
@@ -257,6 +273,7 @@ export function createProgressStore(
       async clearProgress() {
         set({
           results: [],
+          levelResults: [],
           experiments: [],
           achievements: [],
           predictions: [],

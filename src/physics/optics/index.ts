@@ -63,3 +63,4 @@ export {
 } from "./diffraction";
 export { calculateCrownGlassIndex, calculatePrismDeviation } from "./prism";
 export { calculateLampDistanceForShadow, calculatePenumbraWidth, calculateShadowSize } from "./shadows";
+export { findApparentPosition, type ApparentPosition } from "./apparentDepth";

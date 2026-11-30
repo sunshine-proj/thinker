@@ -5,6 +5,9 @@ import { LIVE_VERSIONS, livePathFor } from "../../data/games/liveGames";
 import { StarRating } from "../../game-engine/components/StarRating";
 import { bestStarsByGame } from "../../game-engine/scoring/stars";
 import { useProgressStore } from "../../store/progressStore";
+import { hubGamesForWorld, WORLD_LOOKS } from "../../data/games/gamesHub";
+import { worldGreeting } from "../../game-engine/arcade/cast";
+import { PlayGameStrip } from "../arcade/PlayGameStrip";
 
 /**
  * Physics Worlds as a map: each world has an original story and a suggested path from
@@ -76,6 +79,13 @@ export function PhysicsWorldsPage() {
                 );
               })}
             </ol>
+            <PlayGameStrip
+              games={hubGamesForWorld(world.id)}
+              greeting={worldGreeting(world.id)}
+              headingId={`play-${world.id}`}
+              host={WORLD_LOOKS[world.id]?.host ?? "pip"}
+              title={`Play ${world.title} games`}
+            />
             {world.comingSoon.length > 0 && (
               <ul className="world-section__list">
                 {world.comingSoon.map((title) => (

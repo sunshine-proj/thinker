@@ -50,3 +50,22 @@ export function calculateBrakingGForce(speed: number, distance: number): number 
 export function rpmToRadiansPerSecond(rpm: number): number {
   return (rpm * 2 * Math.PI) / 60;
 }
+
+/**
+ * Velocity of something whirled clockwise on a circle of radius r at angular speed ω (rad/s,
+ * positive = clockwise), when it sits at angle φ (anticlockwise from +x). It moves along the
+ * tangent, at right angles to the radius, with speed ω r: v = ω r (sin φ, −cos φ). Let go,
+ * it keeps that velocity (Newton's first law).
+ */
+export function calculateTangentialVelocity(radius: number, angularSpeed: number, angle: number): { readonly vx: number; readonly vy: number } {
+  assertPositive(radius, "radius");
+  return { vx: angularSpeed * radius * Math.sin(angle), vy: -angularSpeed * radius * Math.cos(angle) };
+}
+
+/** Force needed to keep a mass moving in a circle: F = m v² / r (the pull felt in the hand), N. */
+export function calculateCentripetalForce(mass: number, speed: number, radius: number): number {
+  assertPositive(mass, "mass");
+  assertNonNegative(speed, "speed");
+  assertPositive(radius, "radius");
+  return (mass * speed * speed) / radius;
+}

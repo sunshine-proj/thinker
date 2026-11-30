@@ -7,6 +7,7 @@ export type IconName =
   | "knowledge"
   | "achievements"
   | "profile"
+  | "games"
   | "arrowRight";
 
 interface AppIconProps {
@@ -69,6 +70,12 @@ export function AppIcon({ name, className }: AppIconProps) {
         <>
           <circle cx="12" cy="8" r="4" />
           <path d="M4 21a8 8 0 0 1 16 0" />
+        </>
+      )}
+      {name === "games" && (
+        <>
+          <path d="M7 8h10a4.5 4.5 0 0 1 4.4 5.4l-.9 4.3a2.3 2.3 0 0 1-3.9 1.1L14.5 16h-5l-2.1 2.8a2.3 2.3 0 0 1-3.9-1.1l-.9-4.3A4.5 4.5 0 0 1 7 8Z" />
+          <path d="M8 11v3m-1.5-1.5h3M15.5 12h.01M17.5 13.5h.01" />
         </>
       )}
       {name === "arrowRight" && <path d="M4 12h15m-6-6 6 6-6 6" />}

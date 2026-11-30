@@ -21,13 +21,14 @@ export function useChallengeStatus(initialNow?: Date) {
   const results = useProgressStore((state) => state.results);
   const experiments = useProgressStore((state) => state.experiments);
   const predictions = useProgressStore((state) => state.predictions);
+  const levelResults = useProgressStore((state) => state.levelResults);
   const status = useProgressStore((state) => state.status);
   const hydrate = useProgressStore((state) => state.hydrate);
   useEffect(() => {
     void hydrate();
   }, [hydrate]);
 
-  const context = { results, experiments, predictions };
+  const context = { results, experiments, predictions, levelResults };
   const daily = selectDailyChallenge(CHALLENGES, now);
 
   return {

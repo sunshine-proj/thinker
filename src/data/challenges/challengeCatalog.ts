@@ -148,4 +148,11 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
     requirement: { kind: "thought-experiments", count: 3 },
     path: "/thought-experiments",
   },
+  {
+    id: "arcade-explorer",
+    title: "Arcade explorer",
+    description: "Win three levels of any game in the Games arcade.",
+    requirement: { kind: "arcade-levels", count: 3 },
+    path: "/games",
+  },
 ]);

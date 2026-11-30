@@ -38,6 +38,10 @@ export const SPECIFIC_HEAT_WATER = 4186;
 export const SPECIFIC_HEAT_ICE = 2090;
 /** Latent heat of fusion of water, J/kg. */
 export const LATENT_HEAT_FUSION_WATER = 3.34e5;
+/** Latent heat of vaporization of water at 100 °C, J/kg. */
+export const LATENT_HEAT_VAPORIZATION_WATER = 2.257e6;
+/** Molar mass of water, kg/mol. */
+export const WATER_MOLAR_MASS = 0.01801528;
 /** Mean gravitational parameter GM of Earth, m³/s². */
 export const EARTH_GRAVITATIONAL_PARAMETER = 3.986004418e14;
 /** Mean radius of Earth, m. */
@@ -74,6 +78,8 @@ export const NEUTRON_MASS = 1.67492750056e-27;
 export const AVOGADRO_CONSTANT = 6.02214076e23;
 /** Density of fresh water near 4 °C, kg/m³. */
 export const FRESH_WATER_DENSITY = 1000;
+/** Refractive index of fresh water for yellow light (sodium D line, 589 nm) near 20 °C. */
+export const WATER_REFRACTIVE_INDEX = 1.333;
 /** Typical density of seawater, kg/m³. */
 export const SEAWATER_DENSITY = 1025;
 /** Standard atmospheric pressure, Pa. */
