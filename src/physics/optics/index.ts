@@ -64,3 +64,46 @@ export {
 export { calculateCrownGlassIndex, calculatePrismDeviation } from "./prism";
 export { calculateLampDistanceForShadow, calculatePenumbraWidth, calculateShadowSize } from "./shadows";
 export { findApparentPosition, type ApparentPosition } from "./apparentDepth";
+export {
+  CONES,
+  CONE_SHAPES,
+  EQUAL_ENERGY_WHITE,
+  SPECTRUM_WAVELENGTHS,
+  addLights,
+  applyFilters,
+  calculateColourDifference,
+  calculateConeSignals,
+  coneSensitivity,
+  edgeFilter,
+  lampSpectrum,
+  notchFilter,
+  solveLampMix,
+  spectrumFrom,
+  type Cone,
+  type ConeSignals,
+  type Spectrum,
+  type Transmission,
+} from "./colourVision";
+export {
+  calculateApparentAngle,
+  calculateBlurAngle,
+  calculateExitPupil,
+  calculateEyepieceVergence,
+  calculateFocusSeparation,
+  calculateObjectiveImageDistance,
+  calculateRelativeSurfaceBrightness,
+  calculateTelescopeMagnification,
+  calculateViewDefocus,
+  type ObserverEye,
+  type TelescopeSetup,
+} from "./telescope";
+export {
+  calculateImageCountFormula,
+  countCopies,
+  findMirrorImages,
+  isInsideWedge,
+  isSeamlessPattern,
+  transformByImage,
+  type MirrorImage,
+  type MirrorPoint,
+} from "./kaleidoscope";

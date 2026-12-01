@@ -17,4 +17,11 @@ export const ARCADE_TITLES: Readonly<Record<string, string>> = Object.freeze({
   "popcorn-party": "Popcorn Party",
   "ice-palace-keeper": "Ice Palace Keeper",
   "molecule-mosh-pit": "Molecule Mosh Pit",
+  "stage-light-show": "Stage Light Show",
+  "star-spotter": "Star Spotter Telescope",
+  "kaleidoscope-studio": "Kaleidoscope Studio",
+  "opera-glass-smash": "Opera Glass Smash",
+  "monster-hush": "Monster Hush",
+  "whale-post": "Whale Post",
+  "pendulum-wave-show": "Pendulum Wave Show",
 });

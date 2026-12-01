@@ -75,3 +75,27 @@ export {
   type PendulumState,
 } from "./pendulumDynamics";
 export { calculateClosedPipeFrequency, calculateJarFrequency, calculateWaterDepthForFrequency } from "./airColumn";
+export {
+  QUIET,
+  calculateDetuningWindow,
+  calculateRingTime,
+  calculateSteadyEnvelope,
+  calculateSteadySize,
+  envelopeSize,
+  stepEnvelope,
+  type Envelope,
+  type ResonatorSpec,
+} from "./resonanceEnvelope";
+export { addPhasors, calculateCancellingPhasor, calculatePropagationPhase, travellingDisplacement, type Phasor } from "./superposition";
+export {
+  AIR_SOUND_SPEED,
+  SEAWATER_SOUND_SPEED,
+  calculateAbsorptionLoss,
+  calculateBeamHalfAngle,
+  calculateSeawaterAbsorption,
+  calculateSoundTravelTime,
+  isInBeam,
+  soundSpeedIn,
+  type SoundMedium,
+} from "./underwaterSound";
+export { calculateLengthForSwings, calculatePatternPosition, calculateSwingsInTime } from "./pendulumWave";

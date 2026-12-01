@@ -19,4 +19,11 @@ export const ARCADE_GAME_LOADERS: Readonly<Record<string, () => Promise<ArcadeGa
   "popcorn-party": () => import("./popcornParty").then((module) => module.popcornParty),
   "ice-palace-keeper": () => import("./icePalaceKeeper").then((module) => module.icePalaceKeeper),
   "molecule-mosh-pit": () => import("./moleculeMoshPit").then((module) => module.moleculeMoshPit),
+  "stage-light-show": () => import("./stageLightShow").then((module) => module.stageLightShow),
+  "star-spotter": () => import("./starSpotter").then((module) => module.starSpotter),
+  "kaleidoscope-studio": () => import("./kaleidoscopeStudio").then((module) => module.kaleidoscopeStudio),
+  "opera-glass-smash": () => import("./operaGlassSmash").then((module) => module.operaGlassSmash),
+  "monster-hush": () => import("./monsterHush").then((module) => module.monsterHush),
+  "whale-post": () => import("./whalePost").then((module) => module.whalePost),
+  "pendulum-wave-show": () => import("./pendulumWaveShow").then((module) => module.pendulumWaveShow),
 });
