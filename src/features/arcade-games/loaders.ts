@@ -26,4 +26,11 @@ export const ARCADE_GAME_LOADERS: Readonly<Record<string, () => Promise<ArcadeGa
   "monster-hush": () => import("./monsterHush").then((module) => module.monsterHush),
   "whale-post": () => import("./whalePost").then((module) => module.whalePost),
   "pendulum-wave-show": () => import("./pendulumWaveShow").then((module) => module.pendulumWaveShow),
+  "satellite-juggler": () => import("./satelliteJuggler").then((module) => module.satelliteJuggler),
+  "eclipse-chaser": () => import("./eclipseChaser").then((module) => module.eclipseChaser),
+  "star-garden": () => import("./starGarden").then((module) => module.starGarden),
+  "black-hole-courier": () => import("./blackHoleCourier").then((module) => module.blackHoleCourier),
+  "ghost-hide-and-seek": () => import("./ghostHideAndSeek").then((module) => module.ghostHideAndSeek),
+  "double-slit-paintball": () => import("./doubleSlitPaintball").then((module) => module.doubleSlitPaintball),
+  "particle-zoo": () => import("./particleZoo").then((module) => module.particleZoo),
 });

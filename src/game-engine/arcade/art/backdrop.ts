@@ -17,7 +17,10 @@ export interface BackdropOptions {
   /** Camera x in stage px; layers move at different rates for parallax. */
   readonly scroll?: number;
   readonly reducedMotion: boolean;
-  /** Leave out the sun or moon, for a game that draws its own (default: shown). */
+  /**
+   * Leave out the sun or moon, for a game that draws its own (default: shown). In space it also leaves out the
+   * distant ringed planet, so a game about gravity shows only the bodies that pull.
+   */
   readonly hideSun?: boolean;
 }
 
@@ -129,6 +132,7 @@ export function drawBackdrop(context: CanvasRenderingContext2D, themeId: ArcadeT
     nebula.addColorStop(1, "rgb(123 92 255 / 0%)");
     context.fillStyle = nebula;
     context.fillRect(0, 0, width, horizon);
+    if (options.hideSun) return;
     glow(context, width * 0.82, horizon * 0.25, 26, theme.light);
     context.fillStyle = theme.mid;
     context.beginPath();
@@ -199,4 +203,24 @@ export function drawLabel(context: CanvasRenderingContext2D, text: string, x: nu
   context.textAlign = "left";
   context.textBaseline = "middle";
   context.fillText(text, left + 8, y + 1);
+}
+
+/** Splits text into lines of at most `maxChars` characters, breaking between words. */
+export function wrapText(text: string, maxChars: number): string[] {
+  const lines: string[] = [];
+  let line = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (line && line.length + 1 + word.length > maxChars) {
+      lines.push(line);
+      line = word;
+    } else line = line ? `${line} ${word}` : word;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/** A label that wraps onto several plates; `y` is the last line's centre, so the text grows upwards. */
+export function drawWrappedLabel(context: CanvasRenderingContext2D, text: string, x: number, y: number, themeId: ArcadeThemeId, maxChars = 60): void {
+  const lines = wrapText(text, maxChars);
+  lines.forEach((line, index) => drawLabel(context, line, x, y - (lines.length - 1 - index) * 28, themeId));
 }

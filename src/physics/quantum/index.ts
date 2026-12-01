@@ -49,3 +49,6 @@ export {
   calculateBoxWidthForWavelength,
   calculateWidthForTransmission,
 } from "./tunneling";
+export * from "./opticalGrid";
+export * from "./twoSlit";
+export * from "./quarks";

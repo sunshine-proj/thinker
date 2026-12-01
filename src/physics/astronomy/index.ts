@@ -79,3 +79,7 @@ export {
   classifySpectralType,
 } from "./stars";
 export { calculateStarEnergy, planetPosition, stepProbe, type AssistPlanet, type ProbeState } from "./gravityAssist";
+export * from "./satelliteLaunch";
+export * from "./eclipses";
+export * from "./stellarLives";
+export * from "./blackHoleFlight";
