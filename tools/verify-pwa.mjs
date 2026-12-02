@@ -36,6 +36,22 @@ if (existsSync(join(dist, "sw.js"))) {
   for (const asset of assets) {
     check(precached.has(`assets/${asset}`), `assets/${asset} is not precached`);
   }
+  // ROADMAP task 217: the Games hub, both game shells and every game's own chunk work offline.
+  const source = new URL("../src/features/", import.meta.url).pathname;
+  const helpers = new Set(["loaders", "liveArcade", "index", "scenery", "drawing"]);
+  const games = [
+    ...readdirSync(join(source, "arcade-games")),
+    ...readdirSync(join(source, "playground-games")),
+    ...readdirSync(join(source, "live-games")).filter((name) => /Live\.ts$/.test(name)),
+  ]
+    .map((name) => name.replace(/\.tsx?$/, ""))
+    .filter((name) => !helpers.has(name) && name !== "ArcadeGameRoute");
+  for (const name of ["GamesHubPage", "ArcadeGameRoute", "LiveGameRoute", ...games]) {
+    const chunk = assets.find((asset) => asset.startsWith(`${name}-`) && asset.endsWith(".js"));
+    check(chunk && precached.has(`assets/${chunk}`), `${name} has no precached chunk`);
+  }
+  check(games.length >= 78, `expected 78 games, found ${games.length}`);
+  console.log(`Precached: ${precached.size} files, including the Games hub, the arcade and live-game shells and ${games.length} games.`);
 }
 
 const html = existsSync(join(dist, "index.html")) ? readFileSync(join(dist, "index.html"), "utf8") : "";

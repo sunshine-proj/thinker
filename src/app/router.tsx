@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { createBrowserRouter, Outlet, useSearchParams } from "react-router-dom";
+import { createBrowserRouter, Navigate, Outlet, useParams, useSearchParams } from "react-router-dom";
 import { AppShell } from "../components/layout/AppShell";
 import { HomePage } from "../features/home/HomePage";
 import { NotFoundPage } from "./NotFoundPage";
@@ -89,7 +89,6 @@ const LightspeedVoyagerPage = lazy(() => import("../features/games/lightspeed-vo
 const QuantumTunnelPage = lazy(() => import("../features/games/quantum-tunnel/QuantumTunnelPage").then((module) => ({ default: module.QuantumTunnelPage })));
 const HoneyDropRacePage = lazy(() => import("../features/games/honey-drop-race/HoneyDropRacePage").then((module) => ({ default: module.HoneyDropRacePage })));
 const ReactorOperatorPage = lazy(() => import("../features/games/reactor-operator/ReactorOperatorPage").then((module) => ({ default: module.ReactorOperatorPage })));
-const PlaygroundGameRoute = lazy(() => import("../features/playground-games/PlaygroundGameRoute").then((module) => ({ default: module.PlaygroundGameRoute })));
 const LiveGameRoute = lazy(() => import("../features/live-games/LiveGameRoute").then((module) => ({ default: module.LiveGameRoute })));
 const ThoughtExperimentsPage = lazy(() => import("../features/thought-experiments/ThoughtExperimentsPage").then((module) => ({ default: module.ThoughtExperimentsPage })));
 const ThoughtExperimentRoute = lazy(() => import("../features/thought-experiments/ThoughtExperimentRoute").then((module) => ({ default: module.ThoughtExperimentRoute })));
@@ -106,6 +105,12 @@ function ElectronTrajectoryLabRoute() {
       savedExperimentId={searchParams.get("saved") ?? undefined}
     />
   );
+}
+
+/** A playground game's old world address: it now lives in the Games arcade. */
+function MovedGame() {
+  const { gameId = "" } = useParams();
+  return <Navigate replace to={`/games/${gameId}`} />;
 }
 
 export const router = createBrowserRouter([
@@ -429,36 +434,8 @@ export const router = createBrowserRouter([
         element: <ReactorOperatorPage />,
       },
       { path: "worlds/:worldId/:gameId/live", element: <LiveGameRoute /> },
-      { path: "worlds/mechanics/tank-duel", element: <PlaygroundGameRoute gameId="tank-duel" /> },
-      { path: "worlds/electromagnetism/light-up-the-city", element: <PlaygroundGameRoute gameId="light-up-the-city" /> },
-      { path: "worlds/waves/bottle-band", element: <PlaygroundGameRoute gameId="bottle-band" /> },
-      { path: "worlds/fluids/pirate-cargo-ship", element: <PlaygroundGameRoute gameId="pirate-cargo-ship" /> },
-      { path: "worlds/everyday/skate-park", element: <PlaygroundGameRoute gameId="skate-park" /> },
-      { path: "worlds/mechanics/domino-rally", element: <PlaygroundGameRoute gameId="domino-rally" /> },
-      { path: "worlds/mechanics/space-hockey", element: <PlaygroundGameRoute gameId="space-hockey" /> },
-      { path: "worlds/electromagnetism/magnet-fishing", element: <PlaygroundGameRoute gameId="magnet-fishing" /> },
-      { path: "worlds/electromagnetism/balloon-static-party", element: <PlaygroundGameRoute gameId="balloon-static-party" /> },
-      { path: "worlds/thermodynamics/ice-cream-rescue", element: <PlaygroundGameRoute gameId="ice-cream-rescue" /> },
-      { path: "worlds/thermodynamics/hot-air-balloon-race", element: <PlaygroundGameRoute gameId="hot-air-balloon-race" /> },
-      { path: "worlds/thermodynamics/penguin-igloo", element: <PlaygroundGameRoute gameId="penguin-igloo" /> },
-      { path: "worlds/optics/laser-heist", element: <PlaygroundGameRoute gameId="laser-heist" /> },
-      { path: "worlds/optics/rainbow-painter", element: <PlaygroundGameRoute gameId="rainbow-painter" /> },
-      { path: "worlds/optics/shadow-puppets", element: <PlaygroundGameRoute gameId="shadow-puppets" /> },
-      { path: "worlds/waves/bat-night-hunt", element: <PlaygroundGameRoute gameId="bat-night-hunt" /> },
-      { path: "worlds/waves/surf-the-wave", element: <PlaygroundGameRoute gameId="surf-the-wave" /> },
-      { path: "worlds/astronomy/slingshot-probe", element: <PlaygroundGameRoute gameId="slingshot-probe" /> },
-      { path: "worlds/astronomy/planet-bakery", element: <PlaygroundGameRoute gameId="planet-bakery" /> },
-      { path: "worlds/astronomy/rocket-delivery", element: <PlaygroundGameRoute gameId="rocket-delivery" /> },
-      { path: "worlds/modern-physics/atom-disco", element: <PlaygroundGameRoute gameId="atom-disco" /> },
-      { path: "worlds/modern-physics/ghost-particle-maze", element: <PlaygroundGameRoute gameId="ghost-particle-maze" /> },
-      { path: "worlds/modern-physics/solar-power-plant", element: <PlaygroundGameRoute gameId="solar-power-plant" /> },
-      { path: "worlds/fluids/submarine-explorer", element: <PlaygroundGameRoute gameId="submarine-explorer" /> },
-      { path: "worlds/fluids/paper-plane-contest", element: <PlaygroundGameRoute gameId="paper-plane-contest" /> },
-      { path: "worlds/nuclear/isotope-puzzle", element: <PlaygroundGameRoute gameId="isotope-puzzle" /> },
-      { path: "worlds/nuclear/fossil-detective", element: <PlaygroundGameRoute gameId="fossil-detective" /> },
-      { path: "worlds/nuclear/star-furnace", element: <PlaygroundGameRoute gameId="star-furnace" /> },
-      { path: "worlds/everyday/bike-downhill", element: <PlaygroundGameRoute gameId="bike-downhill" /> },
-      { path: "worlds/everyday/water-balloon-fight", element: <PlaygroundGameRoute gameId="water-balloon-fight" /> },
+      // Phase 9 playground games moved into the arcade (ROADMAP task 213); old links forward to /games/<id>.
+      { path: "worlds/:worldId/:gameId", element: <MovedGame /> },
       {
         path: "experiments",
         element: <Outlet />,

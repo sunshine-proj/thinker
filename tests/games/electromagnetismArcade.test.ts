@@ -108,6 +108,28 @@ describe("Spark Soccer", () => {
     });
   });
 
+  /** Moves the keyboard box with the arrows and presses Space once for plus, twice for minus, then Enter kicks. */
+  function keyPlan(placed: readonly PlacedCharge[]) {
+    const presses = placed.flatMap((charge) => Array.from({ length: charge.sign > 0 ? 1 : 2 }, () => charge));
+    let done = 0;
+    return (_t: number, state: { cursor: { x: number; y: number } }) => {
+      const goal = presses[done];
+      if (!goal) return done++ === presses.length ? { press: ["kick"] } : {};
+      if (state.cursor.x !== goal.x) return { press: [state.cursor.x < goal.x ? "right" : "left"] };
+      if (state.cursor.y !== goal.y) return { press: [state.cursor.y < goal.y ? "down" : "up"] };
+      done += 1;
+      return { press: ["place"] };
+    };
+  }
+
+  it("every match is also scored with the keyboard alone", () => {
+    MATCHES.forEach((match, level) => {
+      const result = runArcadeLevel(sparkSoccer, level, keyPlan(SOLUTIONS[match.id]!), 60);
+      won(result, match.id);
+      expect(result.state.placed).toEqual(SOLUTIONS[match.id]);
+    });
+  });
+
   it("kicking with no charges never scores", () => {
     MATCHES.forEach((match, level) => {
       const result = runArcadeLevel(sparkSoccer, level, (_t, state) => (state.phase === "setup" ? { press: ["kick"] } : {}), 60);
@@ -144,6 +166,25 @@ describe("Aurora Guardians", () => {
       won(result, storm.id);
       expect(result.state.hits).toBe(0);
       expect(result.stars).toBe(3);
+    });
+  });
+
+  it("every storm is also won with the keyboard alone: turn the lines with ← →, strengthen with ↑", () => {
+    STORMS.forEach((storm, level) => {
+      const target = aim(level);
+      const result = runArcadeLevel(
+        auroraGuardians,
+        level,
+        (_t, state) => {
+          const held: string[] = [];
+          if (Math.abs(state.angle - target) > 0.004) held.push(state.angle < target ? "turn-left" : "turn-right");
+          if (state.strength < 3) held.push("stronger");
+          return { held };
+        },
+        60,
+      );
+      won(result, storm.id);
+      expect(result.state.hits).toBe(0);
     });
   });
 

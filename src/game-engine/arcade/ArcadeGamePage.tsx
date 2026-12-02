@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointer
 import { Link, useInRouterContext } from "react-router-dom";
 import { findArcadeGame } from "../../data/games/arcadeCatalog";
 import { useSimulationCanvas } from "../../hooks/useSimulationCanvas";
-import { createMusicPlayer, playSound } from "../../services/audio/arcadeAudio";
+import { createMusicPlayer, playSound, readAudioSettings } from "../../services/audio/arcadeAudio";
+import { playTone } from "../../services/audio/tonePlayer";
 import { stopSpeaking } from "../../services/audio/speech";
 import { subscribeMuted } from "../../services/audio/tonePlayer";
 import type { SimulationSnapshot } from "../../simulation/engine";
@@ -17,6 +18,7 @@ import {
   type StickerDefinition,
 } from "../progression/arcadeProgress";
 import { CastPortrait } from "./art/ArtSvg";
+import { artDetail, setArtDetail } from "./art/detail";
 import { themeOf } from "./art/themes";
 import { arcadeInput, createArcadeModel, initialArcadeParameters, isGoodGuess } from "./arcadeModel";
 import { HowItWorks, LevelMap, ReadAloudButton, SoundSettings } from "./ArcadeScreens";
@@ -31,6 +33,7 @@ import {
   type ArcadePoint,
 } from "./arcadeTypes";
 import { CAST } from "./cast";
+import { createFrameMonitor, initialDetail } from "./frameMonitor";
 
 type Screen = "title" | "map" | "intro" | "play";
 
@@ -78,6 +81,7 @@ function drawStage<State>(
   snapshot: SimulationSnapshot<ArcadeEngineState<State>, ArcadeParameters>,
   definition: ArcadeGameDefinition<State>,
   reducedMotion: boolean,
+  lowDetail: boolean,
 ): void {
   const width = canvas.clientWidth;
   const height = canvas.clientHeight;
@@ -88,7 +92,8 @@ function drawStage<State>(
   if (!context) {
     return;
   }
-  const ratio = window.devicePixelRatio || 1;
+  // Low detail draws one canvas pixel per CSS pixel: a phone with a 3× screen fills 9× fewer pixels.
+  const ratio = lowDetail ? 1 : window.devicePixelRatio || 1;
   if (canvas.width !== Math.round(width * ratio) || canvas.height !== Math.round(height * ratio)) {
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
@@ -142,10 +147,13 @@ export function ArcadeGamePage<State>({ definition }: { readonly definition: Arc
 
   const parametersRef = useRef<ArcadeParameters>(initialArcadeParameters(0));
   const reducedMotionRef = useRef(false);
+  const runningRef = useRef(false);
+  const [frames] = useState(() => createFrameMonitor(artDetail() === "low" ? "low" : initialDetail(typeof navigator === "undefined" ? {} : (navigator as Navigator & { deviceMemory?: number }))));
   const shellRef = useRef<HTMLDivElement | null>(null);
   const [music] = useState(createMusicPlayer);
   const recordedRef = useRef<string | null>(null);
   const lastSoundRef = useRef(0);
+  const lastToneRef = useRef(0);
 
   const initialSnapshot = useMemo(() => {
     const parameters = initialArcadeParameters(0);
@@ -164,11 +172,20 @@ export function ArcadeGamePage<State>({ definition }: { readonly definition: Arc
     },
     reducedMotionIntervalSeconds: 0.2,
     draw: (canvas, current) => {
-      drawStage(canvas, current, definition, reducedMotionRef.current);
+      // Watch how fast frames really come while the level runs (not under reduced motion, which redraws slowly
+      // on purpose) and drop to low detail for good if this device cannot keep up.
+      if (runningRef.current && !reducedMotionRef.current && frames.frame(performance.now()) === "low" && artDetail() !== "low") setArtDetail("low");
+      drawStage(canvas, current, definition, reducedMotionRef.current, frames.level === "low");
       for (const event of definition.sounds?.(current.state.game) ?? []) {
         if (event.id > lastSoundRef.current) {
           lastSoundRef.current = event.id;
           playSound(event.effect);
+        }
+      }
+      for (const tone of definition.tones?.(current.state.game) ?? []) {
+        if (tone.id > lastToneRef.current) {
+          lastToneRef.current = tone.id;
+          if (readAudioSettings().effects > 0) playTone({ frequency: tone.frequency, durationSeconds: tone.seconds, type: tone.type ?? "sine" });
         }
       }
     },
@@ -177,6 +194,12 @@ export function ArcadeGamePage<State>({ definition }: { readonly definition: Arc
   useEffect(() => {
     reducedMotionRef.current = reducedMotion;
   }, [reducedMotion]);
+  useEffect(() => {
+    runningRef.current = snapshot.status === "running";
+  }, [snapshot.status]);
+  useEffect(() => {
+    if (frames.level === "low") setArtDetail("low");
+  }, [frames]);
 
   const game = snapshot.state.game;
   const verdict = snapshot.state.verdict;
@@ -236,6 +259,7 @@ export function ArcadeGamePage<State>({ definition }: { readonly definition: Arc
     setShowScience(false);
     setResultsAtStart(levelResults);
     lastSoundRef.current = 0;
+    lastToneRef.current = 0;
     apply(initialArcadeParameters(index), true);
     setScreen("intro");
   };

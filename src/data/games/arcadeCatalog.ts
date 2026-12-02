@@ -1,4 +1,5 @@
 import type { StickerDefinition } from "../../game-engine/progression/arcadeProgress";
+import { PHYSICS_WORLDS, type CatalogEntry } from "./gameCatalog";
 
 /**
  * Games arcade entries (ROADMAP Phase 10): the `arcade` kind of catalog entry. They are
@@ -14,7 +15,7 @@ export type CastId = "pip" | "nova" | "bubbles" | "ember";
 export type ArcadeThemeId = "day" | "night" | "space" | "underwater";
 
 /** Vector sprites of the art kit that can illustrate a card (`src/game-engine/arcade/art/sprites.ts`). */
-export type CardSpriteId = "popcorn" | "palace" | "molecules" | "maglev" | "dynamo" | "soccer" | "aurora" | "pumpkin" | "top" | "crate" | "beanbag" | "pulley" | "kingfisher" | "fish" | "ball" | "bolt" | "flame" | "prism" | "wave" | "planet" | "atom" | "drop" | "nucleus" | "gear" | "spotlight" | "telescope" | "kaleidoscope" | "wineglass" | "monster" | "whale" | "pendulums" | "satellite" | "eclipse" | "supernova" | "blackhole" | "ghost" | "slits" | "quarks";
+export type CardSpriteId = "popcorn" | "palace" | "molecules" | "maglev" | "dynamo" | "soccer" | "aurora" | "pumpkin" | "top" | "crate" | "beanbag" | "pulley" | "kingfisher" | "fish" | "ball" | "bolt" | "flame" | "prism" | "wave" | "planet" | "atom" | "drop" | "nucleus" | "gear" | "spotlight" | "telescope" | "kaleidoscope" | "wineglass" | "monster" | "whale" | "pendulums" | "satellite" | "eclipse" | "supernova" | "blackhole" | "ghost" | "slits" | "quarks" | "rocket" | "fountain" | "kite" | "potion" | "pinball" | "shield" | "scale" | "golf" | "egg" | "robot" | "bridge";
 
 export interface AgeRange {
   readonly min: number;
@@ -43,6 +44,109 @@ export interface ArcadeCatalogEntry {
   readonly stickers: readonly StickerDefinition[];
 }
 
+/** Each world's host and card look; the host introduces the world's games. */
+export const WORLD_LOOKS: Readonly<Record<string, { readonly host: CastId; readonly theme: ArcadeThemeId; readonly sprite: CardSpriteId }>> = Object.freeze({
+  mechanics: { host: "pip", theme: "day", sprite: "ball" },
+  electromagnetism: { host: "pip", theme: "night", sprite: "bolt" },
+  thermodynamics: { host: "ember", theme: "day", sprite: "flame" },
+  optics: { host: "ember", theme: "night", sprite: "prism" },
+  waves: { host: "bubbles", theme: "underwater", sprite: "wave" },
+  astronomy: { host: "nova", theme: "space", sprite: "planet" },
+  "modern-physics": { host: "nova", theme: "space", sprite: "atom" },
+  fluids: { host: "bubbles", theme: "underwater", sprite: "drop" },
+  nuclear: { host: "nova", theme: "night", sprite: "nucleus" },
+  everyday: { host: "pip", theme: "day", sprite: "gear" },
+});
+
+/**
+ * Real-time games brought into the arcade shell (ROADMAP 10.13). The 30 Phase 9 playground games move here
+ * under their own ids (task 213); the ten flagship live games get an arcade version, `<game>-arcade`, while their
+ * lab stays in Physics Worlds (task 214). Their catalog entries are made from the world catalog, so no title or
+ * summary is written twice. A test checks each level count against the game.
+ */
+export const LIVE_ARCADE_SOURCES: readonly { readonly baseId: string; readonly flagship?: boolean; readonly levels: number; readonly sprite?: CardSpriteId }[] = Object.freeze([
+  { baseId: "tank-duel", levels: 10, sprite: "ball" },
+  { baseId: "domino-rally", levels: 10, sprite: "crate" },
+  { baseId: "space-hockey", levels: 10, sprite: "planet" },
+  { baseId: "light-up-the-city", levels: 10, sprite: "bolt" },
+  { baseId: "magnet-fishing", levels: 10, sprite: "fish" },
+  { baseId: "balloon-static-party", levels: 10, sprite: "bolt" },
+  { baseId: "ice-cream-rescue", levels: 10, sprite: "flame" },
+  { baseId: "hot-air-balloon-race", levels: 10, sprite: "flame" },
+  { baseId: "penguin-igloo", levels: 10, sprite: "palace" },
+  { baseId: "laser-heist", levels: 10, sprite: "spotlight" },
+  { baseId: "rainbow-painter", levels: 10, sprite: "prism" },
+  { baseId: "shadow-puppets", levels: 10, sprite: "spotlight" },
+  { baseId: "bottle-band", levels: 10, sprite: "wave" },
+  { baseId: "bat-night-hunt", levels: 10, sprite: "wave" },
+  { baseId: "surf-the-wave", levels: 10, sprite: "wave" },
+  { baseId: "slingshot-probe", levels: 10, sprite: "satellite" },
+  { baseId: "planet-bakery", levels: 10, sprite: "planet" },
+  { baseId: "rocket-delivery", levels: 10, sprite: "rocket" },
+  { baseId: "atom-disco", levels: 10, sprite: "atom" },
+  { baseId: "ghost-particle-maze", levels: 10, sprite: "ghost" },
+  { baseId: "solar-power-plant", levels: 10, sprite: "bolt" },
+  { baseId: "pirate-cargo-ship", levels: 10, sprite: "drop" },
+  { baseId: "submarine-explorer", levels: 10, sprite: "whale" },
+  { baseId: "paper-plane-contest", levels: 10, sprite: "kite" },
+  { baseId: "isotope-puzzle", levels: 10, sprite: "nucleus" },
+  { baseId: "fossil-detective", levels: 10, sprite: "nucleus" },
+  { baseId: "star-furnace", levels: 10, sprite: "supernova" },
+  { baseId: "skate-park", levels: 10, sprite: "gear" },
+  { baseId: "bike-downhill", levels: 10, sprite: "gear" },
+  { baseId: "water-balloon-fight", levels: 10, sprite: "drop" },
+  { baseId: "projectile-master", flagship: true, levels: 10, sprite: "ball" },
+  { baseId: "magnetic-maze", flagship: true, levels: 10, sprite: "bolt" },
+  { baseId: "temperature-control", flagship: true, levels: 10, sprite: "flame" },
+  { baseId: "laser-maze", flagship: true, levels: 10, sprite: "prism" },
+  { baseId: "resonance-swing", flagship: true, levels: 10, sprite: "pendulums" },
+  { baseId: "moon-landing", flagship: true, levels: 10, sprite: "rocket" },
+  { baseId: "atom-builder", flagship: true, levels: 10, sprite: "atom" },
+  { baseId: "ship-designer", flagship: true, levels: 10, sprite: "drop" },
+  { baseId: "reactor-operator", flagship: true, levels: 10, sprite: "pinball" },
+  { baseId: "basketball-challenge", flagship: true, levels: 10, sprite: "ball" },
+]);
+
+/** The arcade id of a live game: its own id, or `<id>-arcade` for a flagship. */
+export const liveArcadeId = (source: { readonly baseId: string; readonly flagship?: boolean }) => (source.flagship ? `${source.baseId}-arcade` : source.baseId);
+
+/** True for a live game brought into the arcade (rather than a game written for it). */
+export const isLiveArcadeGame = (id: string): boolean => LIVE_ARCADE_SOURCES.some((source) => liveArcadeId(source) === id);
+
+function liveArcadeEntries(): ArcadeCatalogEntry[] {
+  return LIVE_ARCADE_SOURCES.flatMap((source) => {
+    const world = PHYSICS_WORLDS.find((candidate) => candidate.entries.some((entry) => entry.id === source.baseId));
+    const entry = world?.entries.find((candidate) => candidate.id === source.baseId) as CatalogEntry | undefined;
+    if (!world || !entry) return [];
+    const look = WORLD_LOOKS[world.id] ?? (WORLD_LOOKS.mechanics as (typeof WORLD_LOOKS)[string]);
+    const id = liveArcadeId(source);
+    return [
+      {
+        id,
+        kind: "arcade" as const,
+        title: entry.title,
+        worldId: world.id,
+        path: `/games/${id}`,
+        tagline: entry.summary.split(/(?<=[.!?])\s/)[0] ?? entry.summary,
+        summary: entry.summary,
+        topics: entry.topics,
+        ages: { min: 8, max: 12 },
+        minutes: 6,
+        levelCount: source.levels,
+        host: look.host,
+        theme: look.theme,
+        sprite: source.sprite ?? look.sprite,
+        stickers: [
+          { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+          { id: "halfway", title: "Halfway There", hint: `Win ${Math.ceil(source.levels / 2)} levels`, rule: { kind: "levels-won", count: Math.ceil(source.levels / 2) } },
+          { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
+          { id: "star-collector", title: "Star Collector", hint: `Get all ${source.levels * 3} stars`, rule: { kind: "all-stars" } },
+        ],
+      },
+    ];
+  });
+}
+
 export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
   {
     id: "maglev-dash",
@@ -51,8 +155,8 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     worldId: "electromagnetism",
     path: "/games/maglev-dash",
     tagline: "Pull, push, and float a train to the station!",
-    summary: "Switch the track magnets between pull and push to speed up a floating train, then stop it right at the station. Magnets attract and repel, and the force fades fast with distance.",
-    topics: ["magnetic-fields", "forces"],
+    summary: "Switch the track magnets between pull and push to speed up a floating train, then stop it right at the station. Magnets attract and repel, the force fades fast with distance, and a heavier train speeds up more slowly.",
+    topics: ["magnetic-fields", "forces", "acceleration"],
     ages: { min: 8, max: 12 },
     minutes: 8,
     levelCount: 8,
@@ -638,6 +742,249 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "no-mistakes", title: "No Mistakes", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
     ],
   },
+  {
+    id: "water-rocket-club",
+    kind: "arcade",
+    title: "Water Rocket Club",
+    worldId: "fluids",
+    path: "/games/water-rocket-club",
+    tagline: "Fill, pump, swipe, splash-down!",
+    summary: "Fill a bottle rocket with water, pump in air and launch it onto the landing pads. The squashed air shoves the water out backwards, and that pushes the rocket forwards. Is more water always better?",
+    topics: ["pressure", "newtons-laws"],
+    ages: { min: 7, max: 12 },
+    minutes: 7,
+    levelCount: 10,
+    host: "bubbles",
+    theme: "day",
+    sprite: "rocket",
+    stickers: [
+      { id: "lift-off", title: "Lift-off", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "rocket-scientist", title: "Rocket Scientist", hint: "Win 5 levels", rule: { kind: "levels-won", count: 5 } },
+      { id: "club-champion", title: "Club Champion", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "one-shot", title: "One Shot Wonder", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "splash-fountain-park",
+    kind: "arcade",
+    title: "Splash Fountain Park",
+    worldId: "fluids",
+    path: "/games/splash-fountain-park",
+    tagline: "One tank, every fountain. Splash them all!",
+    summary: "Raise the water tank and pick the pipes so the fountains ring the bells and splash the visitors, but keep the picnic dry. The deeper below the tank's water, the harder the water pushes, and a perfect jet climbs right back to the tank's level.",
+    topics: ["pressure", "fluid-dynamics"],
+    ages: { min: 8, max: 12 },
+    minutes: 7,
+    levelCount: 10,
+    host: "bubbles",
+    theme: "day",
+    sprite: "fountain",
+    stickers: [
+      { id: "first-splash-park", title: "First Splash", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "pipe-fitter", title: "Pipe Fitter", hint: "Win 5 levels", rule: { kind: "levels-won", count: 5 } },
+      { id: "park-designer", title: "Park Designer", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "perfect-pressure", title: "Perfect Pressure", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "kite-festival",
+    kind: "arcade",
+    title: "Kite Festival",
+    worldId: "fluids",
+    path: "/games/kite-festival",
+    tagline: "Ride the gusts, dodge the stall!",
+    summary: "Tilt your kite into the wind to climb and catch ribbons. More tilt means more lift, until the air breaks away and the kite stalls. Flatten it in strong gusts before the line snaps.",
+    topics: ["aerodynamics", "bernoulli"],
+    ages: { min: 7, max: 12 },
+    minutes: 8,
+    levelCount: 8,
+    host: "bubbles",
+    theme: "day",
+    sprite: "kite",
+    stickers: [
+      { id: "first-ribbon", title: "First Ribbon", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "gust-rider", title: "Gust Rider", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
+      { id: "kite-master", title: "Kite Master", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "never-stalled", title: "Never Stalled", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "potion-racers",
+    kind: "arcade",
+    title: "Potion Racers",
+    worldId: "fluids",
+    path: "/games/potion-racers",
+    tagline: "Thick, thin, sink or float: who wins?",
+    summary: "Pour potions into the race tubes so the marbles reach the cauldron floor in the right order. Every potion is a real liquid: thicker ones slow a marble down, and a marble lighter than its potion floats.",
+    topics: ["viscosity", "density"],
+    ages: { min: 7, max: 12 },
+    minutes: 6,
+    levelCount: 8,
+    host: "bubbles",
+    theme: "night",
+    sprite: "potion",
+    stickers: [
+      { id: "first-finish", title: "First Finish", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "potion-mixer", title: "Potion Mixer", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
+      { id: "grand-prix-winner", title: "Grand Prix Winner", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "first-pour", title: "First Pour", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "chain-reaction-pinball",
+    kind: "arcade",
+    title: "Chain Reaction Pinball",
+    worldId: "nuclear",
+    path: "/games/chain-reaction-pinball",
+    tagline: "Split atoms, flip the rods, light the town!",
+    summary: "Neutrons bounce round a reactor like pinballs. Each one that splits a uranium nucleus sets two or three more free. Use the control-rod flippers to keep the glow steady: too many neutrons and it overheats, too few and it goes dark.",
+    topics: ["nuclear-fission"],
+    ages: { min: 8, max: 12 },
+    minutes: 7,
+    levelCount: 8,
+    host: "nova",
+    theme: "night",
+    sprite: "pinball",
+    stickers: [
+      { id: "first-split", title: "First Split", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "rod-wizard", title: "Rod Wizard", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
+      { id: "town-power", title: "Town Power", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "steady-glow", title: "Steady Glow", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "radiation-goalie",
+    kind: "arcade",
+    title: "Radiation Goalie",
+    worldId: "nuclear",
+    path: "/games/radiation-goalie",
+    tagline: "Paper, metal or lead? Save the greenhouse!",
+    summary: "Alpha, beta and gamma rays race towards the greenhouse. Drag paper, aluminium and lead into their lanes: paper stops alphas, aluminium stops betas, and lead only thins out gammas. The sources fade as they decay.",
+    topics: ["radioactive-decay"],
+    ages: { min: 7, max: 12 },
+    minutes: 6,
+    levelCount: 8,
+    host: "nova",
+    theme: "day",
+    sprite: "shield",
+    stickers: [
+      { id: "first-save", title: "First Save", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "shield-builder", title: "Shield Builder", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
+      { id: "head-gardener", title: "Head Gardener", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "clean-sheet", title: "Clean Sheet", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "mass-magic-market",
+    kind: "arcade",
+    title: "Mass Magic Market",
+    worldId: "nuclear",
+    path: "/games/mass-magic-market",
+    tagline: "Weigh, zap, and turn missing mass into light!",
+    summary: "Put nuclei on a magic scale and fuse or split them. Weighed afterwards, the pieces are a tiny bit lighter, and that missing mass becomes the energy that lights the market: E = mc².",
+    topics: ["mass-energy", "nuclear-fusion", "nuclear-fission"],
+    ages: { min: 8, max: 12 },
+    minutes: 6,
+    levelCount: 8,
+    host: "nova",
+    theme: "night",
+    sprite: "scale",
+    stickers: [
+      { id: "first-lantern", title: "First Lantern", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "market-trader", title: "Market Trader", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
+      { id: "lantern-festival", title: "Lantern Festival", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "no-waste", title: "No Waste", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "mini-golf-planet",
+    kind: "arcade",
+    title: "Mini Golf Planet",
+    worldId: "everyday",
+    path: "/games/mini-golf-planet",
+    tagline: "Ice, sand, slopes and a hole on the Moon!",
+    summary: "Putt round courses of grass, ice and sand, bank shots off bouncy walls and roll up and down hills. Every surface slows the ball differently, and on the Moon the same putt rolls six times as far.",
+    topics: ["sports-physics", "friction", "momentum"],
+    ages: { min: 7, max: 12 },
+    minutes: 8,
+    levelCount: 10,
+    host: "pip",
+    theme: "day",
+    sprite: "golf",
+    stickers: [
+      { id: "first-putt", title: "First Putt", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "bank-shot-pro", title: "Bank Shot Pro", hint: "Win 5 levels", rule: { kind: "levels-won", count: 5 } },
+      { id: "course-champion", title: "Course Champion", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "under-par", title: "Under Par", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "egg-crash-buddies",
+    kind: "arcade",
+    title: "Egg Crash Buddies",
+    worldId: "everyday",
+    path: "/games/egg-crash-buddies",
+    tagline: "Crumple, buckle up, and save the eggs!",
+    summary: "Fit a test car with a crumple zone, seatbelts and an airbag, then crash it. The eggs must lose all their momentum either way, so the trick is to make the stop last longer: then the force is smaller.",
+    topics: ["transportation", "momentum"],
+    ages: { min: 7, max: 12 },
+    minutes: 6,
+    levelCount: 8,
+    host: "pip",
+    theme: "day",
+    sprite: "egg",
+    stickers: [
+      { id: "safe-landing", title: "Safe Landing", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "crash-tester", title: "Crash Tester", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
+      { id: "safety-engineer", title: "Safety Engineer", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "first-time-safe", title: "First Time Safe", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "sensor-spy-robot",
+    kind: "arcade",
+    title: "Sensor Spy Robot",
+    worldId: "everyday",
+    path: "/games/sensor-spy-robot",
+    tagline: "Ping, peek and tilt: sneak through the museum!",
+    summary: "Program Pip with sensor blocks to fetch a lost painting at night. Echoes tell Pip how far the walls are, a light sensor spots the guards' lamps, and a tilt sensor feels the ramps.",
+    topics: ["sensors", "engineering-applications"],
+    ages: { min: 8, max: 12 },
+    minutes: 8,
+    levelCount: 8,
+    host: "pip",
+    theme: "night",
+    sprite: "robot",
+    stickers: [
+      { id: "first-heist", title: "First Heist", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "night-shift-coder", title: "Night-Shift Coder", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
+      { id: "master-spy", title: "Master Spy", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "clean-code", title: "Clean Code", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "treehouse-bridges",
+    kind: "arcade",
+    title: "Treehouse Bridges",
+    worldId: "everyday",
+    path: "/games/treehouse-bridges",
+    tagline: "Stick, tie, triangle: get the squirrels across!",
+    summary: "Build bridges between treehouses from a pile of sticks. Every stick is stretched or squeezed, and squeezed sticks buckle, so short sticks in triangles make the strongest bridges.",
+    topics: ["engineering-applications", "forces", "equilibrium"],
+    ages: { min: 8, max: 12 },
+    minutes: 8,
+    levelCount: 8,
+    host: "pip",
+    theme: "day",
+    sprite: "bridge",
+    stickers: [
+      { id: "first-crossing", title: "First Crossing", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "truss-builder", title: "Truss Builder", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
+      { id: "bridge-master", title: "Bridge Master", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "no-wobble", title: "No Wobble", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  ...liveArcadeEntries(),
 ]);
 
 export function findArcadeGame(id: string): ArcadeCatalogEntry | undefined {

@@ -1,29 +1,32 @@
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { range, sweepForWin } from "./liveSweep";
 import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runLiveGame } from "../../src/game-engine/live/liveModel";
 import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
-import { PlaygroundGameRoute } from "../../src/features/playground-games/PlaygroundGameRoute";
-import { IONISE, absorb, atomDisco, ionisationEdge, lineFor } from "../../src/features/playground-games/atomDisco";
+import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
+import { IONISE, PARTIES, absorb, atomDisco, ionisationEdge, lineFor } from "../../src/features/playground-games/atomDisco";
 import { CAVES, batNightHunt, mothEcho, soundSpeedIn } from "../../src/features/playground-games/batNightHunt";
 import { HILLS, bikeDownhill, cornerLimit, gearFacts, nextBend, pieceAt, type BikeState } from "../../src/features/playground-games/bikeDownhill";
 import { CASES, CLOCKS, dateFind, fossilDetective, type FossilState } from "../../src/features/playground-games/fossilDetective";
-import { MAZES, fireGhosts, ghostParticleMaze, passChance } from "../../src/features/playground-games/ghostParticleMaze";
+import { GHOSTS_PER_RUN, MAZES, fireGhosts, ghostParticleMaze, passChance } from "../../src/features/playground-games/ghostParticleMaze";
 import { PUZZLES, isotopePuzzle, type IsotopeState } from "../../src/features/playground-games/isotopePuzzle";
 import { CONTESTS, glide, paperPlaneContest } from "../../src/features/playground-games/paperPlaneContest";
-import { judgePlanet, planetBakery } from "../../src/features/playground-games/planetBakery";
+import { RECIPES, judgePlanet, planetBakery } from "../../src/features/playground-games/planetBakery";
 import { DELIVERY_ROCKET, STOPS, rocketDelivery, type DeliveryState } from "../../src/features/playground-games/rocketDelivery";
 import { EARTH_ORBIT, MISSIONS, SUN_MU, flyMission, slingshotProbe } from "../../src/features/playground-games/slingshotProbe";
-import { panelOutput, solarPowerPlant } from "../../src/features/playground-games/solarPowerPlant";
+import { ROBOTS, panelOutput, solarPowerPlant } from "../../src/features/playground-games/solarPowerPlant";
 import { CLASSICAL_KELVIN, STAR_ORDERS, fusionRate, starFurnace } from "../../src/features/playground-games/starFurnace";
 import { DIVES, NEUTRAL_BALLAST, submarineExplorer, type SubState } from "../../src/features/playground-games/submarineExplorer";
 import { POOLS, WAVE_SPEED, surfTheWave, waveHeightAt } from "../../src/features/playground-games/surfTheWave";
 import { GARDENS, simulateThrow, waterBalloonFight, type WaterState } from "../../src/features/playground-games/waterBalloonFight";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
 import { calculateStarEnergy, planetPosition, stepProbe } from "../../src/physics/astronomy";
-import { calculateCoulombBarrierMeV, calculateGamowEnergyKeV, calculateGamowPeakKeV, calculateTunnellingRateFactor, classifyLightNucleus, elementSymbol } from "../../src/physics/nuclear";
+import { STABLE_LIGHT_NUCLEI, calculateCoulombBarrierMeV, calculateGamowEnergyKeV, calculateGamowPeakKeV, calculateTunnellingRateFactor, classifyLightNucleus, elementSymbol } from "../../src/physics/nuclear";
 
+/** Every arcade level of a game (ROADMAP task 213: ten per game). */
+const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
 const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 const lost = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("lost");
 const NEW_GAMES = ["bat-night-hunt", "surf-the-wave", "slingshot-probe", "planet-bakery", "rocket-delivery", "atom-disco", "ghost-particle-maze", "solar-power-plant", "submarine-explorer", "paper-plane-contest", "isotope-puzzle", "fossil-detective", "star-furnace", "bike-downhill", "water-balloon-fight"];
@@ -151,7 +154,7 @@ function throwFor(level: number, target: number): { angle: number; speed: number
 
 describe("every level of the last fifteen games can be won, and failures happen", () => {
   it("Bat Night Hunt: d = v t / 2 catches every moth; three misses lose", () => {
-    for (const level of [0, 1, 2]) {
+    for (const level of ALL_LEVELS) {
       won(runLiveGame(batNightHunt, level, (_t, s) => ({ values: { distance: Math.round(CAVES[level]!.moths[s.caught]! * 10) / 10 }, press: s.heard ? ["pounce"] : ["click"] }), 5));
     }
     // Forgetting to halve the round trip overshoots.
@@ -160,29 +163,33 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 
   it("Surf the Wave: amplitude, then a frequency that cancels at the swimmers", () => {
-    won(runLiveGame(surfTheWave, 0, () => ({ values: { amplitude: 0.9, frequency: 1 }, press: ["surf"] }), 1));
-    won(runLiveGame(surfTheWave, 1, () => ({ values: { amplitude: 0.5, frequency: 0.78 }, press: ["surf"] }), 1));
-    won(runLiveGame(surfTheWave, 2, () => ({ values: { amplitude: 0.5, frequency: 0.78 }, press: ["surf"] }), 1));
+    POOLS.forEach((pool, level) => {
+      expect(sweepForWin(surfTheWave, level, { amplitude: range(0.1, 1.5, 0.05), frequency: range(0.1, 3, 0.01) }, "surf", 1), pool.title).not.toBeNull();
+    });
     lost(runLiveGame(surfTheWave, 0, () => ({ values: { amplitude: 1.5, frequency: 1 }, press: ["surf"] }), 1));
     expect(runLiveGame(surfTheWave, 1, () => ({ values: { amplitude: 0.5, frequency: 1 }, press: ["surf"] }), 0.2).verdict.message).toMatch(/swimmers/);
     expect(POOLS[2]!.swimmerPath).toBe(5);
   });
 
   it("Slingshot Space Probe: each comet is reachable; Jupiter's boost is needed for the far ones", () => {
-    const solutions = [[11.1, 80], [12, 92], [12.1, 91]] as const;
-    for (const level of [0, 1, 2]) {
+    const solutions = [[11.1, 80], [12, 92], [12.1, 91], [9, 100], [11.5, 70], [13.6, 80], [13, 120], [12.3, 95], [12.1, 91], [12.1, 91]] as const;
+    for (const level of ALL_LEVELS) {
       const [speed, direction] = solutions[level]!;
       won(runLiveGame(slingshotProbe, level, () => ({ values: { speed, direction }, press: ["launch"] }), 120));
     }
     // Without a planet, the fastest launch cannot climb out to the far comets.
-    for (const level of [1, 2]) {
+    for (const level of [1, 2, 7, 8, 9]) {
       const mission = MISSIONS[level]!;
       expect(mission.maxSpeed ** 2 / 2 - SUN_MU / EARTH_ORBIT).toBeLessThan(-SUN_MU / Math.hypot(mission.comet.x, mission.comet.y));
     }
   });
 
   it("Planet Bakery: each recipe can be baked; Earth fails the bouncy recipe", () => {
-    const recipes = [{ mass: 0.15, radius: 1 }, { mass: 2.56, radius: 1.6 }, { mass: 0.075, radius: 0.45 }];
+    // A mass and radius (on the sliders' steps) that meet each recipe, found by searching.
+    const recipes = RECIPES.map((_recipe, level) => {
+      for (const radius of range(0.1, 3, 0.01)) for (const mass of range(0.005, 10, 0.005)) if (judgePlanet(level, mass, radius).problems.length === 0) return { mass, radius };
+      throw new Error(`No planet for recipe ${level}`);
+    });
     recipes.forEach((values, level) => {
       expect(judgePlanet(level, values.mass, values.radius).problems).toEqual([]);
       won(runLiveGame(planetBakery, level, () => ({ values, press: ["bake"] }), 1));
@@ -192,14 +199,15 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 
   it("Rocket Delivery: a well-timed burn lands softly everywhere; no thrust crashes; too much on Vesta flies away", () => {
-    for (const level of [0, 1, 2]) won(runLiveGame(rocketDelivery, level, rocketPlan(level), 300));
+    for (const level of ALL_LEVELS) won(runLiveGame(rocketDelivery, level, rocketPlan(level), 300));
     lost(runLiveGame(rocketDelivery, 0, () => ({}), 300));
     lost(runLiveGame(rocketDelivery, 2, () => ({ held: ["thrust"] }), 300));
   });
 
   it("Atom Disco: the exact line colours win; wrong colours just pass through", () => {
-    const shots = [[lineFor(2, 3)], [lineFor(2, 4), lineFor(2, 5)], [lineFor(1, 2), lineFor(1, 3), 85]];
-    for (const level of [0, 1, 2]) {
+    // The exact line for each jump, from the party's starting step (85 nm frees the electron from any step).
+    const shots = PARTIES.map((party) => party.targets.map((target) => (target === IONISE ? 85 : lineFor(party.start, target))));
+    for (const level of ALL_LEVELS) {
       const result = runLiveGame(atomDisco, level, (_t, s) => ({ values: { wavelength: Math.round(shots[level]![s.done]! * 10) / 10 }, press: ["fire"] }), 2);
       won(result);
       expect(atomDisco.stars(result.state, level)).toBe(3);
@@ -211,7 +219,7 @@ describe("every level of the last fifteen games can be won, and failures happen"
   it("Ghost Particle Maze: the right wall thickness lets the right number through", () => {
     const solve = (level: number, wanted: number) => {
       let low = 0.005;
-      let high = level === 2 ? 0.1 : 1;
+      let high = MAZES[level]!.particle === "muon" ? 0.1 : 1;
       for (let i = 0; i < 60; i += 1) {
         const middle = (low + high) / 2;
         if (passChance(level, middle) > wanted) low = middle;
@@ -219,10 +227,10 @@ describe("every level of the last fifteen games can be won, and failures happen"
       }
       return (low + high) / 2;
     };
-    const wanted = [0.1, 0.05, 0.1];
-    for (const level of [0, 1, 2]) {
-      const width = solve(level, wanted[level]!);
-      const step = level === 2 ? 0.0002 : 0.002;
+    for (const level of ALL_LEVELS) {
+      const maze = MAZES[level]!;
+      const width = solve(level, (maze.arrive[0] + maze.arrive[1]) / 2 / GHOSTS_PER_RUN);
+      const step = maze.particle === "muon" ? 0.0002 : 0.002;
       won(runLiveGame(ghostParticleMaze, level, () => ({ values: { width: Math.round(width / step) * step }, press: ["fire"] }), 1));
     }
     expect(fireGhosts(0, 1, 1)).toBe(0);
@@ -230,9 +238,10 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 
   it("Solar Power Plant: short enough light charges the robot; a bright red lamp never does", () => {
-    won(runLiveGame(solarPowerPlant, 0, () => ({ values: { wavelength: 400, watts: 1 }, press: ["shine"] }), 1));
-    won(runLiveGame(solarPowerPlant, 1, () => ({ values: { wavelength: 200, watts: 1 }, press: ["shine"] }), 1));
-    won(runLiveGame(solarPowerPlant, 2, () => ({ values: { wavelength: 450 }, press: ["shine"] }), 1));
+    ROBOTS.forEach((robot, level) => {
+      const grids: Record<string, number[]> = robot.fixedWatts === null ? { wavelength: range(robot.visibleOnly ? 400 : 150, 700, 5), watts: range(0.1, 2, 0.1) } : { wavelength: range(robot.visibleOnly ? 400 : 150, 700, 1) };
+      expect(sweepForWin(solarPowerPlant, level, grids, "shine", 1), robot.title).not.toBeNull();
+    });
     const red = runLiveGame(solarPowerPlant, 0, () => ({ values: { wavelength: 650, watts: 2 }, press: ["shine"] }), 0.2);
     expect(red.verdict.message).toMatch(/brighter lamp will not help/);
     // Too short a wavelength on level 3 gives fewer photons per watt, so too little current.
@@ -240,7 +249,7 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 
   it("Submarine Explorer: steady ballast control visits every creature; flooding nonstop is crushed or bumps", () => {
-    for (const level of [0, 1, 2]) won(runLiveGame(submarineExplorer, level, submarinePlan(level), 600));
+    for (const level of ALL_LEVELS) won(runLiveGame(submarineExplorer, level, submarinePlan(level), 600));
     lost(runLiveGame(submarineExplorer, 2, () => ({ held: ["flood"] }), 600));
     lost(runLiveGame(submarineExplorer, 0, () => ({ held: ["flood"] }), 600));
   });
@@ -254,7 +263,7 @@ describe("every level of the last fifteen games can be won, and failures happen"
       }
       throw new Error("no plane");
     };
-    for (const level of [0, 1, 2]) {
+    for (const level of ALL_LEVELS) {
       const values = pick(level);
       won(runLiveGame(paperPlaneContest, level, () => ({ values, press: ["throw"] }), 5));
     }
@@ -264,8 +273,14 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 
   it("Isotope Puzzle: balanced nuclei are stable; too many pops lose", () => {
-    const builds = [[[2, 2], [6, 6]], [[8, 8], [10, 10]], [[6, 7], [7, 8]]];
-    for (const level of [0, 1, 2]) {
+    // [protons, neutrons] for each order: the stated nucleus, or a measured stable one that fits it.
+    const builds = PUZZLES.map((puzzle) =>
+      puzzle.orders.map((order) => {
+        const [z, a] = STABLE_LIGHT_NUCLEI.find(([zz, aa]) => (order.protons === undefined || zz === order.protons) && (order.massNumber === undefined || aa === order.massNumber))!;
+        return [z, a - z];
+      }),
+    );
+    for (const level of ALL_LEVELS) {
       const result = runLiveGame(isotopePuzzle, level, (_t, s: IsotopeState) => {
         const [p, n] = builds[level]![s.done]!;
         const press = [s.protons < p! ? "addP" : s.protons > p! ? "removeP" : "", s.neutrons < n! ? "addN" : s.neutrons > n! ? "removeN" : ""].filter(Boolean);
@@ -279,7 +294,7 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 
   it("Fossil Detective: half-lives date every find; carbon-14 cannot date a dinosaur", () => {
-    for (const level of [0, 1, 2]) {
+    for (const level of ALL_LEVELS) {
       const result = runLiveGame(fossilDetective, level, (_t, s: FossilState) => {
         const find = CASES[level]!.finds[s.dated]!;
         const clock = find.ageYears > 1e6 ? 1 : 0;
@@ -292,7 +307,7 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 
   it("Star Furnace: a temperature for each star; cold cores barely fuse", () => {
-    for (const level of [0, 1, 2]) {
+    for (const level of ALL_LEVELS) {
       const band = STAR_ORDERS[level]!.brightness;
       let megakelvin = 1;
       while (megakelvin < 60 && !(fusionRate(megakelvin * 1e6) >= band[0] && fusionRate(megakelvin * 1e6) <= band[1])) megakelvin = Math.round((megakelvin + 0.1) * 10) / 10;
@@ -302,13 +317,13 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 
   it("Bike Downhill Race: braking before the bends wins; never braking skids off", () => {
-    for (const level of [0, 1, 2]) won(runLiveGame(bikeDownhill, level, bikePlan(level), 120));
+    for (const level of ALL_LEVELS) won(runLiveGame(bikeDownhill, level, bikePlan(level), 120));
     lost(runLiveGame(bikeDownhill, 0, () => ({ held: ["pedal"] }), 120));
     lost(runLiveGame(bikeDownhill, 2, () => ({ held: ["pedal"] }), 120));
   });
 
   it("Water Balloon Fight: a solved throw splashes each bucket; a flat throw hits the fence", () => {
-    for (const level of [0, 1, 2]) {
+    for (const level of ALL_LEVELS) {
       const throws = GARDENS[level]!.targets.map((target) => throwFor(level, target));
       won(runLiveGame(waterBalloonFight, level, (_t, s: WaterState) => {
         const next = s.splashed.findIndex((done) => !done);
@@ -325,17 +340,17 @@ describe("the last fifteen playground games are wired in", () => {
     for (const id of NEW_GAMES) {
       const game = PLAYGROUND_GAMES.find((entry) => entry.id === id);
       expect(game, id).toBeDefined();
-      expect(findCatalogEntry(id)?.path).toBe(`/worlds/${game!.worldId}/${id}`);
-      expect(game!.levels).toHaveLength(3);
+      expect(findCatalogEntry(id)?.path).toBe(`/games/${id}`);
+      expect(game!.levels.length).toBeGreaterThanOrEqual(10);
     }
     expect(PLAYGROUND_GAMES).toHaveLength(30);
   });
 
   it("renders a game page", async () => {
     await act(async () => {
-      render(<MemoryRouter><PlaygroundGameRoute gameId="atom-disco" /></MemoryRouter>);
+      render(<MemoryRouter><ArcadeGameRoute gameId="atom-disco" /></MemoryRouter>);
     });
-    expect(await screen.findByRole("heading", { name: "Atom Disco" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Fire photon/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Atom Disco" }, { timeout: 10_000 })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
   });
 });

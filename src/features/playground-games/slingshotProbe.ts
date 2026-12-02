@@ -17,6 +17,13 @@ export const MISSIONS: readonly Mission[] = [
   { title: "Comet chaser", goal: "Launch from Earth and coast out to the comet. Gravity bends your path into a curve.", planets: [], comet: { x: -18, y: 6 }, maxSpeed: 14, timeLimit: 40 },
   { title: "Jupiter boost", goal: "The comet is too far for your rocket alone. Fly close behind Jupiter and let it fling you outward!", planets: [{ mu: 30, orbitRadius: 25, phase: 1.7 }], comet: { x: -40, y: -30 }, maxSpeed: 12.6, timeLimit: 80 },
   { title: "Long way out", goal: "An even farther comet. Time your launch direction so you meet Jupiter at the right moment.", planets: [{ mu: 30, orbitRadius: 25, phase: 2.6 }], comet: { x: 20, y: -62 }, maxSpeed: 12.6, timeLimit: 110 },
+  { title: "Falling inward", goal: "This comet is closer to the Sun than Earth. Launch slower than Earth's orbit speed and fall in towards it.", planets: [], comet: { x: 1.5, y: -9.4 }, maxSpeed: 12, timeLimit: 40 },
+  { title: "Behind the Sun", goal: "The comet waits on the far side of the Sun. Gravity will curve your path round.", planets: [], comet: { x: -15.6, y: 4.7 }, maxSpeed: 14, timeLimit: 40 },
+  { title: "Fast flyer", goal: "A distant comet. Nearly the fastest launch you have, aimed just right.", planets: [], comet: { x: -40, y: 53.1 }, maxSpeed: 14, timeLimit: 40 },
+  { title: "Long loop", goal: "Launch backwards against Earth's motion and loop out to the comet.", planets: [], comet: { x: -24.6, y: -50.8 }, maxSpeed: 13.5, timeLimit: 50 },
+  { title: "Jupiter express", goal: "Far beyond what your rocket can reach alone. Jupiter must fling you!", planets: [{ mu: 30, orbitRadius: 25, phase: 1.7 }], comet: { x: -57.8, y: -48.4 }, maxSpeed: 12.6, timeLimit: 60 },
+  { title: "Second swing", goal: "Two passes by Jupiter in one long trip. Can you find the path?", planets: [{ mu: 30, orbitRadius: 25, phase: 2.6 }], comet: { x: 60.5, y: -31.1 }, maxSpeed: 12.6, timeLimit: 80 },
+  { title: "Grand voyage", goal: "The longest trip of all: round and round, with Jupiter's help, to the farthest comet.", planets: [{ mu: 30, orbitRadius: 25, phase: 2.6 }], comet: { x: 28.7, y: -59.7 }, maxSpeed: 12.6, timeLimit: 115 },
 ];
 
 export interface SlingState { readonly probe: ProbeState | null; readonly trail: readonly { x: number; y: number }[]; readonly launches: number; readonly outcome: "aiming" | "flying" | "reached" | "sun" | "planet" | "lost" | "timeout"; readonly closest: number }

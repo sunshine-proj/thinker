@@ -1,4 +1,4 @@
-import { LUNAR_GRAVITY, STANDARD_GRAVITY } from "../../physics/core";
+import { LUNAR_GRAVITY, MARS_GRAVITY, STANDARD_GRAVITY } from "../../physics/core";
 import { advanceProjectile, launchProjectile, type ProjectileState } from "../../physics/mechanics";
 import type { LiveGameDefinition } from "../../game-engine/live/liveTypes";
 import { PLAYGROUND_COLOURS, badge, burst, cloud, sky, stars, sun } from "./scenery";
@@ -28,6 +28,13 @@ export const BATTLEFIELDS: readonly Battlefield[] = [
   { title: "Training field", goal: "Knock down both of the red tank's flags. No wind today.", gravity: STANDARD_GRAVITY, wind: 0, ground: (x) => 3 + 2 * Math.sin(x / 14), night: false },
   { title: "Windy valley", goal: "A steady wind blows toward the red tank. Allow for it!", gravity: STANDARD_GRAVITY, wind: 1.2, ground: (x) => 4 + 3 * Math.sin(x / 11) + 2 * Math.sin(x / 5), night: false },
   { title: "Moon base", goal: "On the Moon gravity is six times weaker, and a big crater rim stands in the way.", gravity: LUNAR_GRAVITY, wind: 0, ground: (x) => 2 + 14 * Math.exp(-(((x - 48) / 9) ** 2)), night: true },
+  { title: "Headwind", goal: "Now the wind blows back towards you. Your shells will fall short unless you allow for it.", gravity: STANDARD_GRAVITY, wind: -1.5, ground: (x) => 3 + 2 * Math.sin(x / 9), night: false },
+  { title: "Tall hill", goal: "A tall hill stands between the tanks. Lob your shell high over it!", gravity: STANDARD_GRAVITY, wind: 0, ground: (x) => 3 + 18 * Math.exp(-(((x - 48) / 8) ** 2)), night: false },
+  { title: "Mars dunes", goal: "On Mars gravity is about 38 % of Earth's, so shells fly much further.", gravity: MARS_GRAVITY, wind: 0.4, ground: (x) => 3 + 3 * Math.sin(x / 7), night: false },
+  { title: "Deep canyon", goal: "The red tank is across a deep canyon. Don't let your shell drop into it!", gravity: STANDARD_GRAVITY, wind: 0.6, ground: (x) => (x > 30 && x < 70 ? 1 : 9) + 2 * Math.sin(x / 6), night: false },
+  { title: "Stormy ridge", goal: "A strong tailwind and a ridge. Gentler shots go further than you'd think!", gravity: STANDARD_GRAVITY, wind: 2.5, ground: (x) => 3 + 10 * Math.exp(-(((x - 60) / 7) ** 2)), night: true },
+  { title: "Moon canyon", goal: "Back on the Moon, with a canyon and a crater wall.", gravity: LUNAR_GRAVITY, wind: 0, ground: (x) => 4 + 12 * Math.exp(-(((x - 70) / 6) ** 2)) - 3 * Math.exp(-(((x - 40) / 10) ** 2)), night: true },
+  { title: "Grand battle", goal: "Mars, a headwind and a hill. The final showdown!", gravity: MARS_GRAVITY, wind: -0.8, ground: (x) => 3 + 14 * Math.exp(-(((x - 45) / 9) ** 2)) + Math.sin(x / 5), night: false },
 ];
 
 type Phase = "aim" | "player-shell" | "enemy-wait" | "enemy-shell" | "done";

@@ -49,6 +49,84 @@ export const PONDS: readonly Pond[] = [
     ],
     maxWatts: 12,
   },
+  {
+    title: "Junk pile",
+    goal: "A pile of scrap: catch the magnetic pieces. The coil overheats above 10 W.",
+    items: [
+      { name: "Steel spoon fish", material: "steel", massKg: 0.4, colour: "#74c0fc" },
+      { name: "Plastic bottle", material: "plastic", massKg: 0.1, colour: "#63e6be" },
+      { name: "Iron key fish", material: "iron", massKg: 0.8, colour: "#868e96" },
+      { name: "Aluminium can", material: "aluminium", massKg: 0.3, colour: "#ced4da" },
+    ],
+    maxWatts: 10,
+  },
+  {
+    title: "Nickel nuggets",
+    goal: "Small nickel fish, but the coil overheats above just 6 W.",
+    items: [
+      { name: "Nickel minnow", material: "nickel", massKg: 0.3, colour: "#adb5bd" },
+      { name: "Brass button", material: "brass", massKg: 0.2, colour: "#ffd43b" },
+      { name: "Nickel perch", material: "nickel", massKg: 0.6, colour: "#ced4da" },
+      { name: "Nickel pike", material: "nickel", massKg: 0.9, colour: "#868e96" },
+    ],
+    maxWatts: 6,
+  },
+  {
+    title: "Big iron",
+    goal: "A 3 kg iron monster! The coil overheats above 13 W.",
+    items: [
+      { name: "Iron monster", material: "iron", massKg: 3, colour: "#495057" },
+      { name: "Steel trout", material: "steel", massKg: 1, colour: "#4dabf7" },
+      { name: "Rubber boot", material: "plastic", massKg: 0.5, colour: "#2f9e44" },
+    ],
+    maxWatts: 13,
+  },
+  {
+    title: "Cool coil",
+    goal: "Three heavy fish and a coil that overheats above 8.5 W. Use lots of turns!",
+    items: [
+      { name: "Steel salmon", material: "steel", massKg: 1.5, colour: "#339af0" },
+      { name: "Iron catfish", material: "iron", massKg: 1, colour: "#868e96" },
+      { name: "Steel tuna", material: "steel", massKg: 2, colour: "#1c7ed6" },
+    ],
+    maxWatts: 8.5,
+  },
+  {
+    title: "Shipwreck",
+    goal: "Treasure from a shipwreck, including a 4 kg steel anchor. The coil overheats above 17 W.",
+    items: [
+      { name: "Steel anchor", material: "steel", massKg: 4, colour: "#495057" },
+      { name: "Brass bell", material: "brass", massKg: 1, colour: "#fab005" },
+      { name: "Aluminium oar", material: "aluminium", massKg: 0.5, colour: "#dee2e6" },
+      { name: "Iron cannonball", material: "iron", massKg: 2, colour: "#343a40" },
+    ],
+    maxWatts: 17,
+  },
+  {
+    title: "Tiny catches",
+    goal: "Tiny fish and a delicate coil: it overheats above 1.5 W.",
+    items: [
+      { name: "Steel sprat", material: "steel", massKg: 0.1, colour: "#74c0fc" },
+      { name: "Nickel tiddler", material: "nickel", massKg: 0.15, colour: "#ced4da" },
+      { name: "Plastic toy fish", material: "plastic", massKg: 0.05, colour: "#ff8787" },
+      { name: "Iron guppy", material: "iron", massKg: 0.2, colour: "#868e96" },
+      { name: "Brass shell", material: "brass", massKg: 0.1, colour: "#ffd43b" },
+    ],
+    maxWatts: 1.5,
+  },
+  {
+    title: "Grand haul",
+    goal: "The biggest catch of the season. The coil overheats above 12.5 W.",
+    items: [
+      { name: "Steel shark", material: "steel", massKg: 2.5, colour: "#1864ab" },
+      { name: "Iron whale", material: "iron", massKg: 3, colour: "#495057" },
+      { name: "Nickel ray", material: "nickel", massKg: 1.5, colour: "#adb5bd" },
+      { name: "Brass treasure", material: "brass", massKg: 2, colour: "#fcc419" },
+      { name: "Steel eel", material: "steel", massKg: 2, colour: "#4dabf7" },
+      { name: "Plastic crate", material: "plastic", massKg: 0.5, colour: "#69db7c" },
+    ],
+    maxWatts: 12.5,
+  },
 ];
 
 export interface MagnetReading { readonly field: number; readonly pull: number; readonly ohms: number; readonly watts: number }

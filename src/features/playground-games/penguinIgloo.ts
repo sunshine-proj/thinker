@@ -18,6 +18,13 @@ export const NIGHTS: readonly Night[] = [
   { title: "First night", goal: "Build an igloo for 4 penguins. By morning it must be between −10 °C and 0 °C inside (above 0 °C the igloo melts!).", penguins: 4, outsideCelsius: -30, snowM3: 1, cosyFrom: -10 },
   { title: "Blizzard", goal: "Only 2 penguins and −40 °C outside, with just 0.4 m³ of snow. Get them to −12 °C or warmer.", penguins: 2, outsideCelsius: -40, snowM3: 0.4, cosyFrom: -12 },
   { title: "Penguin party", goal: "10 penguins make a lot of heat! Keep the igloo between −8 °C and 0 °C so it does not melt.", penguins: 10, outsideCelsius: -20, snowM3: 1.5, cosyFrom: -8 },
+  { title: "Mild night", goal: "Only −10 °C outside tonight, and 6 penguins. Keep it between −5 °C and 0 °C.", penguins: 6, outsideCelsius: -10, snowM3: 2, cosyFrom: -5 },
+  { title: "Just two", goal: "Two penguins at −25 °C with 1 m³ of snow. Reach −8 °C or warmer.", penguins: 2, outsideCelsius: -25, snowM3: 1, cosyFrom: -8 },
+  { title: "Big family", goal: "8 penguins at −35 °C and plenty of snow (3 m³). Between −10 °C and 0 °C.", penguins: 8, outsideCelsius: -35, snowM3: 3, cosyFrom: -10 },
+  { title: "Little snow", goal: "5 penguins at −30 °C but only 0.6 m³ of snow. Get them to −15 °C or warmer.", penguins: 5, outsideCelsius: -30, snowM3: 0.6, cosyFrom: -15 },
+  { title: "Crowded igloo", goal: "16 penguins! So much body heat. Keep it between −6 °C and 0 °C.", penguins: 16, outsideCelsius: -25, snowM3: 2.5, cosyFrom: -6 },
+  { title: "Polar storm", goal: "−50 °C! 4 penguins and 1.2 m³ of snow. Reach −15 °C or warmer.", penguins: 4, outsideCelsius: -50, snowM3: 1.2, cosyFrom: -15 },
+  { title: "Penguin palace", goal: "12 penguins at −40 °C with 4 m³ of snow. Make it just right: −4 °C to 0 °C.", penguins: 12, outsideCelsius: -40, snowM3: 4, cosyFrom: -4 },
 ];
 
 export interface IglooDesign { readonly radius: number; readonly wallCm: number }

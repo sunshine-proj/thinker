@@ -59,3 +59,43 @@ export function calculateRadiusForReynolds(sphereDensity: number, fluidDensity: 
   assertPositive(perCube, "density difference");
   return Math.cbrt(reynolds / perCube);
 }
+
+/**
+ * Time constant (s) for a sphere to reach its Stokes terminal speed from rest: m_eff / (6π μ r), where the effective
+ * mass includes the "added mass" of fluid the sphere must push aside, half its own volume of fluid:
+ * τ = 2 r² (ρ_s + ρ_f / 2) / (9 μ).
+ */
+export function calculateStokesTimeConstant(sphereDensity: number, fluidDensity: number, radiusMeters: number, viscosity: number): number {
+  assertPositive(sphereDensity, "sphereDensity");
+  assertPositive(fluidDensity, "fluidDensity");
+  assertPositive(radiusMeters, "radiusMeters");
+  assertPositive(viscosity, "viscosity");
+  return (2 * radiusMeters ** 2 * (sphereDensity + fluidDensity / 2)) / (9 * viscosity);
+}
+
+/**
+ * Distance (m, positive downwards) a sphere released from rest has fallen after t seconds. With constant Stokes drag
+ * the equation of motion m_eff dv/dt = m_eff v_t/τ − m_eff v/τ is linear, so v = v_t (1 − e^(−t/τ)) exactly and
+ * the distance is v_t (t − τ (1 − e^(−t/τ))).
+ */
+export function calculateStokesFallDistance(terminalSpeed: number, timeConstant: number, t: number): number {
+  assertPositive(timeConstant, "timeConstant");
+  if (t <= 0) return 0;
+  return terminalSpeed * (t - timeConstant * (1 - Math.exp(-t / timeConstant)));
+}
+
+/** Time (s) to fall `depth` metres from rest, or Infinity if the sphere does not sink. */
+export function calculateStokesFallTime(terminalSpeed: number, timeConstant: number, depthMeters: number): number {
+  assertPositive(depthMeters, "depthMeters");
+  if (terminalSpeed <= 0) return Number.POSITIVE_INFINITY;
+  // The distance grows monotonically; Newton's method from the steady-fall guess converges in a few steps.
+  let t = depthMeters / terminalSpeed + timeConstant;
+  for (let i = 0; i < 50; i += 1) {
+    const error = calculateStokesFallDistance(terminalSpeed, timeConstant, t) - depthMeters;
+    const speed = terminalSpeed * (1 - Math.exp(-t / timeConstant));
+    const next = t - error / speed;
+    if (Math.abs(next - t) < 1e-12 * Math.max(1, t)) return next;
+    t = next > 0 ? next : t / 2;
+  }
+  return t;
+}

@@ -38,6 +38,7 @@ describe("surprise me", () => {
         <Routes>
           <Route element={<HomePage />} path="/" />
           <Route element={<p>Game opened</p>} path="/worlds/:world/:game" />
+          <Route element={<p>Game opened</p>} path="/games/:game" />
         </Routes>
       </MemoryRouter>,
     );

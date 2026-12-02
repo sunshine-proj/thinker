@@ -23,6 +23,13 @@ export const DIVES: readonly Dive[] = [
   { title: "Meet the fish", goal: "Flood the tanks to sink, then hover beside the fish at 10 m for 4 seconds.", stations: [{ depth: 10, creature: "🐟" }], seabed: 30, crushDepth: 80 },
   { title: "Octopus and turtle", goal: "Visit the octopus at 25 m, then come back up to the turtle at 12 m.", stations: [{ depth: 25, creature: "🐙" }, { depth: 12, creature: "🐢" }], seabed: 40, crushDepth: 80 },
   { title: "Into the deep", goal: "The anglerfish lives at 45 m. Your hull is crushed below 55 m, where the water presses with 5.5 atmospheres!", stations: [{ depth: 45, creature: "🐡" }], seabed: 70, crushDepth: 55 },
+  { title: "Two stops", goal: "Visit the crab at 8 m, then the clownfish at 18 m.", stations: [{ depth: 8, creature: "🦀" }, { depth: 18, creature: "🐠" }], seabed: 30, crushDepth: 80 },
+  { title: "Down and up", goal: "Down to the squid at 30 m, then all the way up to the dolphin at 5 m.", stations: [{ depth: 30, creature: "🦑" }, { depth: 5, creature: "🐬" }], seabed: 45, crushDepth: 80 },
+  { title: "Shallow reef", goal: "Three stops on a shallow reef: 4 m, 9 m and back up to 6 m. Small changes!", stations: [{ depth: 4, creature: "🐠" }, { depth: 9, creature: "🐚" }, { depth: 6, creature: "🦀" }], seabed: 15, crushDepth: 80 },
+  { title: "Near the seabed", goal: "A lobster at 38 m, just above the seabed at 40 m. Don't bump into the bottom!", stations: [{ depth: 38, creature: "🦞" }], seabed: 40, crushDepth: 80 },
+  { title: "Deep limit", goal: "The pufferfish is at 48 m and your hull is crushed below 52 m. Stop exactly!", stations: [{ depth: 48, creature: "🐡" }], seabed: 60, crushDepth: 52 },
+  { title: "Three stations", goal: "15 m, then 35 m, then back up to 20 m.", stations: [{ depth: 15, creature: "🐟" }, { depth: 35, creature: "🐙" }, { depth: 20, creature: "🐢" }], seabed: 50, crushDepth: 80 },
+  { title: "Grand dive", goal: "Four creatures, and the hull is crushed below 46 m. The pressure grows by one atmosphere every 10 m!", stations: [{ depth: 10, creature: "🐟" }, { depth: 40, creature: "🐡" }, { depth: 25, creature: "🐙" }, { depth: 5, creature: "🐬" }], seabed: 50, crushDepth: 46 },
 ];
 
 export interface SubState { readonly depth: number; readonly velocity: number; readonly ballast: number; readonly station: number; readonly held: number; readonly time: number; readonly outcome: "diving" | "crushed" | "bumped" | "done" }

@@ -32,3 +32,58 @@ This protocol is for a teacher or researcher running a playtest; it has **not be
 
 - A three-question survey: What was most fun? What was confusing? Would you open this again at home?
 - Turn each repeated problem (seen with two or more pupils) into a task in ROADMAP.md.
+
+# Games arcade playtest with children aged 7–12 (ROADMAP task 218)
+
+This part is for the arcade in **Games** (`/games`): 78 games, each with 8–12 levels. It has **not been carried
+out yet**. It needs real children, consent and an adult running it, so the automated suite cannot do it.
+
+## Who and what
+
+- 8–12 children aged 7–12. Aim for about half aged 7–9 and half aged 10–12, playing alone or in pairs, for
+  30 minutes each. Use a tablet or phone if you can, because that is how most will play. Use one laptop with
+  a keyboard too.
+- Consent from parents or guardians, and the child's own agreement, as your school or club requires. Record no
+  names: use C1, C2, … and the age only.
+- Start each child on a fresh browser profile (or clear the site's data), so the Games hub shows nothing as
+  started and the game of the week is the same for everyone.
+
+## Session
+
+1. Two minutes: "We are testing the games, not you. You can stop any game whenever you like."
+2. **Free choice (10 minutes).** Open `/games` and say only "Play whatever you like." Do not suggest a game. Note
+   each game they open, in order, what they looked at first (the game of the week, a world filter, a picture,
+   a friend's screen) and how long they stayed in each.
+3. **Replays.** When a level ends, watch whether they press *Play again*, *Next level*, or leave. Ask "Why
+   that one?" once, without leading.
+4. **One set game (10 minutes).** Give everyone the same game from a world they did not pick themselves, so
+   stuck points can be compared. Rotate the set game between children: for example *Sky Crane Stacker*, *Spark
+   Soccer*, *Bottle Band* or *Kingfisher Dive*.
+5. **Predictions.** Note whether they place the guess marker thoughtfully, tap anywhere, or press *Go without a
+   guess*.
+6. Do not help unless a child has been stuck for more than a minute. Then note the help you gave.
+
+## What to record
+
+| Moment | Note |
+|---|---|
+| Games chosen unprompted | Game, order, time spent, and what drew them (picture, title, host, game of the week, a friend) |
+| Replays | Game and level; whether it was to win, to get more stars or "just because" |
+| Stuck points | Game and level, what they tried, and whether they opened *How it works* in the pause menu |
+| Skipped levels | The shell offers to skip after three lost tries: did they take it? |
+| Quits | Game and level where they left, and what they said |
+| Reading | Words or goals they could not read or understand (say which age) |
+| Controls | Touch buttons that were missed or covered by a thumb, and keys a keyboard player looked for and did not find |
+| Science | Anything they said that shows they understood, or misunderstood, the physics, in their own words |
+
+Some of this is saved by the app and can be read afterwards on that profile's **Profile** page: each level's
+result (won, lost or skipped), its stars, and the date. It does not record the order of games or the time spent,
+so the observer's sheet is still needed.
+
+## Afterwards
+
+- Three questions for each child: Which game was the most fun? Which was the most confusing? Would you play it
+  again at home?
+- Count, across children, the games chosen without a prompt and the games replayed. Turn every problem seen with
+  two or more children into a follow-up task under Phase 10 in ROADMAP.md. Name the game and level, and give
+  the age group.

@@ -345,7 +345,7 @@ export const doubleSlitPaintball: ArcadeGameDefinition<PaintState> = {
   host: "nova",
   theme: "night",
   music: "night",
-  howToPlay: "Drag a slit up or down to change the spacing, the green knob for the width, and the gun's dial for the speed; tap the eye to watch the slits. Hold Fire (Space). Keys: ↑ ↓ spacing, ← → width, Q E speed, P eye.",
+  howToPlay: "Drag a slit up or down to change the spacing, the green knob for the width, and the gun's dial for the speed; tap the eye to watch the slits. Hold Fire (Space). Keys: ↑ ↓ spacing, ← → width, Q E speed, W eye.",
   levels: PAINT_LEVELS.map((entry) => ({ id: entry.id, title: entry.title, goal: entry.goal })),
   actions: [
     { id: "wider-apart", label: "Slits apart", keys: ["ArrowUp"], hold: true },
@@ -354,7 +354,7 @@ export const doubleSlitPaintball: ArcadeGameDefinition<PaintState> = {
     { id: "narrower-slits", label: "Narrower slits", keys: ["ArrowLeft"], hold: true },
     { id: "faster", label: "Faster electrons", keys: ["e", "E"], hold: true },
     { id: "slower", label: "Slower electrons", keys: ["q", "Q"], hold: true },
-    { id: "detector", label: "Watch the slits", keys: ["p", "P"] },
+    { id: "detector", label: "Watch the slits", keys: ["w", "W"] },
     { id: "fire-key", label: "Fire (keyboard)", keys: [" "], hold: true },
     { id: "fire", label: "Fire!", keys: ["f", "F"], hold: true, touchButton: true },
   ],

@@ -1,4 +1,5 @@
 import type { LiveGameDefinition } from "../../game-engine/live/liveTypes";
+import { advanceGlide, applyImpulse } from "../../physics/mechanics";
 import { PLAYGROUND_COLOURS, badge, sky, stars } from "./scenery";
 
 const WIDTH = 20;
@@ -13,6 +14,13 @@ export const RINKS: readonly Rink[] = [
   { title: "First glide", goal: "Puff through the star, then stop in the goal circle.", massKg: 2, gates: [{ x: 10, y: 6 }], goalAt: { x: 17, y: 3 }, puffs: 30 },
   { title: "Star slalom", goal: "Pass through all three stars in order, then stop in the goal.", massKg: 2, gates: [{ x: 6, y: 9 }, { x: 11, y: 3 }, { x: 15, y: 9 }], goalAt: { x: 18, y: 6 }, puffs: 40 },
   { title: "Heavy puck", goal: "This puck is twice as heavy, so each puff changes its speed by half as much.", massKg: 4, gates: [{ x: 7, y: 3 }, { x: 13, y: 9 }], goalAt: { x: 18, y: 3 }, puffs: 60 },
+  { title: "Zig-zag", goal: "Down, up, down: three stars, then the goal.", massKg: 2, gates: [{ x: 5, y: 3 }, { x: 9, y: 9 }, { x: 13, y: 3 }], goalAt: { x: 17, y: 9 }, puffs: 50 },
+  { title: "Light puck", goal: "A light 1 kg puck: every puff changes its speed by a whole metre per second. Gentle!", massKg: 1, gates: [{ x: 8, y: 8 }, { x: 14, y: 4 }], goalAt: { x: 18, y: 8 }, puffs: 40 },
+  { title: "Few puffs", goal: "Only 8 puffs of fuel. Push, glide all the way, then brake.", massKg: 2, gates: [{ x: 10, y: 6 }], goalAt: { x: 18, y: 6 }, puffs: 8 },
+  { title: "Big loop", goal: "Loop round the rink and come back to stop in the goal near the start.", massKg: 2, gates: [{ x: 10, y: 10 }, { x: 16, y: 6 }, { x: 10, y: 2 }], goalAt: { x: 4, y: 2 }, puffs: 50 },
+  { title: "Tight corners", goal: "A 3 kg puck round three corners. Brake before each turn!", massKg: 3, gates: [{ x: 4, y: 10 }, { x: 16, y: 10 }, { x: 16, y: 2 }], goalAt: { x: 4, y: 2 }, puffs: 70 },
+  { title: "Heavy slalom", goal: "The heavy puck again, through four stars.", massKg: 4, gates: [{ x: 5, y: 9 }, { x: 9, y: 3 }, { x: 13, y: 9 }, { x: 17, y: 3 }], goalAt: { x: 18, y: 9 }, puffs: 90 },
+  { title: "Grand tour", goal: "Four stars all over the rink, then stop in the middle.", massKg: 2.5, gates: [{ x: 5, y: 10 }, { x: 10, y: 2 }, { x: 15, y: 10 }, { x: 18, y: 4 }], goalAt: { x: 10, y: 6 }, puffs: 80 },
 ];
 
 export interface HockeyState {
@@ -52,16 +60,15 @@ export const spaceHockey: LiveGameDefinition<HockeyState> = {
   step(state, input, dt, level) {
     const rink = RINKS[level] as Rink;
     if (state.crashed) return state;
-    let { vx, vy, puffs } = state;
+    let puck = { x: state.x, y: state.y, vx: state.vx, vy: state.vy };
+    let puffs = state.puffs;
     for (const [id, [dx, dy]] of Object.entries(PUFFS)) {
       if (input.pressed.has(id) && puffs > 0) {
-        vx += (dx * PUFF_IMPULSE) / rink.massKg;
-        vy += (dy * PUFF_IMPULSE) / rink.massKg;
+        puck = applyImpulse(puck, dx * PUFF_IMPULSE, dy * PUFF_IMPULSE, rink.massKg);
         puffs -= 1;
       }
     }
-    const x = state.x + vx * dt;
-    const y = state.y + vy * dt;
+    const { x, y, vx, vy } = advanceGlide(puck, dt);
     const gate = rink.gates[state.next];
     const next = gate && Math.hypot(x - gate.x, y - gate.y) <= GATE_RADIUS ? state.next + 1 : state.next;
     const crashed = x < 0 || x > WIDTH || y < 0 || y > HEIGHT;

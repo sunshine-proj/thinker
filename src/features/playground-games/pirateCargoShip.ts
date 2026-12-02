@@ -23,6 +23,13 @@ export const VOYAGES: readonly Voyage[] = [
   { title: "Calm harbour", goal: "Load all the cargo and keep the ship within 5° of upright.", cargo: [GOLD, GOLD, BARREL, BARREL], maxHeel: 5, storm: false },
   { title: "Cannon day", goal: "Load cannons, gold and barrels one at a time. The ship must never tip past 15°, and end within 4°.", cargo: [CANNON, GOLD, CANNON, BARREL, BARREL, GOLD], maxHeel: 4, storm: false },
   { title: "Storm coming!", goal: "A storm is coming: the royal treasure is heavy and the ship must end within 2° of upright.", cargo: [BIG_GOLD, GOLD, GOLD, CANNON, CANNON, BARREL], maxHeel: 2, storm: true },
+  { title: "Barrel run", goal: "Six rum barrels. Spread them out so the ship ends within 3° of upright.", cargo: [BARREL, BARREL, BARREL, BARREL, BARREL, BARREL], maxHeel: 3, storm: false },
+  { title: "Golden hold", goal: "The royal treasure and three gold chests. End within 3°.", cargo: [BIG_GOLD, GOLD, GOLD, GOLD], maxHeel: 3, storm: false },
+  { title: "Cannon balance", goal: "Two cannons, a gold chest and two barrels. A heavy cannon far out tips the ship a lot!", cargo: [CANNON, CANNON, BARREL, GOLD, BARREL], maxHeel: 3, storm: false },
+  { title: "Squall", goal: "A squall is coming! End within 2° of upright.", cargo: [GOLD, CANNON, BARREL, GOLD, CANNON], maxHeel: 2, storm: true },
+  { title: "Heavy load", goal: "Two royal treasures and two cannons: the heaviest cargo yet.", cargo: [BIG_GOLD, BIG_GOLD, CANNON, CANNON], maxHeel: 3, storm: false },
+  { title: "Long voyage", goal: "Eight pieces of cargo for a long voyage. End within 2°.", cargo: [GOLD, BARREL, CANNON, GOLD, BARREL, CANNON, GOLD, BARREL], maxHeel: 2, storm: false },
+  { title: "Treasure storm", goal: "Two royal treasures in a storm. The ship must end within 1.5° of upright!", cargo: [BIG_GOLD, CANNON, GOLD, BIG_GOLD, CANNON, GOLD], maxHeel: 1.5, storm: true },
 ];
 
 export interface Placed { readonly item: Item; readonly offset: number }

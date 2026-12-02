@@ -21,6 +21,13 @@ export const PARTIES: readonly Party[] = [
   { title: "Push apart", goal: "Rub both balloons on your hair so they push each other 10–14 cm apart.", gap: [0.1, 0.14], startA: 0, startB: 0, rubLimit: 20 },
   { title: "Opposites attract", goal: "Make the balloons pull together until they touch. Hair and a plastic bag charge a balloon differently.", gap: [0, 0], startA: 0, startB: 0, rubLimit: 10 },
   { title: "Party trick", goal: "Balloon B already has 2 rubs. Rub what you need for a gap of 15–17 cm, in at most 12 rubs.", gap: [0.15, 0.17], startA: 0, startB: -2, rubLimit: 12 },
+  { title: "Close dance", goal: "Just a little charge: make the balloons hang 6–8 cm apart.", gap: [0.06, 0.08], startA: 0, startB: 0, rubLimit: 10 },
+  { title: "Wide push", goal: "Lots of charge: push them 19–21 cm apart, in at most 20 rubs.", gap: [0.19, 0.21], startA: 0, startB: 0, rubLimit: 20 },
+  { title: "Already charged", goal: "Both balloons already have 3 rubs each. Get them 12–13 cm apart in at most 4 more rubs.", gap: [0.12, 0.13], startA: -3, startB: -3, rubLimit: 4 },
+  { title: "Make them meet", goal: "Both balloons are charged from hair and push apart. Make them touch, in at most 6 rubs!", gap: [0, 0], startA: -4, startB: -4, rubLimit: 6 },
+  { title: "Lopsided", goal: "Balloon A has 6 rubs and B none, so they cling together. Push them 12–15 cm apart in at most 8 rubs.", gap: [0.12, 0.15], startA: -6, startB: 0, rubLimit: 8 },
+  { title: "Precise push", goal: "A narrow target: 14–15 cm apart, in at most 12 rubs.", gap: [0.14, 0.15], startA: 0, startB: 0, rubLimit: 12 },
+  { title: "Party finale", goal: "A is from hair and B from a bag, so they stick. Get them 16–17 cm apart in at most 16 rubs.", gap: [0.16, 0.17], startA: -2, startB: 3, rubLimit: 16 },
 ];
 
 export interface BalloonState {

@@ -15,6 +15,13 @@ export const COURSES: readonly Course[] = [
   { title: "First jump", goal: "Drop in, fly off the kicker and land on the deck between 3 m and 5 m away.", kind: "jump", landFrom: 3, landTo: 5 },
   { title: "Spin trick", goal: "Stay in the air for at least 1 second to spin, and land between 4 m and 7 m away.", kind: "spin", landFrom: 4, landTo: 7, airtime: 1 },
   { title: "Loop the loop", goal: "Make it all the way round the 1.5 m loop without falling, and without going so fast the loop squashes you (more than 7 g).", kind: "loop" },
+  { title: "Short hop", goal: "A little jump: land between 1.5 m and 2.5 m away.", kind: "jump", landFrom: 1.5, landTo: 2.5 },
+  { title: "Long jump", goal: "Fly far! Land between 6 m and 8 m away.", kind: "jump", landFrom: 6, landTo: 8 },
+  { title: "Precise landing", goal: "A narrow deck: land between 4 m and 4.5 m away.", kind: "jump", landFrom: 4, landTo: 4.5 },
+  { title: "Big air", goal: "Stay up for at least 1.3 seconds, and land between 6 m and 10 m away.", kind: "spin", landFrom: 6, landTo: 10, airtime: 1.3 },
+  { title: "Quick spin", goal: "A 1.2-second spin, landing between 5 m and 6 m away.", kind: "spin", landFrom: 5, landTo: 6, airtime: 1.2 },
+  { title: "Huge spin", goal: "At least 1.6 seconds in the air, landing 8–12 m away.", kind: "spin", landFrom: 8, landTo: 12, airtime: 1.6 },
+  { title: "Loop champion", goal: "The loop once more, for the championship: all the way round, under 7 g.", kind: "loop" },
 ];
 
 type Phase = "ready" | "ramp" | "flat" | "air" | "loop" | "landed" | "crashed";

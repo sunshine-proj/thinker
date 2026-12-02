@@ -74,6 +74,8 @@ export interface LiveGameDefinition<State> {
   draw(context: CanvasRenderingContext2D, state: State, input: LiveInput, width: number, height: number, level: number): void;
   /** A text description of the scene for screen readers. */
   describe(state: State, input: LiveInput, level: number): string;
+  /** Tones the game asks to play, with rising ids (used by the arcade version; the lab uses `extras`). */
+  tones?(state: State): readonly { readonly id: number; readonly frequency: number; readonly seconds: number; readonly type?: "sine" | "triangle" }[];
   /** Optional extra panel under the readouts, for example buttons that play sounds. */
   readonly extras?: (state: State, input: LiveInput, level: number) => ReactNode;
 }

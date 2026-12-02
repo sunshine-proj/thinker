@@ -39,6 +39,13 @@ export const PICTURES: readonly Picture[] = [
     spots: [{ label: "sunset", colour: "red", deviation: 38.6 }, { label: "sea", colour: "blue", deviation: 40 }, { label: "grass", colour: "green", deviation: 39 }, { label: "night sky", colour: "violet", deviation: 40.5 }],
     paints: 6,
   },
+  { title: "Sunrise", goal: "Paint a sunrise in red, orange and yellow.", spots: [{ label: "sky", colour: "orange", deviation: 41.5 }, { label: "sun", colour: "yellow", deviation: 42 }, { label: "clouds", colour: "red", deviation: 41 }], paints: 5 },
+  { title: "Under the sea", goal: "Paint the water blue, the seaweed green and a violet fish.", spots: [{ label: "water", colour: "blue", deviation: 42 }, { label: "seaweed", colour: "green", deviation: 41.5 }, { label: "fish", colour: "violet", deviation: 43 }], paints: 5 },
+  { title: "Two of a kind", goal: "Two red spots at very different heights. The same colour can land in different places!", spots: [{ label: "apple", colour: "red", deviation: 39 }, { label: "cherry", colour: "red", deviation: 43 }], paints: 4 },
+  { title: "Butterfly", goal: "Five spots on a butterfly's wings, with only 7 drops.", spots: [{ label: "wing tip", colour: "violet", deviation: 43.5 }, { label: "spot", colour: "orange", deviation: 41 }, { label: "edge", colour: "yellow", deviation: 40.5 }, { label: "body", colour: "green", deviation: 42 }, { label: "band", colour: "blue", deviation: 42.5 }], paints: 7 },
+  { title: "Low and high", goal: "One spot is very low and one very high. Find the angles!", spots: [{ label: "ground", colour: "red", deviation: 38.8 }, { label: "sky", colour: "blue", deviation: 44 }], paints: 3 },
+  { title: "Garden", goal: "Paint a garden: green grass, yellow sun, red rose and blue sky, with 6 drops.", spots: [{ label: "grass", colour: "green", deviation: 40 }, { label: "sun", colour: "yellow", deviation: 42.5 }, { label: "rose", colour: "red", deviation: 39.5 }, { label: "sky", colour: "blue", deviation: 41 }], paints: 6 },
+  { title: "Masterpiece", goal: "Six colours scattered all over the canvas, with only 8 drops of paint.", spots: [{ label: "a", colour: "violet", deviation: 42 }, { label: "b", colour: "red", deviation: 42 }, { label: "c", colour: "green", deviation: 40 }, { label: "d", colour: "orange", deviation: 43 }, { label: "e", colour: "blue", deviation: 41 }, { label: "f", colour: "yellow", deviation: 39.5 }], paints: 8 },
 ];
 
 /** Deviation (degrees) of light of one wavelength through the prism, or null if it cannot get out. */

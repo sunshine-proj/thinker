@@ -21,6 +21,13 @@ export const SHOWS: readonly Show[] = [
   { title: "Giant dragon", goal: "Make the 10 cm dragon's shadow 55–65 cm tall on the screen.", puppet: "🐉", puppetCm: 10, shadowCm: [55, 65], maxBlurCm: null, lampCm: 2 },
   { title: "Sharp mouse", goal: "A 15–18 cm mouse shadow with edges blurred by no more than 1.5 cm. Choose the lamp too.", puppet: "🐭", puppetCm: 8, shadowCm: [15, 18], maxBlurCm: 1.5, lampCm: null },
   { title: "The big show", goal: "A 30–33 cm rabbit with a 4 cm lamp, and the blur at most 9 cm.", puppet: "🐰", puppetCm: 10, shadowCm: [30, 33], maxBlurCm: 9, lampCm: 4 },
+  { title: "Tiny ghost", goal: "A little 5 cm ghost needs a big 40–45 cm shadow.", puppet: "👻", puppetCm: 5, shadowCm: [40, 45], maxBlurCm: null, lampCm: 1 },
+  { title: "Small elephant", goal: "The 20 cm elephant's shadow must be only 25–28 cm, with a blur of at most 2.5 cm. The lamp is 6 cm wide.", puppet: "🐘", puppetCm: 20, shadowCm: [25, 28], maxBlurCm: 2.5, lampCm: 6 },
+  { title: "Crisp cat", goal: "A 20–24 cm cat shadow, blurred by at most 1 cm. Choose the lamp too.", puppet: "🐱", puppetCm: 12, shadowCm: [20, 24], maxBlurCm: 1, lampCm: null },
+  { title: "Wide bird", goal: "Spread the 15 cm bird's wings to 80–90 cm, with a blur of at most 6 cm. The lamp is 1 cm wide.", puppet: "🐦", puppetCm: 15, shadowCm: [80, 90], maxBlurCm: 6, lampCm: 1 },
+  { title: "Spooky but sharp", goal: "A 45–50 cm monster, blurred by at most 3 cm. Pick a small enough lamp.", puppet: "👾", puppetCm: 10, shadowCm: [45, 50], maxBlurCm: 3, lampCm: null },
+  { title: "Big lamp", goal: "A huge 10 cm lamp and an 8 cm fish: an 11–12 cm shadow with at most 5 cm of blur.", puppet: "🐟", puppetCm: 8, shadowCm: [11, 12], maxBlurCm: 5, lampCm: 10 },
+  { title: "Grand finale", goal: "A 60–63 cm star with no more than 3 cm of blur. Lamp size is up to you.", puppet: "⭐", puppetCm: 9, shadowCm: [60, 63], maxBlurCm: 3, lampCm: null },
 ];
 
 export function shadowFor(level: number, lampToPuppet: number, lampCm: number) {

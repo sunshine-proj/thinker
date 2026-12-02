@@ -19,6 +19,13 @@ const LEVELS: readonly ShipLevel[] = [
   { title: "First cargo", goal: "Load 30 t of crates onto the barge, keeping it within 5° of upright.", targetTonnes: 30 },
   { title: "A full deck", goal: "Load 80 t. Spread the crates so the barge stays level.", targetTonnes: 80 },
   { title: "Heavy and high", goal: "Load 120 t. Crates on deck raise the centre of gravity, so stability shrinks as you load.", targetTonnes: 120 },
+  { title: "Light load", goal: "Load 20 t without tipping more than 5°.", targetTonnes: 20 },
+  { title: "Half full", goal: "Load 50 t, keeping the barge level.", targetTonnes: 50 },
+  { title: "Sixty tonnes", goal: "Load 60 t. Spread the crates out.", targetTonnes: 60 },
+  { title: "Getting heavy", goal: "Load 100 t. The barge sits lower and lower in the water.", targetTonnes: 100 },
+  { title: "Ninety tonnes", goal: "Load 90 t, with as few crates as you can.", targetTonnes: 90 },
+  { title: "Big order", goal: "Load 110 t. Keep watching the heel.", targetTonnes: 110 },
+  { title: "Maximum load", goal: "Load 130 t: nearly as much as the barge can carry while keeping the deck above water.", targetTonnes: 130 },
 ];
 
 interface ShipState {

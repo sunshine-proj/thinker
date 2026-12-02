@@ -4801,6 +4801,27 @@ a.world-card:focus-visible {
   color: #4a5368;
 }
 
+.games-hub__gap {
+  margin: 12px 0;
+  padding: 14px 16px;
+  border-radius: 18px;
+  color: #1d2440;
+  background: #fff8e1;
+}
+
+.games-hub__gap h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.games-hub__gap p {
+  margin: 4px 0;
+}
+
+.games-hub__gap .text-link {
+  font-size: inherit;
+}
+
 .games-hub__grid,
 .games-hub__row,
 .play-strip__row {

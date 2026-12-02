@@ -1,4 +1,5 @@
 import type { ArcadeGameDefinition } from "../../game-engine/arcade/arcadeTypes";
+import { LIVE_ARCADE_LOADERS } from "./liveArcade";
 
 /**
  * One loader per Games arcade game, so opening a game downloads only its own code. A test
@@ -33,4 +34,16 @@ export const ARCADE_GAME_LOADERS: Readonly<Record<string, () => Promise<ArcadeGa
   "ghost-hide-and-seek": () => import("./ghostHideAndSeek").then((module) => module.ghostHideAndSeek),
   "double-slit-paintball": () => import("./doubleSlitPaintball").then((module) => module.doubleSlitPaintball),
   "particle-zoo": () => import("./particleZoo").then((module) => module.particleZoo),
+  "water-rocket-club": () => import("./waterRocketClub").then((module) => module.waterRocketClub),
+  "splash-fountain-park": () => import("./splashFountainPark").then((module) => module.splashFountainPark),
+  "kite-festival": () => import("./kiteFestival").then((module) => module.kiteFestival),
+  "potion-racers": () => import("./potionRacers").then((module) => module.potionRacers),
+  "chain-reaction-pinball": () => import("./chainReactionPinball").then((module) => module.chainReactionPinball),
+  "radiation-goalie": () => import("./radiationGoalie").then((module) => module.radiationGoalie),
+  "mass-magic-market": () => import("./massMagicMarket").then((module) => module.massMagicMarket),
+  "mini-golf-planet": () => import("./miniGolfPlanet").then((module) => module.miniGolfPlanet),
+  "egg-crash-buddies": () => import("./eggCrashBuddies").then((module) => module.eggCrashBuddies),
+  "sensor-spy-robot": () => import("./sensorSpyRobot").then((module) => module.sensorSpyRobot),
+  "treehouse-bridges": () => import("./treehouseBridges").then((module) => module.treehouseBridges),
+  ...LIVE_ARCADE_LOADERS,
 });

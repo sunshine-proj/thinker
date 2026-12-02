@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
+import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { ARCADE_TITLES } from "../../src/data/games/arcadeTitles";
 import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
@@ -26,11 +26,13 @@ describe("arcade catalog for the mechanics games", () => {
       expect(definition.theme).toBe(entry.theme);
       expect(definition.levels).toHaveLength(entry.levelCount);
       expect(definition.science.assumptions.length).toBeGreaterThan(80);
-      expect(ARCADE_TITLES[entry.id]).toBe(entry.title);
-      expect(findCatalogEntry(entry.id)).toMatchObject({ title: entry.title, path: entry.path, kind: "arcade" });
+      // Games moved from the playground keep their world catalog entry (now pointing at the arcade); every other
+      // arcade title comes from the small first-visit title index, or from its lab for a flagship's arcade version.
+      expect(findCatalogEntry(entry.id)).toMatchObject({ title: entry.title, path: entry.path });
+      if (!isLiveArcadeGame(entry.id)) expect(ARCADE_TITLES[entry.id]).toBe(entry.title);
     }
-    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.map((game) => game.id).sort());
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics").map((game) => game.id).sort()).toEqual(["pulley-pals", "pumpkin-launcher", "sky-crane-stacker", "sling-toss", "spinning-top-arena"]);
+    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !isLiveArcadeGame(game.id)).map((game) => game.id).sort());
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !isLiveArcadeGame(game.id)).map((game) => game.id).sort()).toEqual(["pulley-pals", "pumpkin-launcher", "sky-crane-stacker", "sling-toss", "spinning-top-arena"]);
   });
 });
 
@@ -65,6 +67,22 @@ describe("Pumpkin Launcher", () => {
       }, 200);
       won(result, field.id);
       expect(result.stars).toBe(2);
+    });
+  });
+
+  it("every field is also won with the keyboard alone: ↑ ↓ weight, hold ← → to move the pin, Space fires", () => {
+    FIELDS.forEach((field, level) => {
+      const aims = field.forts.map((_, fort) => aimFor(level, fort));
+      const result = runArcadeLevel(pumpkinLauncher, level, (_t, state) => {
+        if (state.phase !== "ready") return {};
+        const fort = state.knocked.findIndex((done) => !done);
+        const aim = aims[fort]!;
+        if (state.weightIndex !== aim.weight) return { press: [state.weightIndex < aim.weight ? "heavier" : "lighter"] };
+        // Fire as soon as the pin, moved a key-step at a time towards the found aim, would knock this fort over.
+        if (throwOutcome(level, state.weightIndex, state.pin, dt).hitFort === fort) return { press: ["fire"] };
+        return { held: [state.pin < aim.pin ? "pin-up" : "pin-down"] };
+      }, 300);
+      won(result, field.id);
     });
   });
 

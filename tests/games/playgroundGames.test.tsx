@@ -1,10 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { PHYSICS_WORLDS, findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runLiveGame } from "../../src/game-engine/live/liveModel";
 import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
-import { PlaygroundGameRoute } from "../../src/features/playground-games/PlaygroundGameRoute";
+import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
 import { PLAYGROUND_GAME_LOADERS } from "../../src/features/playground-games/loaders";
 import { SONGS, bottleBand, jarFrequency, waterForNote } from "../../src/features/playground-games/bottleBand";
 import { TOWNS, checkCity, lightUpTheCity } from "../../src/features/playground-games/lightUpTheCity";
@@ -12,9 +12,22 @@ import { VOYAGES, pirateCargoShip, shipCondition } from "../../src/features/play
 import { COURSES, dropInSpeed, skatePark } from "../../src/features/playground-games/skatePark";
 import { BATTLEFIELDS, simulateShot, solveShotSpeed, tankDuel } from "../../src/features/playground-games/tankDuel";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
+import { range, sweepForWin } from "./liveSweep";
 import { wireCity } from "../../src/physics/electromagnetism";
 import { advanceProjectile, launchProjectile } from "../../src/physics/mechanics";
 import { calculateClosedPipeFrequency, calculateWaterDepthForFrequency } from "../../src/physics/waves";
+
+/** Every arcade level of a game (ROADMAP task 213: ten per game). */
+const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
+/** An angle and launch speed (within the tank's 45 m/s) that land a shell on the red tank. */
+function tankAim(level: number): { angle: number; speed: number } {
+  for (const angle of [55, 45, 65, 35, 70, 75, 30, 80, 25]) {
+    const speed = solveShotSpeed(level, 10, 85, angle);
+    if (speed <= 45 && Math.abs(simulateShot(level, 10, Math.round(speed * 2) / 2, angle, 1).x - 85) < 0.5) return { angle, speed: Math.round(speed * 2) / 2 };
+    if (speed <= 45 && Math.abs(simulateShot(level, 10, speed, angle, 1).x - 85) < 0.5) return { angle, speed };
+  }
+  throw new Error(`No shot for battlefield ${level}`);
+}
 
 const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 
@@ -44,9 +57,9 @@ describe("playground physics", () => {
   });
 
   it("aims shells with the terrain and wind included", () => {
-    for (const level of [0, 1, 2]) {
-      const speed = solveShotSpeed(level, 10, 85, 55);
-      expect(Math.abs(simulateShot(level, 10, speed, 55, 1).x - 85)).toBeLessThan(0.5);
+    for (const level of ALL_LEVELS) {
+      const { angle, speed } = tankAim(level);
+      expect(Math.abs(simulateShot(level, 10, speed, angle, 1).x - 85), BATTLEFIELDS[level]!.title).toBeLessThan(0.5);
     }
     // The Moon's weaker gravity needs a much gentler shot on flat ground.
     expect(BATTLEFIELDS[2]!.gravity).toBeLessThan(BATTLEFIELDS[0]!.gravity / 5);
@@ -55,9 +68,9 @@ describe("playground physics", () => {
 
 describe("every playground level can be won, and the failures happen", () => {
   it("Tank Duel: an exact shot each turn wins; feeble shots lose", () => {
-    for (const level of [0, 1, 2]) {
-      const speed = solveShotSpeed(level, 10, 85, 55);
-      const result = runLiveGame(tankDuel, level, (_t, s) => ({ values: { angle: 55, power: speed }, press: s.phase === "aim" ? ["fire"] : [] }), 120);
+    for (const level of ALL_LEVELS) {
+      const { angle, speed } = tankAim(level);
+      const result = runLiveGame(tankDuel, level, (_t, s) => ({ values: { angle, power: speed }, press: s.phase === "aim" ? ["fire"] : [] }), 120);
       won(result);
       expect(tankDuel.stars(result.state, level)).toBe(3);
     }
@@ -65,9 +78,11 @@ describe("every playground level can be won, and the failures happen", () => {
     expect(lost.verdict.status).toBe("lost");
   });
 
-  it("Light Up the City: 1, 2 and 3 houses per street light the three towns", () => {
-    [1, 2, 3].forEach((perStreet, level) => {
-      expect(checkCity(level, perStreet).result).toBe("lit");
+  it("Light Up the City: one bulb's worth of voltage per house on each street lights every town", () => {
+    TOWNS.forEach((town, level) => {
+      const perStreet = Array.from({ length: town.houses }, (_, i) => i + 1).find((n) => checkCity(level, n).result === "lit")!;
+      expect(perStreet, town.title).toBeDefined();
+      expect(perStreet).toBe(Math.round(town.volts / 12));
       won(runLiveGame(lightUpTheCity, level, (t) => ({ values: { perStreet }, press: t === 0 ? ["switch"] : [] }), 1));
     });
     expect(checkCity(1, 1).result).toBe("fuse-blown");
@@ -121,7 +136,13 @@ describe("every playground level can be won, and the failures happen", () => {
     expect(runLiveGame(skatePark, 2, (t) => ({ values: { height: 2 }, press: t === 0 ? ["go"] : [] }), 10).verdict.message).toMatch(/Fell off/);
     expect(runLiveGame(skatePark, 2, (t) => ({ values: { height: 6 }, press: t === 0 ? ["go"] : [] }), 10).verdict.message).toMatch(/Too fast/);
     expect(runLiveGame(skatePark, 1, (t) => ({ values: { height: spin, kicker: 15 }, press: t === 0 ? ["go"] : [] }), 10).verdict.status).toBe("lost");
-    expect(COURSES).toHaveLength(3);
+    expect(COURSES).toHaveLength(10);
+    // Every other course can be won with some drop-in height and kicker angle.
+    COURSES.forEach((course, level) => {
+      if (level <= 2) return;
+      const grids: Record<string, number[]> = course.kind === "loop" ? { height: range(0.5, 6, 0.05) } : { height: range(0.5, 6, 0.1), kicker: range(15, 60, 3) };
+      expect(sweepForWin(skatePark, level, grids, "go", 10), course.title).not.toBeNull();
+    });
   });
 });
 
@@ -129,28 +150,25 @@ describe("playground catalog and pages", () => {
   it("registers each game in its world with topics, and none needs a classic version", () => {
     for (const game of PLAYGROUND_GAMES) {
       const entry = findCatalogEntry(game.id);
-      expect(entry?.path).toBe(`/worlds/${game.worldId}/${game.id}`);
+      expect(entry?.path).toBe(`/games/${game.id}`);
       expect(entry?.topics.length).toBeGreaterThan(0);
       expect(PHYSICS_WORLDS.find((world) => world.id === game.worldId)?.entries).toContain(entry);
       expect(game.relatedGameId).toBeUndefined();
-      expect(game.levels).toHaveLength(3);
+      expect(game.levels.length).toBeGreaterThanOrEqual(10);
     }
   });
 
-  it("renders a playground game with levels, controls and sound buttons", async () => {
+  it("opens a moved playground game in the arcade shell", async () => {
     await act(async () => {
-      render(<MemoryRouter><PlaygroundGameRoute gameId="bottle-band" /></MemoryRouter>);
+      render(<MemoryRouter><ArcadeGameRoute gameId="bottle-band" /></MemoryRouter>);
     });
-    expect(await screen.findByRole("heading", { level: 1, name: "Bottle Band" })).toBeTruthy();
-    expect(screen.queryByRole("link", { name: /classic round-based version/ })).toBeNull();
-    expect(screen.getByRole("group", { name: "Listen" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /2\. Happy chord/ }));
-    expect(screen.getAllByRole("slider")).toHaveLength(3);
+    expect(await screen.findByRole("heading", { name: "Bottle Band" }, { timeout: 10_000 })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
   });
 
   it("shows not-found for an unknown playground game", () => {
-    render(<MemoryRouter><PlaygroundGameRoute gameId="nope" /></MemoryRouter>);
-    expect(screen.queryByRole("button", { name: /Start/ })).toBeNull();
+    render(<MemoryRouter><ArcadeGameRoute gameId="nope" /></MemoryRouter>);
+    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
   });
 
   it("has a lazy loader for every playground game, returning the registered definition", async () => {

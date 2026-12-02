@@ -113,22 +113,25 @@ describe("Kingfisher Dive", () => {
     expect(missReason({ x: 4, y: -1.6 }, [{ ...fish, x: 5, minX: 3, maxX: 6, vx: 0.3 }]).message).toMatch(/ahead/i);
   });
 
-  it("aims with the keyboard too: held arrows move the aim and Space dives", () => {
-    const result = runArcadeLevel(
-      kingfisherDive,
-      0,
-      (time, state) => {
-        if (state.phase !== "perched") return {};
-        const target = leadAim(state);
-        const dx = target.x - state.aim.x;
-        const dy = target.y - state.aim.y;
-        if (Math.abs(dx) > 0.02) return { held: [dx > 0 ? "aim-right" : "aim-left"] };
-        if (Math.abs(dy) > 0.02) return { held: [dy > 0 ? "aim-up" : "aim-down"] };
-        return time > 0 ? { press: ["dive"] } : {};
-      },
-      60,
-    );
-    expect(result.verdict.status, result.verdict.message).toBe("won");
+  it("every level is won with the keyboard too: held arrows move the aim and Space dives", () => {
+    PONDS.forEach((pond, level) => {
+      const result = runArcadeLevel(
+        kingfisherDive,
+        level,
+        (time, state) => {
+          if (state.phase !== "perched") return {};
+          const target = leadAim(state);
+          const dx = target.x - state.aim.x;
+          const dy = target.y - state.aim.y;
+          // Both arrows at once when both are off, so the aim keeps up with a swimming fish.
+          const held = [...(Math.abs(dx) > 0.02 ? [dx > 0 ? "aim-right" : "aim-left"] : []), ...(Math.abs(dy) > 0.02 ? [dy > 0 ? "aim-up" : "aim-down"] : [])];
+          if (held.length) return { held };
+          return time > 0 ? { press: ["dive"] } : {};
+        },
+        120,
+      );
+      expect(result.verdict.status, `${pond.id}: ${result.verdict.message}`).toBe("won");
+    });
   });
 
   it("describes the scene and the physics in words", () => {

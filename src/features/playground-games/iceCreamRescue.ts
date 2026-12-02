@@ -18,6 +18,13 @@ export const JOURNEYS: readonly Journey[] = [
   { title: "To the park", goal: "Deliver the ice cream on a 30-minute drive at 30 °C, still colder than −8 °C.", hours: 0.5, outsideCelsius: 30, maxThicknessCm: 10 },
   { title: "Seaside trip", goal: "A 2-hour drive at 35 °C, and the van walls can hold only 8 cm of insulation.", hours: 2, outsideCelsius: 35, maxThicknessCm: 8 },
   { title: "Desert dash", goal: "A 4-hour drive across the desert at 40 °C. Up to 16 cm of insulation.", hours: 4, outsideCelsius: 40, maxThicknessCm: 16 },
+  { title: "Cool morning", goal: "A 3-hour drive, but only 15 °C outside. The van fits 6 cm of insulation.", hours: 3, outsideCelsius: 15, maxThicknessCm: 6 },
+  { title: "Thin walls", goal: "A small van with room for only 3 cm of insulation, on a 1-hour drive at 35 °C.", hours: 1, outsideCelsius: 35, maxThicknessCm: 3 },
+  { title: "Mountain pass", goal: "5 hours over the mountains at 20 °C, with up to 10 cm of insulation.", hours: 5, outsideCelsius: 20, maxThicknessCm: 10 },
+  { title: "Heatwave", goal: "A 3-hour drive in a 45 °C heatwave. Up to 14 cm of insulation.", hours: 3, outsideCelsius: 45, maxThicknessCm: 14 },
+  { title: "Long road", goal: "6 hours on the motorway at 30 °C, with up to 20 cm of insulation.", hours: 6, outsideCelsius: 30, maxThicknessCm: 20 },
+  { title: "Overnight", goal: "A 10-hour overnight drive at 25 °C. Up to 25 cm of insulation.", hours: 10, outsideCelsius: 25, maxThicknessCm: 25 },
+  { title: "Grand delivery", goal: "8 hours at 40 °C to the big festival. Up to 30 cm of insulation.", hours: 8, outsideCelsius: 40, maxThicknessCm: 30 },
 ];
 
 export function iceCreamTemperature(level: number, materialIndex: number, thicknessCm: number, hoursDriven: number): number {

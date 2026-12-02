@@ -15,6 +15,13 @@ const LEVELS: readonly ReactorLevel[] = [
   { title: "Power up", goal: "Raise the power from 10 % to 50 % and hold it there (± 5 %) for 10 s.", start: 0.1, target: 0.5, hold: 10 },
   { title: "Full power", goal: "Bring the reactor from 10 % to full power (100 % ± 5 %) and hold it for 15 s, without tripping.", start: 0.1, target: 1, hold: 15 },
   { title: "Power down", goal: "Reduce the power from 100 % to 20 % and hold it there for 10 s.", start: 1, target: 0.2, hold: 10 },
+  { title: "Gentle start", goal: "Raise the power from 10 % to 30 % and hold it (± 5 %) for 10 s.", start: 0.1, target: 0.3, hold: 10 },
+  { title: "Three quarters", goal: "From 10 % to 75 %, held for 15 s.", start: 0.1, target: 0.75, hold: 15 },
+  { title: "Half down", goal: "From full power down to 50 %, held for 10 s.", start: 1, target: 0.5, hold: 10 },
+  { title: "Steady hold", goal: "From 20 % up to 60 %, and hold it there for a long 30 s.", start: 0.2, target: 0.6, hold: 30 },
+  { title: "Night setting", goal: "From 80 % down to a low 15 %, held for 15 s.", start: 0.8, target: 0.15, hold: 15 },
+  { title: "Up from low", goal: "From just 5 % up to 90 %, without tripping, and hold for 15 s.", start: 0.05, target: 0.9, hold: 15 },
+  { title: "Fine trim", goal: "From 40 % to 45 %: a small change, held for 20 s.", start: 0.4, target: 0.45, hold: 20 },
 ];
 
 interface ReactorState extends KineticsState {

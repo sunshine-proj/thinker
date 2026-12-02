@@ -8,13 +8,20 @@ const HEIGHT = 0.6;
 const SPEED = 1e5;
 const START = { x: 0.02, y: 0.3 };
 
-interface Zone { readonly x1: number; readonly x2: number; readonly y1: number; readonly y2: number }
-interface MazeLevel { readonly title: string; readonly goal: string; readonly exit: Zone; readonly walls: readonly Zone[]; readonly mustReachX?: number }
+export interface Zone { readonly x1: number; readonly x2: number; readonly y1: number; readonly y2: number }
+export interface MazeLevel { readonly title: string; readonly goal: string; readonly exit: Zone; readonly walls: readonly Zone[]; readonly mustReachX?: number }
 
-const LEVELS: readonly MazeLevel[] = [
+export const MAZE_LEVELS: readonly MazeLevel[] = [
   { title: "Turn upward", goal: "Steer the proton out through the gate in the top wall.", exit: { x1: 0.4, x2: 0.6, y1: HEIGHT - 0.001, y2: HEIGHT + 0.05 }, walls: [] },
   { title: "Through the gap", goal: "Dive through the low gap in the wall, then leave through the right-hand side.", exit: { x1: WIDTH - 0.001, x2: WIDTH + 0.05, y1: 0, y2: HEIGHT }, walls: [{ x1: 0.49, x2: 0.51, y1: 0.15, y2: HEIGHT }, { x1: 0.49, x2: 0.51, y1: 0, y2: 0.05 }] },
   { title: "U-turn", goal: "Fly at least halfway across, then turn round and leave through the gate at the top of the left wall.", exit: { x1: -0.05, x2: 0.001, y1: 0.45, y2: HEIGHT }, walls: [], mustReachX: 0.5 },
+  { title: "Turn downward", goal: "Steer the proton out through the gate in the floor.", exit: { x1: 0.4, x2: 0.6, y1: -0.05, y2: 0.001 }, walls: [] },
+  { title: "Over the wall", goal: "Climb over the tall wall in the middle, then leave through the right-hand side.", exit: { x1: WIDTH - 0.001, x2: WIDTH + 0.05, y1: 0, y2: HEIGHT }, walls: [{ x1: 0.49, x2: 0.51, y1: 0, y2: 0.45 }] },
+  { title: "Low exit", goal: "Leave through the small gate at the bottom of the right-hand wall.", exit: { x1: WIDTH - 0.001, x2: WIDTH + 0.05, y1: 0, y2: 0.15 }, walls: [{ x1: WIDTH - 0.01, x2: WIDTH + 0.05, y1: 0.15, y2: HEIGHT }] },
+  { title: "Far corner", goal: "Leave through the gate at the far right end of the top wall.", exit: { x1: 0.8, x2: 0.95, y1: HEIGHT - 0.001, y2: HEIGHT + 0.05 }, walls: [] },
+  { title: "Two gates", goal: "Under the first wall, over the second, then out on the right.", exit: { x1: WIDTH - 0.001, x2: WIDTH + 0.05, y1: 0, y2: HEIGHT }, walls: [{ x1: 0.32, x2: 0.34, y1: 0.2, y2: HEIGHT }, { x1: 0.65, x2: 0.67, y1: 0, y2: 0.4 }] },
+  { title: "Back home low", goal: "Fly past the middle, then come back and leave through the low gate in the left wall.", exit: { x1: -0.05, x2: 0.001, y1: 0, y2: 0.15 }, walls: [], mustReachX: 0.6 },
+  { title: "Slalom", goal: "Weave past three walls and leave through the bottom of the right-hand side.", exit: { x1: WIDTH - 0.001, x2: WIDTH + 0.05, y1: 0, y2: 0.25 }, walls: [{ x1: 0.24, x2: 0.26, y1: 0.25, y2: HEIGHT }, { x1: 0.49, x2: 0.51, y1: 0, y2: 0.35 }, { x1: 0.74, x2: 0.76, y1: 0.25, y2: HEIGHT }] },
 ];
 
 interface MazeState {
@@ -39,7 +46,7 @@ export const magneticMazeLive: LiveGameDefinition<MazeState> = {
   howToPlay: "Drag up or down on the maze, or move the slider, to set the field. Positive field (out of the screen) curves the proton clockwise, negative field anticlockwise. Start with the Start button.",
   physics: "The magnetic force qv × B is always at right angles to the proton's velocity, so it bends the path without changing the speed. The tighter you want to turn, the stronger the field: the radius of the circle is r = mv/(qB). Reverse the field and the proton curves the other way.",
   assumptions: "A uniform field perpendicular to the maze that you can change instantly, a classical proton (100 km/s is far below light speed), no electric field, radiation or collisions. Slowed down two million times so you can steer.",
-  levels: LEVELS.map((entry, index) => ({ id: `maze-${index + 1}`, title: entry.title, goal: entry.goal })),
+  levels: MAZE_LEVELS.map((entry, index) => ({ id: `maze-${index + 1}`, title: entry.title, goal: entry.goal })),
   sliders: () => [{ key: "field", label: "Magnetic field (out of the screen)", unit: "mT", minimum: -10, maximum: 10, step: 0.1, initial: 0 }],
   actions: [],
   timing: { fixedTimeStepSeconds: 1e-8, timeScale: 2e-6, maxSubSteps: 64 },
@@ -52,7 +59,7 @@ export const magneticMazeLive: LiveGameDefinition<MazeState> = {
     const field = new Vector3(0, 0, (input.values.field ?? 0) * 1e-3);
     const next = advanceChargedParticleBoris(state, { chargeCoulombs: ELEMENTARY_CHARGE, massKilograms: PROTON_MASS, electric: Vector3.zero(), magnetic: field, timeStepSeconds: dt });
     const { x, y } = next.position;
-    const maze = LEVELS[level] as MazeLevel;
+    const maze = MAZE_LEVELS[level] as MazeLevel;
     const reachedX = Math.max(state.reachedX, x);
     const moved = next.position.subtract(state.position).magnitude;
     const trail = state.pathLength + moved - (state.trail.length * 0.005) > 0 ? [...state.trail, { x, y }] : state.trail;
@@ -80,7 +87,7 @@ export const magneticMazeLive: LiveGameDefinition<MazeState> = {
   },
   draw(context, state, input, width, height, level) {
     const view: View = { minX: 0, maxX: WIDTH, minY: 0, maxY: HEIGHT, width, height };
-    const maze = LEVELS[level] as MazeLevel;
+    const maze = MAZE_LEVELS[level] as MazeLevel;
     const corner = toScreen(view, 0, HEIGHT);
     const far = toScreen(view, WIDTH, 0);
     context.strokeStyle = "#7180d8";
@@ -112,5 +119,5 @@ export const magneticMazeLive: LiveGameDefinition<MazeState> = {
     const p = toScreen(view, state.position.x, state.position.y);
     circle(context, p.x, p.y, 6, "#e27945", "#fff");
   },
-  describe: (state, input, level) => `${LEVELS[level]?.goal} Proton at ${(state.position.x * 100).toFixed(0)} centimetres across and ${(state.position.y * 100).toFixed(0)} up. Field ${(input.values.field ?? 0).toFixed(1)} millitesla.`,
+  describe: (state, input, level) => `${MAZE_LEVELS[level]?.goal} Proton at ${(state.position.x * 100).toFixed(0)} centimetres across and ${(state.position.y * 100).toFixed(0)} up. Field ${(input.values.field ?? 0).toFixed(1)} millitesla.`,
 };

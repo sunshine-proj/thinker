@@ -84,7 +84,9 @@ describe("Games section data", () => {
   it("has a loader for every arcade game and lists every Phase 9 playground game", () => {
     expect(Object.keys(ARCADE_GAME_LOADERS).sort()).toEqual(ARCADE_GAMES.map((game) => game.id).sort());
     expect([...PLAYGROUND_GAME_IDS].sort()).toEqual(Object.keys(PLAYGROUND_GAME_LOADERS).sort());
-    expect(HUB_GAMES).toHaveLength(ARCADE_GAMES.length + PLAYGROUND_GAME_IDS.length);
+    // Every playground game now lives in the arcade (task 213), so the hub lists arcade games only.
+    expect(PLAYGROUND_GAME_IDS.every((id) => ARCADE_GAMES.some((game) => game.id === id))).toBe(true);
+    expect(HUB_GAMES).toHaveLength(ARCADE_GAMES.length);
     expect(new Set(HUB_GAMES.map((game) => game.id)).size).toBe(HUB_GAMES.length);
   });
 

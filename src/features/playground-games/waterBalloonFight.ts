@@ -12,6 +12,13 @@ export const GARDENS: readonly Garden[] = [
   { title: "Garden splash", goal: "Splash both buckets, at 5 m and 8 m, with 5 water balloons.", targets: [5, 8], fence: null, balcony: null, throws: 5 },
   { title: "Over the fence", goal: "A 3 m fence stands 3 m away. Lob high to splash the targets behind it.", targets: [6, 7.5], fence: { x: 3, height: 3 }, balcony: null, throws: 5 },
   { title: "Balcony bucket", goal: "Splash the bucket on the 3 m-high balcony, then the one in the garden, over a 2.5 m fence.", targets: [7.2, 10], fence: { x: 4, height: 2.5 }, balcony: { x0: 6.4, x1: 8, height: 3 }, throws: 6 },
+  { title: "Close and far", goal: "Three buckets: 3 m, 6 m and 11 m away.", targets: [3, 6, 11], fence: null, balcony: null, throws: 6 },
+  { title: "Tall hedge", goal: "A 4 m hedge just 2.5 m away. Throw steep!", targets: [5, 7], fence: { x: 2.5, height: 4 }, balcony: null, throws: 5 },
+  { title: "Low wall", goal: "A low 1.5 m wall at 5 m, and buckets on both sides of it.", targets: [4, 9], fence: { x: 5, height: 1.5 }, balcony: null, throws: 5 },
+  { title: "Up high", goal: "Splash a bucket on a 2 m balcony, then one far away in the garden.", targets: [6, 12], fence: null, balcony: { x0: 5, x1: 7, height: 2 }, throws: 5 },
+  { title: "Four buckets", goal: "Four buckets in a row, with only 6 balloons.", targets: [4, 6, 8, 10], fence: null, balcony: null, throws: 6 },
+  { title: "Behind the shed", goal: "A 3.5 m shed at 4 m hides two buckets.", targets: [7, 9.5], fence: { x: 4, height: 3.5 }, balcony: null, throws: 5 },
+  { title: "Grand splash", goal: "A fence, a balcony and a far bucket: the grand water fight!", targets: [6.5, 11.5], fence: { x: 3, height: 3 }, balcony: { x0: 5.7, x1: 7.3, height: 3.5 }, throws: 6 },
 ];
 
 /** Height of the ground (or balcony floor) under x. */

@@ -75,17 +75,26 @@ test.describe("live game on a phone-sized screen", () => {
   });
 });
 
-test.describe("playground game", () => {
-  test("loads Laser Heist on its own and wins the first vault with a 45° mirror", async ({ page }) => {
-    await page.goto("/worlds/optics/laser-heist");
-    await expect(page.getByRole("heading", { level: 1, name: "Laser Heist" })).toBeVisible();
-    const mirror = page.getByRole("slider", { name: /Mirror 1 angle/ });
-    await mirror.focus();
-    for (let i = 0; i < 25; i += 1) await mirror.press("ArrowRight");
-    await expect(mirror).toHaveValue("45");
-    const start = page.getByRole("button", { name: "Start" });
-    if (await start.isVisible()) await start.click();
-    await page.getByRole("button", { name: /Fire laser/ }).click();
-    await expect(page.getByText(/The gem sparkles/).first()).toBeVisible();
+test.describe("arcade game offline", () => {
+  test("opens the Games hub and wins a level with the keyboard while offline (ROADMAP task 217)", async ({ page, context }) => {
+    await page.goto("/");
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+
+    await context.setOffline(true);
+    await page.goto("/games");
+    await expect(page.getByRole("heading", { level: 1, name: "Games" })).toBeVisible();
+    await page.goto("/games/light-up-the-city");
+    await expect(page.getByRole("heading", { level: 1, name: "Light Up the City" })).toBeVisible();
+    await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Go!" }).click();
+    // Town 1 needs one house on each street: the lever's ← key lowers it a step per press, then Space switches on.
+    for (let i = 0; i < 12; i += 1) await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("Space");
+    await expect(page.getByRole("heading", { level: 2, name: "Level complete!" })).toBeVisible();
+    await context.setOffline(false);
   });
 });

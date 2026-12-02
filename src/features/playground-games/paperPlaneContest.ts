@@ -14,6 +14,13 @@ export const CONTESTS: readonly Contest[] = [
   { title: "Playground throw", goal: "Thrown from 1.5 m, glide at least 7 m.", launchHeight: 1.5, zone: [7, 100] },
   { title: "School record", goal: "From 1.5 m again, beat the school record of 12 m.", launchHeight: 1.5, zone: [12, 100] },
   { title: "Land on the mat", goal: "From the 6 m balcony, land on the mat 36–42 m away. Not too far!", launchHeight: 6, zone: [36, 42] },
+  { title: "Short hop", goal: "From 1.5 m, land in the hoop 4–6 m away.", launchHeight: 1.5, zone: [4, 6] },
+  { title: "Over the fence", goal: "Thrown from only 1 m, glide at least 8 m.", launchHeight: 1, zone: [8, 100] },
+  { title: "Exact mat", goal: "From a 3 m wall, land on the mat 15–17 m away.", launchHeight: 3, zone: [15, 17] },
+  { title: "Precise throw", goal: "From 2 m, land 10–11 m away. A narrow target!", launchHeight: 2, zone: [10, 11] },
+  { title: "Tower throw", goal: "From the 10 m tower, glide at least 60 m.", launchHeight: 10, zone: [60, 100] },
+  { title: "Long balcony", goal: "From the 6 m balcony, land 45–50 m away.", launchHeight: 6, zone: [45, 50] },
+  { title: "Grand glide", goal: "From the 12 m roof, land on the far field 80–90 m away.", launchHeight: 12, zone: [80, 90] },
 ];
 
 /** A steady glide: the plane descends along a line whose slope is D/L, so it travels h·(L/D). */

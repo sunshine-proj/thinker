@@ -376,6 +376,21 @@ Game formats should be reusable across physics worlds.
 
 Each world also has one real-time flagship game, played with direct manipulation (drag, aim, steer or throttle) on the same tested physics: Projectile Master, Magnetic Maze, Temperature Control, Laser Maze, Resonance Swing, Moon Landing, Atom Builder, Ship Designer, Reactor Operator and Basketball Challenge. Games added in Phase 8 are listed under their worlds in §4.2 with the topic they cover.
 
+### 5.10 Games Arcade
+
+The Games section (`/games`) is for children aged about 7–12. It holds 78 arcade games: 38 made for the arcade
+and 40 brought in from the playground and flagship live games. Each has 8–12 levels on one shared 16:9 stage,
+with a title screen, a level map, a guess before each level, a host character, stickers and "How it works".
+Every game must meet the same quality bar:
+
+- Its physics lives in a tested module in `src/physics` (formulas, units, limits).
+- Every level can be won, every way of failing can happen, and the whole game can be played with the keyboard alone.
+- Decorative animation stops when the learner prefers reduced motion.
+- It appears in Games and on the topic pages it teaches.
+- It downloads at most 60 kB gzip with its shell, works offline once installed, and drops to lower detail by
+  itself on a device that cannot keep 45 frames per second.
+- How children actually play it is checked in playtests (docs/PLAYTEST.md).
+
 ### Initial Mechanics Game: Projectile Master
 
 Players predict a projectile's horizontal range, adjust its launch speed and
@@ -690,7 +705,7 @@ PWA requirements:
 - Local progress storage.
 - Synchronization when online.
 
-The core learning experience must not depend on an active internet connection.
+The core learning experience must not depend on an active internet connection. Every arcade game and the Games hub are precached, so a level can be played with no connection.
 
 ## 13. Technical Architecture
 

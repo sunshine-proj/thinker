@@ -12,6 +12,13 @@ export const STAR_ORDERS: readonly Star[] = [
   { title: "Light the Sun", goal: "Heat the core until hydrogen fuses as fast as in our Sun (½ to 2 times the Sun's rate).", brightness: [0.5, 2], colour: "#ffd43b" },
   { title: "Red dwarf", goal: "A small, cool star: make it shine at only 1–5 % of the Sun's fusion rate.", brightness: [0.01, 0.05], colour: "#ff6b6b" },
   { title: "Big bright star", goal: "A heavy star burns its hydrogen 30–100 times faster than the Sun.", brightness: [30, 100], colour: "#74c0fc" },
+  { title: "Orange dwarf", goal: "A smallish orange star, fusing at 10–30 % of the Sun's rate.", brightness: [0.1, 0.3], colour: "#ffa94d" },
+  { title: "Sun's twin", goal: "Exactly like the Sun this time: 0.9 to 1.1 times its fusion rate.", brightness: [0.9, 1.1], colour: "#ffd43b" },
+  { title: "Bright white", goal: "A white star fusing 5–15 times faster than the Sun.", brightness: [5, 15], colour: "#f1f3f5" },
+  { title: "Faint ember", goal: "The faintest star yet: just 0.1–0.3 % of the Sun's rate.", brightness: [0.001, 0.003], colour: "#e03131" },
+  { title: "Hot white star", goal: "A hot white star fusing 15–22 times faster than the Sun.", brightness: [15, 22], colour: "#e7f5ff" },
+  { title: "Blazing core", goal: "40–52 times the Sun's rate: about as hot as this furnace can go. Such stars live only a few million years.", brightness: [40, 52], colour: "#a5d8ff" },
+  { title: "Grand finale", goal: "A precise one: 3 to 3.5 times the Sun's rate. A small change in temperature makes a big change in fusion!", brightness: [3, 3.5], colour: "#fff3bf" },
 ];
 
 /** Hydrogen fusion rate compared with the Sun's core, from the temperature-dependent tunnelling factor. */

@@ -10,6 +10,13 @@ export const CAVES: readonly Cave[] = [
   { title: "First flight", goal: "Click, listen for the echo, work out how far away the moth is, and pounce. Catch 3 moths.", celsius: 20, moths: [3.4, 6.9, 10.3], wall: null },
   { title: "Echoes everywhere", goal: "The cave wall echoes too. The moth is always nearer than the wall, so its echo comes back first.", celsius: 20, moths: [5.1, 8.6, 2.6], wall: 15 },
   { title: "The hot cave", goal: "This cave is 40 °C. Warm air carries sound faster, so the same delay means a farther moth.", celsius: 40, moths: [4.4, 12, 7.7], wall: 18 },
+  { title: "Cold cave", goal: "A chilly 0 °C cave. Cold air carries sound a little slower.", celsius: 0, moths: [2.2, 9.5, 5.8], wall: 14 },
+  { title: "Close calls", goal: "These moths flutter very close. Their echoes come back in just a few thousandths of a second.", celsius: 20, moths: [1.2, 0.8, 2.1], wall: 6 },
+  { title: "Long tunnel", goal: "A long tunnel with far-away moths. Long echo delays!", celsius: 20, moths: [14.5, 17.2, 11.8], wall: null },
+  { title: "Freezing cave", goal: "−10 °C! Remember: colder air, slower sound.", celsius: -10, moths: [6.3, 3.9, 10.8], wall: 16 },
+  { title: "Five moths", goal: "Five moths in a warm 25 °C cave. Catch them all!", celsius: 25, moths: [4.2, 8.8, 13.1, 6.6, 2.9], wall: 19 },
+  { title: "Desert night", goal: "A hot 35 °C desert night, out in the open.", celsius: 35, moths: [7.4, 15.6, 3.3], wall: null },
+  { title: "Grand hunt", goal: "Four moths at 10 °C, near and far, with the cave wall behind them.", celsius: 10, moths: [12.2, 5.5, 18.4, 9.1], wall: 19.5 },
 ];
 
 export const soundSpeedIn = (level: number) => calculateSpeedOfSound((CAVES[level] as Cave).celsius);

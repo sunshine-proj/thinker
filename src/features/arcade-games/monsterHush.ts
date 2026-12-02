@@ -273,7 +273,7 @@ function drawHush(context: CanvasRenderingContext2D, state: HushState, _input: A
   }
   context.stroke();
   entry.monsters.forEach((spec) => {
-    drawMonster(context, toPathX(monsterX(spec, state.time)), PATH_Y - 70, spec.colour, loudnessAt(spec, state.time) > 0, frame.time);
+    drawMonster(context, toPathX(monsterX(spec, state.time)), PATH_Y - 70, spec.colour, loudnessAt(spec, state.time) > 0, frame.reducedMotion ? 0 : frame.time);
   });
   const sound = soundAtCradle(state, level, state.time);
   // The horn and the sound at the cradle.

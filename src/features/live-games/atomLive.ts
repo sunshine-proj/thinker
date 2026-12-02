@@ -12,6 +12,13 @@ const LEVELS: readonly AtomLevel[] = [
   { title: "Excite to n = 2", goal: "Fire a photon that lifts the electron from n = 1 to n = 2.", done: (state) => state.highest >= 2 },
   { title: "Reach n = 4", goal: "Get the electron up to level 4, in one jump or several.", done: (state) => state.highest >= 4 },
   { title: "Make the red line", goal: "Make the atom emit the red 656 nm line of hydrogen (the jump from 3 to 2).", done: (state) => state.emitted.some((lambda) => Math.abs(lambda - 656.1) < 1) },
+  { title: "Reach n = 3", goal: "Lift the electron from the bottom straight up to level 3.", done: (state) => state.highest >= 3 },
+  { title: "Ultraviolet glow", goal: "Make the atom give out ultraviolet light at 121.6 nm (the jump from 2 to 1).", done: (state) => state.emitted.some((lambda) => Math.abs(lambda - 121.6) < 1) },
+  { title: "Reach n = 5", goal: "Up to level 5 with a single photon.", done: (state) => state.highest >= 5 },
+  { title: "Infrared glow", goal: "Make the atom give out infrared light at 1875 nm (the jump from 4 to 3).", done: (state) => state.emitted.some((lambda) => Math.abs(lambda - 1875.1) < 2) },
+  { title: "Reach n = 6", goal: "Up to level 6: the photon needs almost enough energy to free the electron.", done: (state) => state.highest >= 6 },
+  { title: "Far infrared", goal: "Make the atom give out light at 4051 nm (the jump from 5 to 4).", done: (state) => state.emitted.some((lambda) => Math.abs(lambda - 4051.2) < 3) },
+  { title: "Top of the ladder", goal: "Reach level 7, just short of setting the electron free.", done: (state) => state.highest >= 7 },
 ];
 
 interface AtomState {

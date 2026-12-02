@@ -1,10 +1,11 @@
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
+import { range, sweepForWin } from "./liveSweep";
 import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runLiveGame } from "../../src/game-engine/live/liveModel";
 import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
-import { PlaygroundGameRoute } from "../../src/features/playground-games/PlaygroundGameRoute";
+import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
 import { PARTIES, balloonGap, balloonStaticParty, type BalloonState } from "../../src/features/playground-games/balloonStaticParty";
 import { RALLIES, dominoRally, runRally } from "../../src/features/playground-games/dominoRally";
 import { CEILING, COURSES, MAX_ENVELOPE_KELVIN, hotAirBalloonRace, type BalloonRaceState } from "../../src/features/playground-games/hotAirBalloonRace";
@@ -20,6 +21,8 @@ import { solveHangingSeparation } from "../../src/physics/electromagnetism";
 import { calculateAirDensity, calculateFloatTemperature, calculateHotAirLift } from "../../src/physics/fluids";
 import { calculateCrownGlassIndex, calculateLampDistanceForShadow, calculatePenumbraWidth, calculatePrismDeviation, calculateShadowSize } from "../../src/physics/optics";
 
+/** Every arcade level of a game (ROADMAP task 213: ten per game). */
+const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
 const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 const lost = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("lost");
 const NEW_GAMES = ["domino-rally", "space-hockey", "magnet-fishing", "balloon-static-party", "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo", "laser-heist", "rainbow-painter", "shadow-puppets"];
@@ -136,6 +139,13 @@ const balloonTargets: readonly ((x: number) => number)[] = [
   (x) => (x < 650 ? 170 : 60),
   (x) => (x < 480 ? 180 : x < 1060 ? 60 : 180),
   (x) => (x < 520 ? 170 : x < 1000 ? 40 : 0),
+  () => 60,
+  (x) => (x < 500 ? 130 : x < 1000 ? 205 : 80),
+  (x) => (x < 760 ? 265 : 100),
+  (x) => (x < 585 ? 40 : 0),
+  (x) => (x < 450 ? 150 : x < 950 ? 90 : x < 1330 ? 60 : 0),
+  (x) => (x < 500 ? 165 : x < 1000 ? 225 : x < 1520 ? 205 : 100),
+  (x) => (x < 480 ? 175 : x < 1000 ? 80 : x < 1450 ? 200 : x < 1900 ? 60 : 0),
 ];
 /** Autopilot: choose a climb rate toward the target height and burn or vent to hold the matching air temperature. */
 function balloonPlan(level: number) {
@@ -150,16 +160,17 @@ function balloonPlan(level: number) {
 
 describe("every new playground level can be won, and the failures happen", () => {
   it("Domino Rally: the right ramp height or ball mass rings the bell", () => {
-    won(runLiveGame(dominoRally, 0, () => ({ values: { height: 0.58 }, press: ["go"] }), 10));
-    won(runLiveGame(dominoRally, 1, () => ({ values: { height: 0.92 }, press: ["go"] }), 10));
-    won(runLiveGame(dominoRally, 2, () => ({ values: { ball: 0.27 }, press: ["go"] }), 10));
+    RALLIES.forEach((rally, level) => {
+      const grids: Record<string, number[]> = rally.fixedHeight ? { ball: range(0.05, 0.5, 0.01) } : { height: range(0.1, 1.5, 0.01) };
+      expect(sweepForWin(dominoRally, level, grids, "go", 10), rally.title).not.toBeNull();
+    });
     lost(runLiveGame(dominoRally, 0, () => ({ values: { height: 0.2 }, press: ["go"] }), 10));
     lost(runLiveGame(dominoRally, 1, () => ({ values: { height: 1.5 }, press: ["go"] }), 10));
-    expect(RALLIES).toHaveLength(3);
+    expect(RALLIES).toHaveLength(10);
   });
 
   it("Space Hockey: steering by puffs wins every rink; never braking hits the wall", () => {
-    for (const level of [0, 1, 2]) {
+    for (const level of ALL_LEVELS) {
       const result = runLiveGame(spaceHockey, level, hockeyPlan(level), 150);
       won(result);
       expect(result.state.puffs).toBeGreaterThanOrEqual(0);
@@ -168,7 +179,7 @@ describe("every new playground level can be won, and the failures happen", () =>
   });
 
   it("Magnet Fishing: just enough current catches the magnetic fish; too much burns out the coil", () => {
-    for (const level of [0, 1, 2]) {
+    for (const level of ALL_LEVELS) {
       const pond = PONDS[level]!;
       const result = runLiveGame(magnetFishing, level, (_t, s: FishingState) => {
         const spot = pond.items.findIndex((item, index) => MAGNETIC.has(item.material) && !s.caught[index]);
@@ -184,24 +195,35 @@ describe("every new playground level can be won, and the failures happen", () =>
 
   it("Balloon Static Party: like charges push apart, opposite charges stick, and over-rubbing loses", () => {
     const rubTo = (a: number, b: number) => (_t: number, s: BalloonState) => ({ press: s.a > a ? ["hairA"] : s.b > b ? ["hairB"] : s.b < b ? ["bagB"] : [] });
-    won(runLiveGame(balloonStaticParty, 0, rubTo(-3, -3), 10));
-    won(runLiveGame(balloonStaticParty, 1, rubTo(-1, 1), 10));
-    won(runLiveGame(balloonStaticParty, 2, rubTo(-6, -6), 10));
+    PARTIES.forEach((party, level) => {
+      // A only gets more charge (hair); B can go either way (hair or bag). Find charges within the rub limit.
+      let target: [number, number] | null = null;
+      for (let a = party.startA; a >= party.startA - party.rubLimit && !target; a -= 1) {
+        for (let b = -party.rubLimit; b <= party.rubLimit && !target; b += 1) {
+          const rubs = party.startA - a + Math.abs(b - party.startB);
+          const gap = balloonGap(a, b);
+          const fits = party.gap[1] === 0 ? gap === 0 && a * b < 0 : gap >= party.gap[0] + 0.002 && gap <= party.gap[1] - 0.002;
+          if (rubs <= party.rubLimit && fits) target = [a, b];
+        }
+      }
+      expect(target, party.title).not.toBeNull();
+      won(runLiveGame(balloonStaticParty, level, rubTo(target![0], target![1]), 10));
+    });
     lost(runLiveGame(balloonStaticParty, 0, () => ({ press: ["hairA"] }), 10));
     expect(PARTIES[2]!.startB).toBe(-2);
   });
 
   it("Ice Cream Rescue: good insulation delivers frozen ice cream; steel melts it", () => {
-    won(runLiveGame(iceCreamRescue, 0, () => ({ values: { material: 3, thickness: 7 }, press: ["drive"] }), 12));
-    won(runLiveGame(iceCreamRescue, 1, () => ({ values: { material: 4, thickness: 7 }, press: ["drive"] }), 12));
-    won(runLiveGame(iceCreamRescue, 2, () => ({ values: { material: 4, thickness: 16 }, press: ["drive"] }), 12));
+    JOURNEYS.forEach((journey, level) => {
+      expect(sweepForWin(iceCreamRescue, level, { material: [1, 2, 3, 4], thickness: range(1, journey.maxThicknessCm, 0.5) }, "drive", 12), journey.title).not.toBeNull();
+    });
     lost(runLiveGame(iceCreamRescue, 0, () => ({ values: { material: 1, thickness: 2 }, press: ["drive"] }), 12));
     // The thickest wall the van allows on the seaside trip is not enough with wood.
     expect(iceCreamTemperature(1, 2, JOURNEYS[1]!.maxThicknessCm, JOURNEYS[1]!.hours)).toBeGreaterThan(SOFT_CELSIUS);
   });
 
   it("Hot Air Balloon Race: an autopilot flies every course; burning nonstop overheats", () => {
-    for (const level of [0, 1, 2]) won(runLiveGame(hotAirBalloonRace, level, balloonPlan(level), 900));
+    for (const level of ALL_LEVELS) won(runLiveGame(hotAirBalloonRace, level, balloonPlan(level), 900));
     const always = runLiveGame(hotAirBalloonRace, 0, () => ({ held: ["burn"] }), 900);
     lost(always);
     expect(always.state.insideKelvin > MAX_ENVELOPE_KELVIN || always.state.altitude > CEILING).toBe(true);
@@ -210,6 +232,9 @@ describe("every new playground level can be won, and the failures happen", () =>
   });
 
   it("Penguin Igloo Builder: a snug igloo wins; too warm melts; too small does not fit", () => {
+    NIGHTS.forEach((night, level) => {
+      expect(sweepForWin(penguinIgloo, level, { radius: range(0.5, 2.5, 0.05), wall: range(5, 50, 1) }, "night", 12), night.title).not.toBeNull();
+    });
     won(runLiveGame(penguinIgloo, 0, () => ({ values: { radius: 0.8, wall: 6 }, press: ["night"] }), 12));
     won(runLiveGame(penguinIgloo, 1, () => ({ values: { radius: 0.6, wall: 11 }, press: ["night"] }), 12));
     won(runLiveGame(penguinIgloo, 2, () => ({ values: { radius: 1.6, wall: 6 }, press: ["night"] }), 12));
@@ -221,9 +246,13 @@ describe("every new playground level can be won, and the failures happen", () =>
   });
 
   it("Laser Heist: 45° mirrors reach the gem; a beam past a guard sets off the alarm", () => {
-    won(runLiveGame(laserHeist, 0, () => ({ values: { m1: 45 }, press: ["fire"] }), 1));
-    won(runLiveGame(laserHeist, 1, () => ({ values: { m1: 45, m2: 45 }, press: ["fire"] }), 1));
-    won(runLiveGame(laserHeist, 2, () => ({ values: { m1: 45, m2: 45, m3: 135 }, press: ["fire"] }), 1));
+    VAULTS.forEach((vault, level) => {
+      // Every mirror at 45° or 135° (each turns the beam through a right angle): some choice reaches the gem.
+      const choices = Array.from({ length: 2 ** vault.mirrors.length }, (_, code) => vault.mirrors.map((_m, i) => ((code >> i) & 1 ? 135 : 45)));
+      const angles = choices.find((set) => { const shot = fireLaser(level, set); return shot.trace.hitTarget && shot.spotted === null; });
+      expect(angles, vault.title).toBeDefined();
+      won(runLiveGame(laserHeist, level, () => ({ values: Object.fromEntries(angles!.map((a, i) => [`m${i + 1}`, a])), press: ["fire"] }), 1));
+    });
     lost(runLiveGame(laserHeist, 0, () => ({ values: { m1: 70 }, press: ["fire"] }), 1));
     expect(fireLaser(0, [135]).trace.hitTarget).toBe(false);
     // Turning a mirror by 1° turns the beam by 2°.
@@ -233,11 +262,11 @@ describe("every new playground level can be won, and the failures happen", () =>
       return (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
     };
     expect(beam(40) - beam(39)).toBeCloseTo(2, 6);
-    expect(VAULTS).toHaveLength(3);
+    expect(VAULTS).toHaveLength(10);
   });
 
   it("Rainbow Painter: every spot can be painted; painting blind runs out of paint", () => {
-    for (const level of [0, 1, 2]) {
+    for (const level of ALL_LEVELS) {
       const solution = rainbowSolution(level);
       won(runLiveGame(rainbowPainter, level, (_t, s: PainterState) => ({ values: { incidence: solution[s.painted] ?? 60 }, press: ["paint"] }), 2));
     }
@@ -248,9 +277,17 @@ describe("every new playground level can be won, and the failures happen", () =>
   });
 
   it("Shadow Puppet Theatre: the right lamp distance and size win; a big lamp blurs", () => {
-    won(runLiveGame(shadowPuppets, 0, () => ({ values: { distance: 0.5 }, press: ["lights"] }), 1));
-    won(runLiveGame(shadowPuppets, 1, () => ({ values: { distance: 1.5, lamp: 1 }, press: ["lights"] }), 1));
-    won(runLiveGame(shadowPuppets, 2, () => ({ values: { distance: 0.95 }, press: ["lights"] }), 1));
+    SHOWS.forEach((show, level) => {
+      let values: Record<string, number> | null = null;
+      for (const distance of range(0.2, 2.9, 0.01)) {
+        for (const lamp of show.lampCm === null ? range(0.5, 10, 0.1) : [show.lampCm]) {
+          const shadow = shadowFor(level, distance, lamp);
+          if (!values && shadow.sizeCm >= show.shadowCm[0] + 0.2 && shadow.sizeCm <= show.shadowCm[1] - 0.2 && (show.maxBlurCm === null || shadow.blurCm <= show.maxBlurCm - 0.05)) values = show.lampCm === null ? { distance, lamp } : { distance };
+        }
+      }
+      expect(values, show.title).not.toBeNull();
+      won(runLiveGame(shadowPuppets, level, () => ({ values: values!, press: ["lights"] }), 1));
+    });
     const blurry = runLiveGame(shadowPuppets, 1, () => ({ values: { distance: 1.5, lamp: 5 }, press: ["lights"] }), 0.5);
     expect(blurry.verdict.status).toBe("playing");
     expect(blurry.verdict.message).toMatch(/blurred/);
@@ -264,16 +301,16 @@ describe("new playground games are wired in", () => {
       const game = PLAYGROUND_GAMES.find((entry) => entry.id === id);
       expect(game, id).toBeDefined();
       const entry = findCatalogEntry(id);
-      expect(entry?.path).toBe(`/worlds/${game!.worldId}/${id}`);
-      expect(game!.levels).toHaveLength(3);
+      expect(entry?.path).toBe(`/games/${id}`);
+      expect(game!.levels.length).toBeGreaterThanOrEqual(10);
     }
   });
 
   it("renders a game page with its controls", async () => {
     await act(async () => {
-      render(<MemoryRouter><PlaygroundGameRoute gameId="laser-heist" /></MemoryRouter>);
+      render(<MemoryRouter><ArcadeGameRoute gameId="laser-heist" /></MemoryRouter>);
     });
-    expect(await screen.findByRole("heading", { name: "Laser Heist" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Fire laser/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Laser Heist" }, { timeout: 10_000 })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
   });
 });

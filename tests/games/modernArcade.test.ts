@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
+import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN, POINTER_UP } from "../../src/game-engine/arcade/arcadeTypes";
 import { PAIR_THRESHOLD_GEV, calculateStripeSpacing, hadronContent } from "../../src/physics/quantum";
@@ -49,7 +49,7 @@ const queue = (presses: readonly string[]) => {
 
 describe("arcade catalog for the modern physics games", () => {
   it("lists the three modern physics games", () => {
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "modern-physics").map((game) => game.id).sort()).toEqual(["double-slit-paintball", "ghost-hide-and-seek", "particle-zoo"]);
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "modern-physics" && !isLiveArcadeGame(game.id)).map((game) => game.id).sort()).toEqual(["double-slit-paintball", "ghost-hide-and-seek", "particle-zoo"]);
   });
 });
 
@@ -176,6 +176,30 @@ describe("Double-Slit Paintball", () => {
     });
   });
 
+  it("every level is also won with the keyboard alone: ↑ ↓ spacing, ← → width, Q E speed, W eye, hold Space", () => {
+    PAINT_LEVELS.forEach((entry, level) => {
+      const target = entry.target;
+      const result = runArcadeLevel(
+        doubleSlitPaintball,
+        level,
+        (_t, state): ArcadePlanStep => {
+          const now = state.settings;
+          const close = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+          let key: string | null = null;
+          if (!close(now.d, target.d)) key = now.d < target.d ? "wider-apart" : "closer";
+          else if (!close(now.a, target.a)) key = now.a < target.a ? "wider-slits" : "narrower-slits";
+          else if (!close(now.v, target.v)) key = now.v < target.v ? "faster" : "slower";
+          if (key) return { held: [key] };
+          if (now.detector !== target.detector) return { press: ["detector"] };
+          return { held: ["fire-key"] };
+        },
+        90,
+      );
+      won(result, entry.id);
+      expect(result.state.settings).toEqual(target);
+    });
+  });
+
   it("firing with the starting slits never matches, and the electrons run out", () => {
     PAINT_LEVELS.forEach((entry, level) => {
       expect(matchOf(entry.start, entry.target), entry.id).toBeLessThan(OVERLAP_TO_WIN - 0.1);
@@ -254,6 +278,37 @@ describe("Particle Zoo", () => {
       expect(result.state.mistakes).toBe(0);
       expect(result.state.powerUsed, entry.id).toBeLessThan(0.75 * entry.power);
       expect(result.stars).toBe(2);
+    });
+  });
+
+  /** The same careful player with the keyboard: ↑ ↓ energy, Space smashes, ← → choose a card, Enter adds it, C combines. */
+  function keyCollector(level: number) {
+    let tick = 0;
+    return (_time: number, state: ZooState): ArcadePlanStep => {
+      tick += 1;
+      const left = remainingOrders(level, state.done);
+      if (!left.length) return {};
+      const missing = missingCards(left, [...state.hand, ...state.bowl]);
+      if (missing.length) {
+        const needed = Math.max(...missing.map((card) => PAIR_THRESHOLD_GEV[card.flavour]));
+        if (state.energy < needed) return tick % 2 ? { held: ["energy-up"] } : {};
+        if (state.energy > needed * 1.08) return tick % 2 ? { held: ["energy-down"] } : {};
+        return { press: ["smash"] };
+      }
+      const want = hadronContent(left[0]!);
+      const needed = want.filter((card) => state.bowl.filter((c) => c.flavour === card.flavour && c.anti === card.anti).length < want.filter((c) => c.flavour === card.flavour && c.anti === card.anti).length);
+      if (!needed.length) return { press: ["combine"] };
+      const index = STACKS.findIndex((card) => card.flavour === needed[0]!.flavour && card.anti === needed[0]!.anti);
+      if (state.selected !== index) return { press: [state.selected < index ? "next" : "previous"] };
+      return { press: ["add"] };
+    };
+  }
+
+  it("every level is also won with the keyboard alone", () => {
+    ZOO_LEVELS.forEach((entry, level) => {
+      const result = runArcadeLevel(particleZoo, level, keyCollector(level), 180);
+      won(result, entry.id);
+      expect(result.state.mistakes).toBe(0);
     });
   });
 

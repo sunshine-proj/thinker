@@ -15,6 +15,13 @@ const LEVELS: readonly CourtLevel[] = [
   { title: "Free throw", goal: "Score from the free-throw line, 4.2 m from the hoop.", distance: 4.2, defender: null },
   { title: "Three-pointer", goal: "Score from 6.75 m.", distance: 6.75, defender: null },
   { title: "Over the defender", goal: "A 2.9 m-tall block stands 1 m in front of you. Loft the ball over it and score from 5 m.", distance: 5, defender: { x: 1, height: 2.9 } },
+  { title: "Close range", goal: "Score from 2.5 m, right under the hoop.", distance: 2.5, defender: null },
+  { title: "Mid-range", goal: "Score from 5.5 m.", distance: 5.5, defender: null },
+  { title: "Deep three", goal: "A long shot from 8 m.", distance: 8, defender: null },
+  { title: "Tall guard", goal: "A 3 m-tall defender 1.5 m in front of you. Score from 6 m.", distance: 6, defender: { x: 1.5, height: 3 } },
+  { title: "Close block", goal: "The defender is right in front of you (0.7 m) and 2.7 m tall. Score from 4 m.", distance: 4, defender: { x: 0.7, height: 2.7 } },
+  { title: "Half court", goal: "From 10 m, half the court away.", distance: 10, defender: null },
+  { title: "Buzzer beater", goal: "From 7 m over a 3.1 m defender 2 m away.", distance: 7, defender: { x: 2, height: 3.1 } },
 ];
 
 interface CourtState {

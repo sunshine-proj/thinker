@@ -11,6 +11,13 @@ export const ROBOTS: readonly Robot[] = [
   { title: "Wake up, robot!", goal: "Charge the 0.5 V robot with the sodium panel. Try a very bright red lamp first, then other colours.", panel: { name: "sodium", workFunctionEv: 2.28 }, batteryVolts: 0.5, needMilliamps: 5, fixedWatts: null, visibleOnly: false },
   { title: "Zinc panel", goal: "A zinc panel holds on to its electrons more tightly. Charge the 1 V robot.", panel: { name: "zinc", workFunctionEv: 4.3 }, batteryVolts: 1, needMilliamps: 5, fixedWatts: null, visibleOnly: false },
   { title: "Most current", goal: "Caesium panel, 0.6 V robot, a 1 W lamp with visible colours only. It needs at least 36 mA: more photons per watt means more current.", panel: { name: "caesium", workFunctionEv: 2.1 }, batteryVolts: 0.6, needMilliamps: 36, fixedWatts: 1, visibleOnly: true },
+  { title: "Potassium panel", goal: "A potassium panel and a 1 V robot that needs 5 mA.", panel: { name: "potassium", workFunctionEv: 2.3 }, batteryVolts: 1, needMilliamps: 5, fixedWatts: null, visibleOnly: false },
+  { title: "Big battery", goal: "The sodium panel again, but this robot has a 2 V battery. The electrons need a big kick!", panel: { name: "sodium", workFunctionEv: 2.28 }, batteryVolts: 2, needMilliamps: 5, fixedWatts: null, visibleOnly: false },
+  { title: "Dim lamp", goal: "A caesium panel, a 0.3 V robot and a weak 0.5 W lamp with visible colours only. It needs 20 mA.", panel: { name: "caesium", workFunctionEv: 2.1 }, batteryVolts: 0.3, needMilliamps: 20, fixedWatts: 0.5, visibleOnly: true },
+  { title: "Lithium panel", goal: "A lithium panel and a 1.2 V robot needing 10 mA.", panel: { name: "lithium", workFunctionEv: 2.9 }, batteryVolts: 1.2, needMilliamps: 10, fixedWatts: null, visibleOnly: false },
+  { title: "Platinum panel", goal: "Platinum holds its electrons very tightly. Charge a 0.5 V robot with 3 mA.", panel: { name: "platinum", workFunctionEv: 5.65 }, batteryVolts: 0.5, needMilliamps: 3, fixedWatts: null, visibleOnly: false },
+  { title: "Visible only", goal: "Potassium panel, 0.6 V robot, visible lamps only, and it needs 25 mA.", panel: { name: "potassium", workFunctionEv: 2.3 }, batteryVolts: 0.6, needMilliamps: 25, fixedWatts: null, visibleOnly: true },
+  { title: "Grand charge", goal: "Zinc panel, a 1.5 V robot, and 20 mA. The hardest charge of all!", panel: { name: "zinc", workFunctionEv: 4.3 }, batteryVolts: 1.5, needMilliamps: 20, fixedWatts: null, visibleOnly: false },
 ];
 
 export function panelOutput(level: number, wavelengthNm: number, watts: number) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
+import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN, POINTER_UP } from "../../src/game-engine/arcade/arcadeTypes";
 import {
@@ -44,7 +44,7 @@ const DEG = Math.PI / 180;
 
 describe("arcade catalog for the astronomy games", () => {
   it("lists the four astronomy games", () => {
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "astronomy").map((game) => game.id).sort()).toEqual(["black-hole-courier", "eclipse-chaser", "satellite-juggler", "star-garden"]);
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "astronomy" && !isLiveArcadeGame(game.id)).map((game) => game.id).sort()).toEqual(["black-hole-courier", "eclipse-chaser", "satellite-juggler", "star-garden"]);
     expect(satelliteJuggler.levels).toHaveLength(10);
   });
 });
@@ -91,6 +91,48 @@ describe("Satellite Juggler", () => {
       won(result, entry.id);
       expect(result.state.launches).toBe(entry.target);
       expect(result.stars).toBe(2);
+    });
+  });
+
+  /**
+   * Keyboard only: steer the arrow with ← → ↑ ↓ towards an aim found from the physics for a moment a little
+   * ahead, and press Space as soon as the arrow as it stands would fill the order.
+   */
+  function keyLauncher(level: number, count: number, startAt = 0) {
+    let target: Aim | null = null;
+    let targetFor = -1;
+    let launched = 0;
+    let wait = startAt;
+    let tick = 0;
+    return (time: number, state: { aim: Aim }): ArcadePlanStep => {
+      tick += 1;
+      if (launched >= count || time < wait) return {};
+      if (previewLaunch(level, time + 1 / 60, state.aim).event === "counted") {
+        launched += 1;
+        wait = time + 0.6;
+        target = null;
+        return { press: ["launch"] };
+      }
+      if (!target || time > targetFor) {
+        target = findAim(level, time + 1.5);
+        targetFor = time + 1.5;
+      }
+      const dAngle = target.angle - state.aim.angle;
+      const dSpeed = target.speed - state.aim.speed;
+      const close = Math.abs(dAngle) < 2 * DEG && Math.abs(dSpeed) < 1;
+      // Near the aim, tap the keys (every other step) so the hold never speeds up.
+      if (close && tick % 2 === 0) return {};
+      const held: string[] = [];
+      if (Math.abs(dAngle) > 0.1 * DEG) held.push(dAngle > 0 ? "turn-left" : "turn-right");
+      if (Math.abs(dSpeed) > 0.05) held.push(dSpeed > 0 ? "faster" : "slower");
+      return { held };
+    };
+  }
+
+  it("every level is also won with the keyboard alone", () => {
+    JUGGLER_LEVELS.forEach((entry, level) => {
+      const result = runArcadeLevel(satelliteJuggler, level, keyLauncher(level, entry.target, entry.id === "comet-chase" ? 8 : 0), 90);
+      won(result, entry.id);
     });
   });
 
@@ -164,6 +206,37 @@ describe("Eclipse Chaser", () => {
     }
   });
 
+  it("every level is also won with the keyboard alone: N for the month, ← → to move the Moon or steer, Space to look", () => {
+    for (const { entry, level } of skyLevels) {
+      if (entry.mode !== "sky") continue;
+      const targets = [...entry.targets];
+      let months = seasonMonth(entry);
+      const result = runArcadeLevel(
+        eclipseChaser,
+        level,
+        (_t, state): ArcadePlanStep => {
+          if (months > 0) {
+            months -= 1;
+            return { press: ["month"] };
+          }
+          const target = targets[0];
+          if (target === undefined) return {};
+          const off = Math.atan2(Math.sin(targetElongation(target) - state.elongation), Math.cos(targetElongation(target) - state.elongation));
+          if (Math.abs(off) > 1 * DEG) return { held: [off > 0 ? "left" : "right"] };
+          targets.shift();
+          return { press: ["look"] };
+        },
+        60,
+      );
+      won(result, entry.id);
+      expect(result.state.wrong).toBe(0);
+    }
+    const routes: Record<string, { x: number; y: number }[]> = { "storm-dodge": [{ x: 480, y: 400 }, { x: 470, y: 300 }], "ring-of-fire": [] };
+    for (const { entry, level } of chaseLevels) {
+      won(runArcadeLevel(eclipseChaser, level, pilot(level, routes[entry.id], entry.id === "shadow-race", true), 90), entry.id);
+    }
+  });
+
   it("three wrong Looks lose, and the wrong phase is named", () => {
     for (const { entry, level } of skyLevels) {
       if (entry.mode !== "sky") continue;
@@ -195,7 +268,7 @@ describe("Eclipse Chaser", () => {
   });
 
   /** Steers the plane (finger held at a point): first through `via`, then to meet the shadow, then along with it. */
-  function pilot(level: number, via: readonly { x: number; y: number }[] = [], along = false) {
+  function pilot(level: number, via: readonly { x: number; y: number }[] = [], along = false, keyboard = false) {
     const entry = ECLIPSE_LEVELS[level]!;
     if (entry.mode !== "chase") throw new Error("not a chase level");
     const waypoints = [...via];
@@ -227,6 +300,12 @@ describe("Eclipse Chaser", () => {
           }
           target = meet;
         }
+      }
+      if (keyboard) {
+        // ← and → turn the plane at its full turn rate, just as a finger ahead of it would.
+        const want = Math.atan2(y - target.y, target.x - x);
+        const change = Math.atan2(Math.sin(want - state.plane.heading), Math.cos(want - state.plane.heading));
+        return Math.abs(change) < (100 * DEG) / 120 ? {} : { held: [change > 0 ? "left" : "right"] };
       }
       const press = started ? [] : [POINTER_DOWN];
       started = true;
@@ -366,7 +445,7 @@ describe("Black Hole Courier", () => {
    * cancels the hole's pull), goes round the hole rather than through it, waits on an orbiting station's path,
    * and stays docked at a beacon until its clock has fallen far enough behind.
    */
-  function autopilot(level: number, via: Record<number, { x: number; y: number }[]> = {}, homeVia: { x: number; y: number }[] = [], extraLag = 0.3) {
+  function autopilot(level: number, via: Record<number, { x: number; y: number }[]> = {}, homeVia: { x: number; y: number }[] = [], extraLag = 0.3, keyboard = false) {
     const entry = COURIER_LEVELS[level]!;
     const pending = Object.fromEntries(Object.entries(via).map(([k, v]) => [k, [...v]]));
     const home = [...homeVia];
@@ -423,10 +502,25 @@ describe("Black Hole Courier", () => {
       const duty = Math.min(1, a / THRUST);
       const before = acc; acc += duty;
       if (Math.floor(acc) === Math.floor(before) || a < 1) return { pointer: { x: 0, y: 0, down: false } };
+      if (keyboard) {
+        // The arrow keys fire in eight directions: use the one nearest the wanted push.
+        const sector = Math.round(Math.atan2(ay, ax) / (Math.PI / 4));
+        const cx = Math.round(Math.cos((sector * Math.PI) / 4));
+        const cy = Math.round(Math.sin((sector * Math.PI) / 4));
+        return { held: [...(cx > 0 ? ["right"] : cx < 0 ? ["left"] : []), ...(cy > 0 ? ["up"] : cy < 0 ? ["down"] : [])] };
+      }
       const s = courierStage(x + (40 * ax) / a, y + (40 * ay) / a);
       return { pointer: { x: s.x, y: s.y, down: true } };
     };
   }
+
+  it("every level is also won with the arrow keys alone (eight thrust directions)", () => {
+    COURIER_LEVELS.forEach((entry, level) => {
+      const result = runArcadeLevel(blackHoleCourier, level, autopilot(level, {}, [], 0.3, true), 90);
+      won(result, entry.id);
+      if (entry.younger) expect(clockLag(result.state)).toBeGreaterThanOrEqual(entry.younger);
+    });
+  });
 
   it("every level is won with fuel to spare and the clock lag each order needs", () => {
     COURIER_LEVELS.forEach((entry, level) => {

@@ -19,6 +19,13 @@ export const RECIPES: readonly Recipe[] = [
   { title: "Bouncy planet", goal: "Bake a planet where the astronaut jumps 1–1.5 m high.", jump: [1, 1.5] },
   { title: "Super-Earth", goal: "At least 1.5 times as wide as Earth, with Earth-like gravity (8.8–10.8 m/s²), and made of rock (3–6 g/cm³).", gravity: [8.8, 10.8], density: [3000, 6000], minRadius: 1.5 },
   { title: "Rocket port", goal: "Rockets should escape at under 5 km/s, but astronauts need at least 3 m/s² of gravity to walk, and it must be rocky (3–6 g/cm³).", gravity: [3, 100], density: [3000, 6000], maxEscape: 5000 },
+  { title: "Moon twin", goal: "A world like our Moon: gravity 1.4–1.8 m/s², made of rock (3–4 g/cm³).", gravity: [1.4, 1.8], density: [3000, 4000] },
+  { title: "Moon jumper", goal: "A planet where the astronaut jumps 5–8 m high!", jump: [5, 8] },
+  { title: "Heavy world", goal: "Gravity 20–26 m/s², more than twice Earth's, and still rocky (3–6 g/cm³).", gravity: [20, 26], density: [3000, 6000] },
+  { title: "Iron planet", goal: "A planet made mostly of iron: 7–9 g/cm³, and at least half as wide as Earth.", density: [7000, 9000], minRadius: 0.5 },
+  { title: "Easy escape", goal: "Rockets must escape at under 2 km/s, yet walking needs at least 1 m/s² of gravity. Rocky, please.", gravity: [1, 100], density: [3000, 6000], maxEscape: 2000 },
+  { title: "Big and gentle", goal: "At least 2.5 times as wide as Earth, but with gentle gravity of 5–8 m/s².", gravity: [5, 8], minRadius: 2.5 },
+  { title: "Perfect home", goal: "Earth-like: gravity 9.5–10.1 m/s², 5–5.8 g/cm³, a bit bigger than Earth (1.1×) and escape under 13 km/s.", gravity: [9.5, 10.1], density: [5000, 5800], minRadius: 1.1, maxEscape: 13000 },
 ];
 
 export const jumpHeight = (planet: PlanetProperties) => JUMP_SPEED ** 2 / (2 * planet.surfaceGravity);

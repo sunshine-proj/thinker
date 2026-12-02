@@ -13,6 +13,13 @@ const LEVELS: readonly NightLevel[] = [
   { title: "A mild night", goal: "Keep the cabin between 19 °C and 23 °C all night while the outside cools from 5 °C to −5 °C and warms again.", outside: (t) => -5 * Math.sin((Math.PI * t) / NIGHT_SECONDS) + 5 * Math.cos((Math.PI * t) / NIGHT_SECONDS) ** 2, conductance: () => 100 },
   { title: "A freezing night", goal: "The same cabin, but outside it falls to −15 °C.", outside: (t) => -15 * Math.sin((Math.PI * t) / NIGHT_SECONDS), conductance: () => 100 },
   { title: "Storm at midnight", goal: "At midnight a storm's wind makes the cabin lose heat 60 % faster. React in time.", outside: (t) => -8 * Math.sin((Math.PI * t) / NIGHT_SECONDS), conductance: (t) => (t > NIGHT_SECONDS / 2 ? 160 : 100) },
+  { title: "A cold snap", goal: "Outside it falls to −20 °C around midnight.", outside: (t) => -20 * Math.sin((Math.PI * t) / NIGHT_SECONDS), conductance: () => 100 },
+  { title: "A leaky cabin", goal: "This cabin's walls let heat out 50 % faster. Outside it falls to −10 °C.", outside: (t) => -10 * Math.sin((Math.PI * t) / NIGHT_SECONDS), conductance: () => 150 },
+  { title: "A mild evening", goal: "Only cool tonight, 8 °C falling to 2 °C. Don't overheat the cabin!", outside: (t) => 8 - 6 * Math.sin((Math.PI * t) / NIGHT_SECONDS), conductance: () => 100 },
+  { title: "Sudden frost", goal: "At 2 o'clock the temperature outside drops from 5 °C to −15 °C in a few minutes.", outside: (t) => (t < 7200 ? 5 : 5 - 20 * Math.min(1, (t - 7200) / 600)), conductance: () => 100 },
+  { title: "Storm and frost", goal: "Freezing at −12 °C, and after midnight the storm makes the cabin lose heat 80 % faster.", outside: (t) => -12 * Math.sin((Math.PI * t) / NIGHT_SECONDS), conductance: (t) => (t > NIGHT_SECONDS / 2 ? 180 : 100) },
+  { title: "Arctic night", goal: "−30 °C outside! The cabin is well sealed, but your heater must work hard all night.", outside: (t) => -30 * Math.sin((Math.PI * t) / NIGHT_SECONDS), conductance: () => 90 },
+  { title: "The longest night", goal: "Wind gusts come and go every hour, and it falls to −15 °C. Keep watching the thermometer.", outside: (t) => -15 * Math.sin((Math.PI * t) / NIGHT_SECONDS), conductance: (t) => (Math.floor(t / 3600) % 2 === 1 ? 130 : 100) },
 ];
 
 interface CabinState {

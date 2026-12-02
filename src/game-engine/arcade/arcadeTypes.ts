@@ -48,6 +48,13 @@ export interface ArcadeAction {
   readonly touchButton?: boolean;
 }
 
+export interface ArcadeTone {
+  readonly id: number;
+  readonly frequency: number;
+  readonly seconds: number;
+  readonly type?: "sine" | "triangle" | "square" | "sawtooth";
+}
+
 export interface ArcadeLevel {
   readonly id: string;
   readonly title: string;
@@ -125,6 +132,8 @@ export interface ArcadeGameDefinition<State> {
    * new id once as frames are drawn).
    */
   sounds?(state: State): readonly { readonly id: number; readonly effect: SoundEffect }[];
+  /** Musical tones to play, with rising ids like `sounds` (for games about pitch). */
+  tones?(state: State): readonly ArcadeTone[];
   /** The "How it works" panel. */
   readonly science: {
     /** The idea in one or two short sentences. */

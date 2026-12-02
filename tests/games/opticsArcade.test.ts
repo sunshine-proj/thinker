@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
+import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../src/game-engine/arcade/arcadeTypes";
 import {
@@ -37,7 +37,7 @@ function queue(presses: readonly string[]) {
 
 describe("arcade catalog for the optics games", () => {
   it("lists all four optics games with ten or more levels", () => {
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "optics").map((game) => game.id).sort()).toEqual(["kaleidoscope-studio", "kingfisher-dive", "stage-light-show", "star-spotter"]);
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "optics" && !isLiveArcadeGame(game.id)).map((game) => game.id).sort()).toEqual(["kaleidoscope-studio", "kingfisher-dive", "stage-light-show", "star-spotter"]);
     for (const game of [stageLightShow, starSpotter, kaleidoscopeStudio]) {
       expect(game.levels.length).toBeGreaterThanOrEqual(10);
     }

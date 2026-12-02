@@ -14,6 +14,13 @@ export const RALLIES: readonly Rally[] = [
   { title: "Ring the bell", goal: "Let the ball roll down, hit the block and slide it into the bell zone (1.5–2 m).", blocks: 1, blockKg: 0.2, bellFrom: 1.5, bellTo: 2 },
   { title: "Three in a row", goal: "The ball hits three blocks in a row. Each bump loses a little energy. Ring the bell 2–2.5 m away.", blocks: 3, blockKg: 0.2, bellFrom: 2, bellTo: 2.5 },
   { title: "The heavy block", goal: "The ramp is fixed at 0.8 m and the block weighs 0.5 kg. Pick the ball's mass to ring the bell 1–1.4 m away.", blocks: 1, blockKg: 0.5, bellFrom: 1, bellTo: 1.4, fixedHeight: 0.8 },
+  { title: "Gentle tap", goal: "The bell is very close this time: 0.3–0.45 m. A low ramp is enough.", blocks: 1, blockKg: 0.2, bellFrom: 0.3, bellTo: 0.45 },
+  { title: "Long chain", goal: "Five blocks in a row. Every bump loses a little energy. Ring the bell 1.5–1.9 m away.", blocks: 5, blockKg: 0.2, bellFrom: 1.5, bellTo: 1.9 },
+  { title: "Light block", goal: "A light 0.1 kg block shoots off fast when the heavier ball hits it. Ring the bell 2.5–3 m away.", blocks: 1, blockKg: 0.1, bellFrom: 2.5, bellTo: 3 },
+  { title: "Heavy chain", goal: "The ramp is fixed at 1 m and two heavy 0.4 kg blocks wait. Pick the ball's mass to ring the bell 0.8–1.1 m away.", blocks: 2, blockKg: 0.4, bellFrom: 0.8, bellTo: 1.1, fixedHeight: 1 },
+  { title: "Feather ball", goal: "A tall 1.2 m ramp, a 0.3 kg block and a bell only 0.5–0.7 m away. Choose a light ball!", blocks: 1, blockKg: 0.3, bellFrom: 0.5, bellTo: 0.7, fixedHeight: 1.2 },
+  { title: "Ten dominoes", goal: "Ten blocks! Each bump keeps 95 % of the speed. Ring the bell 1–1.3 m away.", blocks: 10, blockKg: 0.2, bellFrom: 1, bellTo: 1.3 },
+  { title: "Grand rally", goal: "Six heavier blocks and a bell 1.2–1.5 m away. How high must the ramp be?", blocks: 6, blockKg: 0.25, bellFrom: 1.2, bellTo: 1.5 },
 ];
 
 export interface RallyResult {

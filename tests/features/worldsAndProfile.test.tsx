@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PHYSICS_WORLDS } from "../../src/data/games/gameCatalog";
 import { PhysicsWorldsPage } from "../../src/features/physics-worlds/PhysicsWorldsPage";
 import { ProfilePage } from "../../src/features/profile/ProfilePage";
+import { ARCADE_GAME_LOADERS } from "../../src/features/arcade-games/loaders";
 import { router } from "../../src/app/router";
 import { useProgressStore } from "../../src/store/progressStore";
 
@@ -33,7 +34,8 @@ describe("Physics Worlds", () => {
     );
 
     for (const entry of PHYSICS_WORLDS.flatMap((world) => world.entries)) {
-      expect(routePaths.has(entry.path.slice(1))).toBe(true);
+      // Arcade games share one route, /games/:gameId, which loads them by id.
+      expect(routePaths.has(entry.path.slice(1)) || (routePaths.has("games/:gameId") && entry.path.startsWith("/games/") && Boolean(ARCADE_GAME_LOADERS[entry.path.slice(7)])), entry.path).toBe(true);
     }
   });
 });

@@ -1,4 +1,5 @@
 import type { ArcadeThemeId } from "../../../data/games/arcadeCatalog";
+import { LOW_DETAIL_PARTICLES, artDetail } from "./detail";
 import { createRandom, type Particle } from "./motion";
 import { themeOf, type ArcadeTheme } from "./themes";
 
@@ -58,10 +59,11 @@ function glow(context: CanvasRenderingContext2D, x: number, y: number, radius: n
 
 /** A rolling silhouette from summed sines, repeating smoothly as it scrolls. */
 function ridge(context: CanvasRenderingContext2D, colour: string, width: number, base: number, amplitude: number, wavelength: number, offset: number, bottom: number): void {
+  const step = artDetail() === "low" ? 24 : 8;
   context.fillStyle = colour;
   context.beginPath();
   context.moveTo(0, bottom);
-  for (let x = 0; x <= width + 8; x += 8) {
+  for (let x = 0; x <= width + step; x += step) {
     const u = (x + offset) / wavelength;
     context.lineTo(x, base - amplitude * (0.6 * Math.sin(u) + 0.4 * Math.sin(2.3 * u + 1.7)));
   }
@@ -86,9 +88,15 @@ export function drawBackdrop(context: CanvasRenderingContext2D, themeId: ArcadeT
   const { width, height, horizon, reducedMotion } = options;
   const time = reducedMotion ? 0 : options.time;
   const scroll = options.scroll ?? 0;
+  const low = artDetail() === "low";
 
   if (themeId === "underwater") {
     sky(context, theme, width, height);
+    if (low) {
+      ridge(context, theme.far, width, horizon + 40, 26, 160, scroll * 0.3, height);
+      ridge(context, theme.mid, width, horizon + 80, 18, 110, scroll * 0.6, height);
+      return;
+    }
     context.fillStyle = "rgb(255 255 255 / 7%)";
     for (let i = 0; i < 5; i += 1) {
       const sway = Math.sin(time * 0.4 + i) * 30;
@@ -116,7 +124,7 @@ export function drawBackdrop(context: CanvasRenderingContext2D, themeId: ArcadeT
 
   sky(context, theme, width, horizon);
   if (themeId === "night" || themeId === "space") {
-    for (const star of STAR_FIELD) {
+    for (const star of low ? STAR_FIELD.slice(0, 30) : STAR_FIELD) {
       const twinkle = reducedMotion ? 0.8 : 0.55 + 0.45 * Math.sin(time * 2 + star.phase);
       const x = wrap(star.x * width - scroll * (0.05 + star.depth * 0.15), width);
       context.globalAlpha = twinkle;
@@ -127,6 +135,10 @@ export function drawBackdrop(context: CanvasRenderingContext2D, themeId: ArcadeT
   }
 
   if (themeId === "space") {
+    if (low) {
+      if (!options.hideSun) glow(context, width * 0.82, horizon * 0.25, 26, theme.light);
+      return;
+    }
     const nebula = context.createRadialGradient(width * 0.3, horizon * 0.4, 10, width * 0.3, horizon * 0.4, width * 0.4);
     nebula.addColorStop(0, "rgb(123 92 255 / 35%)");
     nebula.addColorStop(1, "rgb(123 92 255 / 0%)");
@@ -148,7 +160,7 @@ export function drawBackdrop(context: CanvasRenderingContext2D, themeId: ArcadeT
 
   if (!options.hideSun) glow(context, width * 0.84, horizon * 0.22, 30, themeId === "night" ? theme.light : "rgb(255 210 63 / 95%)");
   if (themeId === "day") {
-    for (let i = 0; i < 4; i += 1) {
+    for (let i = 0; i < (low ? 2 : 4); i += 1) {
       const x = wrap(i * 260 + time * (8 + i * 3) - scroll * 0.1, width + 160) - 80;
       cloud(context, x, horizon * (0.18 + 0.12 * (i % 3)), 0.8 + 0.2 * (i % 2));
     }
@@ -158,6 +170,16 @@ export function drawBackdrop(context: CanvasRenderingContext2D, themeId: ArcadeT
 }
 
 export function drawParticles(context: CanvasRenderingContext2D, particles: readonly Particle[]): void {
+  if (artDetail() === "low") {
+    // Low detail: the newest particles only, as plain squares.
+    for (const particle of particles.slice(-LOW_DETAIL_PARTICLES)) {
+      context.globalAlpha = Math.max(0, 1 - particle.age / particle.life);
+      context.fillStyle = particle.colour;
+      context.fillRect(particle.x - particle.size / 2, particle.y - particle.size / 2, particle.size, particle.size);
+    }
+    context.globalAlpha = 1;
+    return;
+  }
   for (const particle of particles) {
     const fade = 1 - particle.age / particle.life;
     context.globalAlpha = Math.max(0, fade);

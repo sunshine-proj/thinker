@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
+import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../src/game-engine/arcade/arcadeTypes";
 import {
@@ -26,7 +26,7 @@ const queue = (presses: readonly string[]) => {
 
 describe("arcade catalog for the waves games", () => {
   it("lists the four waves games with ten levels each", () => {
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "waves").map((game) => game.id).sort()).toEqual(["monster-hush", "opera-glass-smash", "pendulum-wave-show", "whale-post"]);
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "waves" && !isLiveArcadeGame(game.id)).map((game) => game.id).sort()).toEqual(["monster-hush", "opera-glass-smash", "pendulum-wave-show", "whale-post"]);
     for (const game of [operaGlassSmash, monsterHush, whalePost, pendulumWaveShow]) expect(game.levels).toHaveLength(10);
   });
 });
@@ -49,6 +49,26 @@ describe("Opera Glass Smash", () => {
       won(result, entry.id);
       expect(result.state.breathUsed).toBeLessThan(BREATH_SECONDS / 2);
       expect(result.stars).toBe(2);
+    });
+  });
+
+  it("every glass also breaks with the keyboard alone: ← → to the note (held, then tapped), then hold Space", () => {
+    GLASS_LEVELS.forEach((entry, level) => {
+      let tick = 0;
+      const result = runArcadeLevel(
+        operaGlassSmash,
+        level,
+        (_t, state): ArcadePlanStep => {
+          tick += 1;
+          const off = entry.target.naturalHz - state.pitch;
+          if (Math.abs(off) < 0.5) return { held: ["sing"] };
+          // Hold while far away; near the note, tap (one hertz a tap) so it lands exactly.
+          if (Math.abs(off) < 25 && tick % 2 === 0) return {};
+          return { held: [off > 0 ? "higher" : "lower"] };
+        },
+        60,
+      );
+      won(result, entry.id);
     });
   });
 
@@ -116,6 +136,27 @@ describe("Monster Hush", () => {
     });
   });
 
+  it("every level is also won with the keyboard alone, holding ← → for timing and ↑ ↓ for size", () => {
+    HUSH_LEVELS.forEach((entry, level) => {
+      const result = runArcadeLevel(
+        monsterHush,
+        level,
+        (time, state): ArcadePlanStep => {
+          const roar = totalRoar(level, time);
+          const phase = Math.atan2(Math.sin(roar.phase + Math.PI - state.horn.phase), Math.cos(roar.phase + Math.PI - state.horn.phase));
+          const size = roar.amplitude - state.horn.amplitude;
+          const held: string[] = [];
+          // "Later" moves the wave's phase backwards.
+          if (Math.abs(phase) > 0.05) held.push(phase > 0 ? "earlier" : "later");
+          if (Math.abs(size) > 0.03) held.push(size > 0 ? "bigger" : "smaller");
+          return { held };
+        },
+        entry.duration + 1,
+      );
+      won(result, entry.id);
+    });
+  });
+
   it("leaving the horn as it starts wakes the baby on every level", () => {
     HUSH_LEVELS.forEach((entry, level) => {
       const result = runArcadeLevel(monsterHush, level, () => ({}), entry.duration + 1);
@@ -171,6 +212,28 @@ describe("Whale Post", () => {
       won(result, delivery.id);
       expect(result.state.songs).toBe(1);
       expect(result.stars).toBe(2);
+    });
+  });
+
+  it("every delivery also arrives with the keyboard alone: M for water, ← → for the note, Space to sing", () => {
+    DELIVERIES.forEach((delivery, level) => {
+      let sung = false;
+      const result = runArcadeLevel(
+        whalePost,
+        level,
+        (_t, state): ArcadePlanStep => {
+          if (sung) return {};
+          if (delivery.media.length > 1 && state.medium !== "water") return { press: ["medium"] };
+          if (songProblem(level, state.pitch, state.medium) === null) {
+            sung = true;
+            return { press: ["sing"] };
+          }
+          return { press: [state.pitch < middle(level) ? "higher" : "lower"] };
+        },
+        30,
+      );
+      won(result, delivery.id);
+      expect(result.state.songs).toBe(1);
     });
   });
 

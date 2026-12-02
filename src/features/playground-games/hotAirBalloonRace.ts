@@ -38,6 +38,13 @@ export const COURSES: readonly Course[] = [
     ],
   },
   { title: "Land on the target", goal: "Cross the hill, then land gently on the big target.", length: 1400, obstacles: [{ x0: 300, x1: 500, bottom: 0, top: 130, kind: "hill" }], landing: [900, 1100] },
+  { title: "Under the cloud", goal: "Stay low under the long storm cloud, then float past the flag.", length: 1100, obstacles: [{ x0: 400, x1: 750, bottom: 100, top: 600, kind: "cloud" }] },
+  { title: "Two hills", goal: "A small hill, then a taller one.", length: 1400, obstacles: [{ x0: 300, x1: 450, bottom: 0, top: 100, kind: "hill" }, { x0: 800, x1: 950, bottom: 0, top: 170, kind: "hill" }] },
+  { title: "Tall peak", goal: "A tall peak, nearly up to where the aeroplanes fly. Climb high, but not too high!", length: 1300, obstacles: [{ x0: 500, x1: 700, bottom: 0, top: 230, kind: "hill" }] },
+  { title: "Quick landing", goal: "Take off and land gently on the target, close by.", length: 900, obstacles: [], landing: [450, 650] },
+  { title: "Cloud gap", goal: "Over a hill, then through the gap under a cloud, then land on the target.", length: 1600, obstacles: [{ x0: 250, x1: 400, bottom: 0, top: 110, kind: "hill" }, { x0: 700, x1: 900, bottom: 140, top: 600, kind: "cloud" }], landing: [1200, 1400] },
+  { title: "Mountain range", goal: "Three hills in a row. The wind is faster up high.", length: 2000, obstacles: [{ x0: 300, x1: 450, bottom: 0, top: 120, kind: "hill" }, { x0: 800, x1: 950, bottom: 0, top: 180, kind: "hill" }, { x0: 1300, x1: 1450, bottom: 0, top: 130, kind: "hill" }] },
+  { title: "Grand race", goal: "Hills, clouds and a landing on the festival target.", length: 2200, obstacles: [{ x0: 300, x1: 450, bottom: 0, top: 140, kind: "hill" }, { x0: 750, x1: 950, bottom: 120, top: 600, kind: "cloud" }, { x0: 1250, x1: 1400, bottom: 0, top: 160, kind: "hill" }], landing: [1800, 2000] },
 ];
 
 export interface BalloonRaceState {

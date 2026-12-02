@@ -2,7 +2,7 @@ import { advanceProjectile, launchProjectile, type ProjectileState } from "../..
 import type { LiveGameDefinition } from "../../game-engine/live/liveTypes";
 import { circle, ground, label, line, toScreen, type View } from "./drawing";
 
-const TARGETS = [20, 35, 50] as const;
+export const TARGETS = [20, 35, 50, 10, 15, 25, 30, 40, 45, 55] as const;
 const TARGET_HALF_WIDTH = 1.5;
 const MAX_SHOTS = 5;
 

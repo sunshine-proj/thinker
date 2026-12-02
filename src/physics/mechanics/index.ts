@@ -116,9 +116,12 @@ export {
   type RollingShape,
 } from "./rolling";
 export {
+  advanceGlide,
   advanceLander,
   advanceProjectile,
+  applyImpulse,
   launchProjectile,
+  type GlideState,
   type LanderSpecification,
   type LanderState,
   type ProjectileState,
@@ -133,3 +136,50 @@ export {
 } from "./spinningTop";
 export { calculateCentreOfMass, findTippingSupport, type StackBlock } from "./stacking";
 export { calculateLiftSpeed, calculatePulleyEffort, calculatePulleyWork, calculateRopePulled } from "./pulleys";
+export {
+  CAPTURE_SPEED,
+  GOLF_BALL_RADIUS,
+  GOLF_SURFACES,
+  HOLE_RADIUS,
+  ROLLING_SPHERE_FACTOR,
+  calculatePuttSpeed,
+  calculateRollDistance,
+  isAtRest,
+  reflectOffWall,
+  slopeAcceleration,
+  stepGolfBall,
+  surfaceAt,
+  type GolfBall,
+  type GolfCourse,
+  type GolfEvent,
+  type GolfSlope,
+  type GolfSurfaceId,
+  type GolfWall,
+  type GolfZone,
+  type Vector,
+} from "./miniGolf";
+export {
+  AIRBAG_CUSHION,
+  AIRBAG_WITH_BELT,
+  BELT_STRETCH,
+  DASHBOARD_GIVE,
+  calculateCrash,
+  calculatePassengerStoppingDistance,
+  kmhToMs,
+  type CrashResult,
+  type Restraints,
+} from "./crashSafety";
+export {
+  TWIG,
+  calculateBucklingLoad,
+  memberLength,
+  solveLinear,
+  solveTruss,
+  stickArea,
+  stickSecondMoment,
+  type StickMaterial,
+  type TrussJoint,
+  type TrussLoad,
+  type TrussMember,
+  type TrussSolution,
+} from "./truss";

@@ -13,6 +13,13 @@ export const POOLS: readonly Pool[] = [
   { title: "Make a wave", goal: "Make waves 1.5–2 m from trough to crest for the surfer.", paddles: 1, surferPath: 0, swimmerPath: null, height: [1.5, 2] },
   { title: "Calm corner", goal: "Two paddles push together. Give the surfer 1.6–2.4 m waves, while the swimmers' corner (3 m farther from one paddle) stays calm.", paddles: 2, surferPath: 0, swimmerPath: 3, height: [1.6, 2.4] },
   { title: "Wave wizard", goal: "Now the surfer is 2 m farther from one paddle than the other, and the swimmers 5 m. Big waves for the surfer, calm for the swimmers!", paddles: 2, surferPath: 2, swimmerPath: 5, height: [1.6, 2.4] },
+  { title: "Gentle ripples", goal: "Little ones are learning to surf: waves only 0.6–0.8 m high.", paddles: 1, surferPath: 0, swimmerPath: null, height: [0.6, 0.8] },
+  { title: "Near the paddles", goal: "The swimmers are just 1 m farther from one paddle. Big 2–2.6 m waves for the surfer, calm for them.", paddles: 2, surferPath: 0, swimmerPath: 1, height: [2, 2.6] },
+  { title: "Long waves", goal: "Surfer 3 m farther from one paddle, swimmers 4.5 m. Long waves will do it.", paddles: 2, surferPath: 3, swimmerPath: 4.5, height: [1.6, 2.4] },
+  { title: "Short waves", goal: "Surfer 1.5 m, swimmers 2.25 m. Short, quick waves this time.", paddles: 2, surferPath: 1.5, swimmerPath: 2.25, height: [1.6, 2.4] },
+  { title: "Monster wave", goal: "One paddle, and the surfer wants a monster: 2.6–2.9 m.", paddles: 1, surferPath: 0, swimmerPath: null, height: [2.6, 2.9] },
+  { title: "Far surfer", goal: "Surfer 4 m farther from one paddle, swimmers only 1 m.", paddles: 2, surferPath: 4, swimmerPath: 1, height: [1.6, 2.4] },
+  { title: "Grand swell", goal: "Surfer 6 m, swimmers 1.5 m. Find the one wave that suits them both.", paddles: 2, surferPath: 6, swimmerPath: 1.5, height: [1.8, 2.2] },
 ];
 
 /** Crest-to-trough height (m) where the two paddles' waves have travelled paths differing by Δr. */

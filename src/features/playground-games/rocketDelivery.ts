@@ -12,6 +12,13 @@ export const STOPS: readonly Stop[] = [
   { title: "Moon pizza", goal: "Deliver a pizza to the Moon base: touch down slower than 2 m/s so the toppings stay on.", place: "the Moon", gravity: LUNAR_GRAVITY, altitude: 400, velocity: -15, fuel: 250, ground: "#adb5bd" },
   { title: "Mars pizza", goal: "Mars pulls more than twice as hard as the Moon. Your engine has less spare push: brake early!", place: "Mars", gravity: MARS_GRAVITY, altitude: 400, velocity: -15, fuel: 250, ground: "#d9480f" },
   { title: "Asteroid pizza", goal: "The asteroid Vesta barely pulls at all. Too much thrust and you fly off into space!", place: "Vesta", gravity: VESTA_GRAVITY, altitude: 200, velocity: -6, fuel: 60, ground: "#868e96" },
+  { title: "Moon express", goal: "A faster, higher drop to the Moon: 600 m up, falling at 25 m/s.", place: "the Moon", gravity: LUNAR_GRAVITY, altitude: 600, velocity: -25, fuel: 200, ground: "#adb5bd" },
+  { title: "Titan treat", goal: "Saturn's moon Titan pulls with 1.35 m/s². Land the pizza softly.", place: "Titan", gravity: 1.35, altitude: 400, velocity: -10, fuel: 150, ground: "#e8a33c" },
+  { title: "Europa ice", goal: "Jupiter's icy moon Europa, and you're falling fast: 30 m/s.", place: "Europa", gravity: 1.31, altitude: 300, velocity: -30, fuel: 160, ground: "#dbe4ee" },
+  { title: "Mars, low fuel", goal: "Back to Mars with only 180 kg of fuel. Every second of burning counts.", place: "Mars", gravity: MARS_GRAVITY, altitude: 500, velocity: -20, fuel: 180, ground: "#d9480f" },
+  { title: "Ceres crumbs", goal: "The dwarf planet Ceres barely pulls (0.28 m/s²). The gentlest touch!", place: "Ceres", gravity: 0.28, altitude: 150, velocity: -4, fuel: 40, ground: "#5c636a" },
+  { title: "Mercury rush", goal: "Mercury pulls like Mars, from 500 m up.", place: "Mercury", gravity: 3.7, altitude: 500, velocity: -15, fuel: 260, ground: "#8a7f74" },
+  { title: "Grand delivery", goal: "Mars again, from 800 m and falling at 35 m/s. The hardest landing yet!", place: "Mars", gravity: MARS_GRAVITY, altitude: 800, velocity: -35, fuel: 300, ground: "#d9480f" },
 ];
 
 export interface DeliveryState extends LanderState { readonly landed: boolean; readonly touchdownSpeed: number | null; readonly thrusting: boolean }

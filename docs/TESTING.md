@@ -12,7 +12,8 @@ npm run lint
 npm test                    # includes tests/quality/*
 npm run build
 npm run verify:pwa          # manifest, icons, service worker, every built asset precached, offline fallback
-npm run verify:performance  # bundle-size budgets on the production build
+npm run verify:performance  # bundle-size budgets on the production build, including 60 kB per game
+npm run verify:games        # every level of every arcade game won with the keyboard alone, every game losable
 npx playwright install chromium   # once
 npm run test:e2e            # Playwright: builds, serves and tests in Chromium (desktop and Pixel 7)
 ```
@@ -28,7 +29,11 @@ npm run test:e2e            # Playwright: builds, serves and tests in Chromium (
 | Offline | Production build precaches every asset including all lazy page chunks and falls back to the app shell for navigation; progress is stored in IndexedDB with an in-memory fallback and syncs on reconnect. | `npm run verify:pwa`, `tests/pwa.test.tsx`, `tests/services` |
 | Performance | Size budgets: entry script ≤ 130 kB gzip, any page chunk ≤ 60 kB gzip, stylesheet ≤ 20 kB gzip, pages code-split. | `npm run verify:performance` |
 | Performance | Simulation cost: every lab setting evaluates in under 150 ms, the heaviest game models (N-body, drag, FFT, wave equation) in a fraction of a second, and the orbit integrator is bounded. | `tests/quality/performance.test.ts` |
-| End to end | Playwright against the production build, desktop and phone viewports: installable manifest and service worker, offline navigation (reload, worlds, a game, a Knowledge Base page) with the offline message, resuming a game after a reload, keeping a prediction across reloads, and a live game with touch controls and no sideways scrolling. | `e2e/pwa.e2e.ts` |
+| End to end | Playwright against the production build, desktop and phone viewports: installable manifest and service worker, offline navigation (reload, worlds, a game, a Knowledge Base page) with the offline message, resuming a game after a reload, keeping a prediction across reloads, a live game with touch controls and no sideways scrolling, and an arcade level won offline. | `e2e/pwa.e2e.ts` |
+| Arcade games | Every level of the 38 arcade games is won by a keyboard-only plan and every game can be lost: `verify:games` runs the game tests with each headless run recorded (a mock in `tests/setup.ts`, active only with `ARCADE_AUDIT`) and checks the matrix. | `npm run verify:games`, `tests/games/*Arcade.test.ts` |
+| Arcade games | For all 78 arcade games: every action has a key and none uses the pause keys (Escape, P); every lever of the 40 adapted games reaches each value one key press at a time; under reduced motion the same moment draws the same picture at any clock time; the adapted games can be lost (or are listed as open-ended puzzles with no way to lose); and every physics function or constant a game uses has a physics test. | `tests/quality/arcadeGames.test.ts`, `tests/physics/gameModels.test.ts` |
+| Arcade games | Lower detail on slow devices: the shell watches real frame times and, below about 45 fps, draws at one canvas pixel per CSS pixel with less decoration. | `tests/game-engine/frameMonitor.test.ts` |
+| Offline | The Games hub, both game shells and every game's own chunk are precached; Playwright opens the hub and wins a level of an arcade game offline. | `npm run verify:pwa`, `e2e/pwa.e2e.ts` |
 | Live games | Every level of every real-time game is won by a scripted, physically sensible strategy (and the failure modes trigger), so no level is impossible. | `tests/games/liveGames.test.tsx` |
 | Content coverage | Every PRD §4.2 topic is taught by at least one game and has a Knowledge Base entry with units for every symbol. | `tests/games/phaseEightGames.test.tsx`, `tests/features/knowledgeBase.test.tsx` |
 | Browser compatibility | The build targets Vite's `baseline-widely-available` set (Chrome and Edge 107+, Firefox 104+, Safari 16+). | `vite.config.ts` default |
@@ -49,6 +54,9 @@ These have **not** been run by the automated suite. Before a release, check at l
       Android and iOS ("Add to Home Screen").
 - [ ] **Offline:** load the app online, open one game and one experiment, switch to airplane mode, reload, navigate between pages, finish a round,
       then go back online and confirm the progress is kept. Also try "Update available" after deploying a new build.
+- [ ] **Arcade frame rate on a real mid-range phone:** `node tools/measure-frames.mjs` plays level 1 of every arcade game in headless
+      Chromium with a phone screen and the CPU slowed 4× and reports frames per second and whether low detail switched on. It draws
+      in software, so it stands in for a phone; confirm on a real mid-range Android phone with particles on (any game's win burst).
 - [ ] **Performance on a mid-range phone:** open the Solar System Builder, Wave Simulator and the Orbital Motion lab and check that
       sliders respond without noticeable lag (use the browser's performance profiler if in doubt). Run Lighthouse on the production build.
 - [ ] **Reduced motion and dark mode:** with "reduce motion" enabled in the operating system, CSS animations stop, the electron lab redraws once per second and live games four times per second; the app has a light theme only.

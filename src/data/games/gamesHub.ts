@@ -1,4 +1,4 @@
-import { ARCADE_GAMES, type AgeRange, type ArcadeThemeId, type CardSpriteId, type CastId } from "./arcadeCatalog";
+import { ARCADE_GAMES, WORLD_LOOKS, type AgeRange, type ArcadeThemeId, type CardSpriteId, type CastId } from "./arcadeCatalog";
 import { PHYSICS_WORLDS } from "./gameCatalog";
 import { PHYSICS_TOPICS } from "../topics";
 
@@ -24,19 +24,7 @@ export interface HubGame {
   readonly levelCount?: number;
 }
 
-/** Each world's host and card look; the host introduces the world's games. */
-export const WORLD_LOOKS: Readonly<Record<string, { readonly host: CastId; readonly theme: ArcadeThemeId; readonly sprite: CardSpriteId }>> = Object.freeze({
-  mechanics: { host: "pip", theme: "day", sprite: "ball" },
-  electromagnetism: { host: "pip", theme: "night", sprite: "bolt" },
-  thermodynamics: { host: "ember", theme: "day", sprite: "flame" },
-  optics: { host: "ember", theme: "night", sprite: "prism" },
-  waves: { host: "bubbles", theme: "underwater", sprite: "wave" },
-  astronomy: { host: "nova", theme: "space", sprite: "planet" },
-  "modern-physics": { host: "nova", theme: "space", sprite: "atom" },
-  fluids: { host: "bubbles", theme: "underwater", sprite: "drop" },
-  nuclear: { host: "nova", theme: "night", sprite: "nucleus" },
-  everyday: { host: "pip", theme: "day", sprite: "gear" },
-});
+export { WORLD_LOOKS } from "./arcadeCatalog";
 
 /**
  * The Phase 9 playground games (ids of their catalog entries). A test checks this list
@@ -62,7 +50,7 @@ const PLAYGROUND_MINUTES = 5;
 function playgroundGames(): HubGame[] {
   return PHYSICS_WORLDS.flatMap((world) =>
     world.entries
-      .filter((entry) => PLAYGROUND_GAME_IDS.includes(entry.id))
+      .filter((entry) => PLAYGROUND_GAME_IDS.includes(entry.id) && !ARCADE_GAMES.some((game) => game.id === entry.id))
       .map((entry): HubGame => {
         const look = WORLD_LOOKS[world.id] ?? WORLD_LOOKS.mechanics!;
         return {
@@ -138,6 +126,15 @@ export const hubGamesForTopic = (topicId: string): HubGame[] => HUB_GAMES.filter
 /** Topics that at least one hub game teaches, in PRD order, for the topic filter. */
 export function topicsWithGames(): { readonly id: string; readonly title: string; readonly worldId: string }[] {
   const taught = new Set(HUB_GAMES.flatMap((game) => game.topics));
+  return PHYSICS_TOPICS.filter((topic) => taught.has(topic.id));
+}
+
+/**
+ * Topics for the hub's topic filter: those a hub game teaches, plus those with no arcade game yet
+ * (`ARCADE_GAPS`), so a child looking for one finds out why and where to play instead.
+ */
+export function topicsForFilter(gapTopics: readonly string[]): { readonly id: string; readonly title: string; readonly worldId: string }[] {
+  const taught = new Set([...HUB_GAMES.flatMap((game) => game.topics), ...gapTopics]);
   return PHYSICS_TOPICS.filter((topic) => taught.has(topic.id));
 }
 

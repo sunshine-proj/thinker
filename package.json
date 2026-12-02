@@ -12,7 +12,8 @@
     "typecheck": "tsc -b",
     "verify:pwa": "node tools/verify-pwa.mjs",
     "verify:performance": "node tools/verify-performance.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verify:games": "node tools/verify-games.mjs"
   },
   "dependencies": {
     "react": "19.3.1",

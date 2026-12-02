@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { PHYSICS_WORLDS } from "../../data/games/gameCatalog";
-import { AGE_BANDS, HUB_GAMES, PLAY_TIMES, featuredGameOfWeek, filterHubGames, topicsWithGames, type HubFilters } from "../../data/games/gamesHub";
+import { Link, useSearchParams } from "react-router-dom";
+import { ARCADE_GAPS, findArcadeGap } from "../../data/games/arcadeGaps";
+import { PHYSICS_WORLDS, findCatalogEntry } from "../../data/games/gameCatalog";
+import { AGE_BANDS, HUB_GAMES, PLAY_TIMES, featuredGameOfWeek, filterHubGames, topicsForFilter, type HubFilters } from "../../data/games/gamesHub";
+import { findTopic } from "../../data/topics";
 import { CastPortrait } from "../../game-engine/arcade/art/ArtSvg";
 import { CAST, CAST_IDS } from "../../game-engine/arcade/cast";
 import { GameCard } from "./GameCard";
@@ -28,7 +30,10 @@ export function GamesHubPage() {
   const anyFilter = FILTER_KEYS.some((key) => params.get(key));
   const featured = featuredGameOfWeek(HUB_GAMES, today);
   const continuing = inProgress.map((id) => HUB_GAMES.find((game) => game.id === id)).filter((game) => game !== undefined);
-  const topics = topicsWithGames().filter((topic) => !filters.worldId || topic.worldId === filters.worldId);
+  const topics = topicsForFilter(ARCADE_GAPS.map((gap) => gap.topicId)).filter((topic) => !filters.worldId || topic.worldId === filters.worldId);
+  const gap = filters.topicId ? findArcadeGap(filters.topicId) : undefined;
+  // Games already in the hub show up in the grid below, so the note links only to the others.
+  const gapGames = gap ? gap.games.filter((id) => !HUB_GAMES.some((game) => game.id === id)).map((id) => findCatalogEntry(id)).filter((entry) => entry !== undefined) : [];
 
   const setFilter = (key: (typeof FILTER_KEYS)[number], value: string) => {
     const next = new URLSearchParams(params);
@@ -124,6 +129,24 @@ export function GamesHubPage() {
             </button>
           )}
         </form>
+        {gap && (
+          <aside aria-labelledby="gap-title" className="games-hub__gap">
+            <h3 id="gap-title">No arcade game for {findTopic(gap.topicId)?.title.toLowerCase() ?? gap.topicId} yet</h3>
+            <p>{gap.reason}</p>
+            {gapGames.length > 0 && (
+              <p>
+                {filtered.length > 0 ? "More in Physics Worlds:" : "Play it in Physics Worlds:"}{" "}
+                {gapGames.map((entry, index) => (
+                  <span key={entry.id}>
+                    {index > 0 && (index === gapGames.length - 1 ? " or " : ", ")}
+                    <Link className="text-link" to={entry.path}>{entry.title}</Link>
+                  </span>
+                ))}
+                .
+              </p>
+            )}
+          </aside>
+        )}
         <p aria-live="polite" className="games-hub__count" role="status">
           {filtered.length === 1 ? "1 game" : `${filtered.length} games`}
         </p>

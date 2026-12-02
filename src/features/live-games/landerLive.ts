@@ -11,6 +11,13 @@ const LEVELS: readonly LanderLevel[] = [
   { title: "First landing", goal: "Touch down below 3 m/s. You start 300 m up, falling at 20 m/s, with 300 kg of fuel.", altitude: 300, velocity: -20, fuel: 300 },
   { title: "Low fuel", goal: "Same descent with only 60 kg of fuel: burn late and decisively.", altitude: 300, velocity: -20, fuel: 60 },
   { title: "Fast approach", goal: "Starting 500 m up at 40 m/s with 120 kg of fuel.", altitude: 500, velocity: -40, fuel: 120 },
+  { title: "Low hover", goal: "Only 100 m up, falling at 5 m/s, with 150 kg of fuel.", altitude: 100, velocity: -5, fuel: 150 },
+  { title: "High drop", goal: "800 m up, falling at 20 m/s, with 250 kg of fuel.", altitude: 800, velocity: -20, fuel: 250 },
+  { title: "Tight fuel", goal: "400 m up at 30 m/s with only 80 kg of fuel.", altitude: 400, velocity: -30, fuel: 80 },
+  { title: "Steep dive", goal: "300 m up and already diving at 45 m/s! 150 kg of fuel.", altitude: 300, velocity: -45, fuel: 150 },
+  { title: "Long fall", goal: "1000 m up at 10 m/s with 200 kg of fuel.", altitude: 1000, velocity: -10, fuel: 200 },
+  { title: "Rescue run", goal: "600 m up at 50 m/s with 180 kg of fuel. Brake hard!", altitude: 600, velocity: -50, fuel: 180 },
+  { title: "Last drops", goal: "500 m up at 25 m/s with just 70 kg of fuel.", altitude: 500, velocity: -25, fuel: 70 },
 ];
 
 interface FlightState extends LanderState {

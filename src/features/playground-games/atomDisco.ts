@@ -12,6 +12,13 @@ export const PARTIES: readonly Party[] = [
   { title: "Red light", goal: "The electron sits on step 2. Fire the one colour that lifts it to step 3, and the dance floor glows red.", start: 2, targets: [3], photons: 6 },
   { title: "Blue and violet", goal: "From step 2, lift the electron to step 4, then (after it falls back) to step 5.", start: 2, targets: [4, 5], photons: 6 },
   { title: "Ultraviolet ladder", goal: "Starting from the bottom step: lift it to step 2, to step 3, and finally knock it right out of the atom.", start: 1, targets: [2, 3, IONISE], photons: 8 },
+  { title: "Deep violet", goal: "From step 2, lift the electron all the way to step 6. The colour is right at the edge of what eyes can see.", start: 2, targets: [6], photons: 4 },
+  { title: "Breakout", goal: "From step 2, give the electron enough energy to leave the atom altogether.", start: 2, targets: [IONISE], photons: 4 },
+  { title: "First step up", goal: "From the bottom step to step 2. This takes ultraviolet light, which our eyes can't see.", start: 1, targets: [2], photons: 4 },
+  { title: "Big leap", goal: "From the bottom step straight up to step 4.", start: 1, targets: [4], photons: 4 },
+  { title: "Two ladders", goal: "From the bottom: to step 3, then (after it falls back) all the way to step 5.", start: 1, targets: [3, 5], photons: 6 },
+  { title: "Balmer show", goal: "From step 2, light up all four visible colours in turn: steps 3, 4, 5 and 6.", start: 2, targets: [3, 4, 5, 6], photons: 8 },
+  { title: "Disco finale", goal: "From the bottom: to step 2, to 4, to 6, and then out of the atom!", start: 1, targets: [2, 4, 6, IONISE], photons: 9 },
 ];
 
 /** Wavelength (nm) that lifts the electron from `lower` to `upper` in hydrogen. */

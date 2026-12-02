@@ -12,6 +12,13 @@ export const TOWNS: readonly Town[] = [
   { title: "The little village", goal: "Light all 4 houses from a 12 V battery. Each bulb wants 12 V.", volts: 12, houses: 4, fuseAmps: 3 },
   { title: "The busy town", goal: "Light 6 houses from a 24 V battery without blowing the 2 A fuse.", volts: 24, houses: 6, fuseAmps: 2 },
   { title: "The big city", goal: "Light 9 houses from a 36 V battery. The fuse allows only 1.6 A.", volts: 36, houses: 9, fuseAmps: 1.6 },
+  { title: "Seaside street", goal: "6 houses on a 12 V battery. The fuse is a strong 3.5 A one.", volts: 12, houses: 6, fuseAmps: 3.5 },
+  { title: "Ten little houses", goal: "10 houses from 24 V, with a 3 A fuse.", volts: 24, houses: 10, fuseAmps: 3 },
+  { title: "Hill town", goal: "8 houses from a big 48 V battery. The fuse takes only 1.5 A.", volts: 48, houses: 8, fuseAmps: 1.5 },
+  { title: "Market square", goal: "12 houses from 36 V, fuse 2.5 A.", volts: 36, houses: 12, fuseAmps: 2.5 },
+  { title: "Power station", goal: "10 houses from a 60 V supply. The fuse blows above 1.2 A.", volts: 60, houses: 10, fuseAmps: 1.2 },
+  { title: "Factory row", goal: "12 houses from 72 V and a 1.2 A fuse. How many bulbs per street share the voltage?", volts: 72, houses: 12, fuseAmps: 1.2 },
+  { title: "Capital city", goal: "16 houses from 48 V. The fuse allows 2.2 A.", volts: 48, houses: 16, fuseAmps: 2.2 },
 ];
 
 export interface CityState {

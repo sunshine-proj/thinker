@@ -425,43 +425,153 @@ Tests in `tests/games/modernArcade.test.ts` win every level and show that typica
 
 ### 10.9 Fluid Mechanics
 
-- [ ] 202. **Water Rocket Club.** Choose how much water to fill and how many pump strokes to give, then launch bottle rockets to land on target pads. *Play:* drag the water level, tap to pump, swipe to launch. *Physics:* air pressure pushing water out gives thrust (Newton's third law); there is a best fill level. The model's simplifications are documented. *Topics:* `pressure`, `newtons-laws`.
-- [ ] 203. **Splash Fountain Park.** Design pipes and the height of the water tank so the fountains reach the right heights to splash every visitor in the water park. *Play:* drag pipes, raise or lower the tank. *Physics:* pressure grows with depth, and Torricelli's law gives v = √(2gh). *Topics:* `pressure`, `fluid-dynamics`.
-- [ ] 204. **Kite Festival.** Fly a kite through gusts to collect ribbons without stalling or crashing it. *Play:* drag the line to change the angle of the kite. *Physics:* lift and drag depend on the angle of attack and the wind speed. The explanation avoids the false "equal transit time" story. *Topics:* `aerodynamics`, `bernoulli`.
-- [ ] 205. **Potion Racers.** Drop marbles through bubbling potions of different thickness so they arrive at the cauldron floor in the right order. *Play:* drag potions into the tubes, tap to drop. *Physics:* viscosity, drag and terminal velocity (Stokes' law). *Topics:* `viscosity`, `density`.
+**Status (2026-12-02):** all four games are done. New tested physics in `src/physics/fluids`:
+- `waterRocket.ts`: pumping squeezes outside air in at constant temperature, P = P_atm (V + n V_stroke)/V; the push expands it adiabatically (γ = 1.4); Bernoulli gives the water speed u = √(2ΔP/ρ) and the thrust T = 2AΔP; the coast has quadratic drag; RK4 with fixed steps (0.2 ms while water flows). Tests check the start acceleration, the leftover water of an overfilled bottle against the adiabatic formula, a best fill near a third, and step convergence (under 0.5 %).
+- `fountains.ts`: Torricelli's v = √(2gh/(1 + K)), the rise h/(1 + K) and the jet's landing point.
+- `kite.ts`: a kite on a rigid line (one degree of freedom, the elevation φ) with lift and drag from the existing finite-wing formulas, a sharp stall, apparent wind from the kite's own motion, line tension, and the stable equilibrium tan φ = (L − mg)/D.
+- `stokes.ts` gains the exact fall from rest with added mass, v = v_t(1 − e^(−t/τ)), and its fall time.
+
+Tests in `tests/games/fluidsArcade.test.ts` win every level through the game's own controls and show each failure; `tests/physics/arcadeFluids.test.ts` covers the models. A draw smoke test runs every level's drawing code against a stand-in canvas. Where the games differ from the plan:
+
+- **202 Water Rocket Club:** the swipe sets the launch angle (5° steps) and letting go launches; the water level and pump work by drag, tap or hold. A safety valve stops at 4 bar, and "Tired arms" allows only 6 strokes, which moves the best fill above a third. Changing the water after pumping lets the air out. The model leaves out the short puff of air after the water runs out, as stated in "How it works". 10 levels.
+- **203 Splash Fountain Park:** tapping a fountain cycles its pipe (capped, wide, narrow) instead of dragging pipe pieces. Wide pipes count as perfect (K = 0) and a narrow one as K = 1, a documented simplification. Every fountain shares one tank, so most parks are solved by one tank height and the right pipes; "Uphill splash" has exactly one answer. 10 levels.
+- **204 Kite Festival:** the player sets the bridle tilt (the kite's angle to its line), not the angle of attack directly. With the angle of attack held fixed, the model behaved like a power kite that speeds up crosswind and snapped its line in a gentle breeze. With a bridle, the angle of attack is tilt − elevation (plus the effect of the kite's own motion), so a climbing kite steadies itself and a kite tilted too far near the ground stalls, as real single-line kites do. An angle-of-attack gauge shows the stall zone. The "How it works" text explains lift as turning the airflow, not the equal-transit-time story. 8 levels.
+- **205 Potion Racers:** tapping a tube pours the next potion in, instead of dragging bottles. The potions are castor oil, glycerol, honey and two silicone oils; a thin silicone oil was dropped because Stokes' law would not hold in it (Reynolds number up to 25), and a test checks Re < 1 for every marble in every potion it can meet. Race goals are an order, an hourglass window, a photo finish (within 10 %) and "both reach the bottom" (a nylon bead floats in glycerol and honey). The race is shown fast-forwarded with the true clock on screen. 8 levels.
+- **Phones:** the fountain park is drawn at 22 px per metre so every fountain stays clear of the touch button, and the kite's tilt slider and gauges sit above the touch buttons.
+- **Performance:** each game is a 5.2–6.6 kB gzip lazy chunk; first-visit scripts are still 129.6 kB of the 130 kB budget.
+
+- [x] 202. **Water Rocket Club.** Choose how much water to fill and how many pump strokes to give, then launch bottle rockets to land on target pads. *Play:* drag the water level, tap to pump, swipe to launch. *Physics:* air pressure pushing water out gives thrust (Newton's third law); there is a best fill level. The model's simplifications are documented. *Topics:* `pressure`, `newtons-laws`.
+- [x] 203. **Splash Fountain Park.** Design pipes and the height of the water tank so the fountains reach the right heights to splash every visitor in the water park. *Play:* drag pipes, raise or lower the tank. *Physics:* pressure grows with depth, and Torricelli's law gives v = √(2gh). *Topics:* `pressure`, `fluid-dynamics`.
+- [x] 204. **Kite Festival.** Fly a kite through gusts to collect ribbons without stalling or crashing it. *Play:* drag the line to change the angle of the kite. *Physics:* lift and drag depend on the angle of attack and the wind speed. The explanation avoids the false "equal transit time" story. *Topics:* `aerodynamics`, `bernoulli`.
+- [x] 205. **Potion Racers.** Drop marbles through bubbling potions of different thickness so they arrive at the cauldron floor in the right order. *Play:* drag potions into the tubes, tap to drop. *Physics:* viscosity, drag and terminal velocity (Stokes' law). *Topics:* `viscosity`, `density`.
 
 ### 10.10 Nuclear Physics
 
-- [ ] 206. **Chain Reaction Pinball.** Neutrons are pinballs. Uranium bumpers split and release more balls. Use control-rod flippers to keep the glow steady and power the town without a meltdown. *Play:* flipper buttons or tap the left and right sides. *Physics:* fission, neutron multiplication and the multiplication factor k (a stochastic model, simplified geometry). *Topics:* `nuclear-fission`.
-- [ ] 207. **Radiation Goalie.** A tower-defence game: stop alpha, beta and gamma rays with paper, aluminium and lead shields before they reach the plants in the greenhouse. *Play:* drag shields into lanes. *Physics:* the penetrating power of each kind of radiation, and decay over time. *Topics:* `radioactive-decay`.
-- [ ] 208. **Mass Magic Market.** Weigh the nuclei before and after fusing or splitting them on a magic scale. The missing mass becomes energy that lights up the market. *Play:* drag nuclei onto the scale. *Physics:* mass defect and E = mc², using measured nuclear masses. *Topics:* `mass-energy`.
+**Status (2026-12-02):** all three games are done. New tested physics in `src/physics/nuclear`:
+- `chainReaction.ts`: a seeded, stochastic 2D neutron chain. A neutron that hits a fuel bumper causes fission with a fixed chance (otherwise it scatters); each fission gives 0–6 prompt neutrons with the measured U-235 probabilities (mean 2.41); rods absorb and wall gaps leak. k is measured as neutrons born ÷ neutrons lost. Tests check the mean ν, neutron bookkeeping (born − lost = change), reproducibility from the seed, and that rods turn k > 1 into k < 1.
+- `shielding.ts`: Geiger's alpha range in air and Bragg–Kleeman ranges in solids, the Katz–Penfold beta range with empirical absorption, and narrow-beam gamma attenuation with NIST μ/ρ for Cs-137 and Co-60 gammas. Ranges add up across a stack of layers (two 3 mm aluminium plates stop 2.28 MeV betas, though one does not).
+- `reactions.ts`: Q-values from the measured atomic masses in `nuclides.ts`, with checks that Z and A are conserved; nine reactions (D–T, D–He-3, p–Li-7, n–Li-6, triple-alpha, U-235 fission to Ba-141 + Kr-92 + 3n, and three energy-costing splits). Tests compare them with the textbook values.
+
+Tests in `tests/games/nuclearArcade.test.ts` win every level through the game's controls (a market solver finds the recipes) and show each failure; `tests/physics/arcadeNuclear.test.ts` covers the models. Where the games differ from the plan:
+
+- **206 Chain Reaction Pinball:** the flippers are the control rods: hold the left or right half of the core (or its button) to push that bank in, and it springs back out when released. On/off switches were too coarse to hold the power steady. Every level grows to a meltdown when left alone and goes dark with both banks held, and a test checks both. All neutrons are prompt, and the assumptions say that real reactors are controllable because of delayed neutrons. The guess is where the power meter will be after 3 s untouched; runs are seeded, so the answer is exact. 8 levels.
+- **207 Radiation Goalie:** shields are dragged from a tray or placed with tap-then-tap, three slots per lane. The sources are real nuclides with their real ray energies, but they decay with a game half-life of a few seconds (stated on screen and in "How it works"). Each lane shows its real distance, and alphas from a source 10 cm away fade out in the air without a shield. Gammas are thinned at random with the exact transmission, so a few can get through even thick lead. 8 levels.
+- **208 Mass Magic Market:** nuclei are tapped onto the scale rather than dragged. Products go back on the shelf and can be used again (tritium bred from lithium, neutrons from fission). Splitting carbon, helium or oxygen is offered as a trap that costs energy, and the guess asks which pan will be heavier. The scale's tilt is exaggerated, and the result waits two seconds so the tip can be seen. 8 levels.
+- **Performance:** each game is a 4.9–6.0 kB gzip lazy chunk; first-visit scripts are 129.7 kB of the 130 kB budget.
+
+- [x] 206. **Chain Reaction Pinball.** Neutrons are pinballs. Uranium bumpers split and release more balls. Use control-rod flippers to keep the glow steady and power the town without a meltdown. *Play:* flipper buttons or tap the left and right sides. *Physics:* fission, neutron multiplication and the multiplication factor k (a stochastic model, simplified geometry). *Topics:* `nuclear-fission`.
+- [x] 207. **Radiation Goalie.** A tower-defence game: stop alpha, beta and gamma rays with paper, aluminium and lead shields before they reach the plants in the greenhouse. *Play:* drag shields into lanes. *Physics:* the penetrating power of each kind of radiation, and decay over time. *Topics:* `radioactive-decay`.
+- [x] 208. **Mass Magic Market.** Weigh the nuclei before and after fusing or splitting them on a magic scale. The missing mass becomes energy that lights up the market. *Play:* drag nuclei onto the scale. *Physics:* mass defect and E = mc², using measured nuclear masses. *Topics:* `mass-energy`.
 
 ### 10.11 Everyday Life
 
-- [ ] 209. **Mini Golf Planet.** Mini golf on courses with slopes, ice, sand, bouncy walls and a low-gravity moon hole. *Play:* pull back to putt. *Physics:* friction on different surfaces, energy loss in bounces, and the angle of reflection off walls. *Topics:* `sports-physics`, `friction`, `momentum`.
-- [ ] 210. **Egg Crash Buddies.** Design crumple zones, seatbelts and airbags so the egg passengers survive the test crash. *Play:* drag parts onto the car, tap to crash. *Physics:* impulse, so the same momentum change spread over a longer time means a smaller force. *Topics:* `transportation`, `momentum`.
-- [ ] 211. **Sensor Spy Robot.** Program Pip with sensor blocks (light, distance by echo, tilt) to sneak through a museum at night and return a lost painting. *Play:* a block-coding puzzle, then watch the run. *Physics:* how everyday sensors measure light, distance (echo timing) and tilt. *Topics:* `sensors`, `engineering-applications`.
-- [ ] 212. **Treehouse Bridges.** Build bridges between treehouses for squirrels from a limited pile of sticks. The weakest joint shows its strain in colour and with a label. *Play:* drag sticks between joints, tap to test. *Physics:* forces in trusses, tension and compression, and why triangles are strong. *Topics:* `engineering-applications`, `forces`, `equilibrium`.
+**Status (2026-12-02):** all four games are done. New tested physics in `src/physics/mechanics`:
+- `miniGolf.ts`: a ball rolling with a constant rolling-resistance deceleration μ_r g (green 0.065, ice 0.012, sand 0.45), speeding up downhill at (5/7) g sin θ, bouncing off straight walls with restitution e, and caught by the cup below 1.3 m/s. Tests check the stopping distance v²/(2μg), the 5/7 factor, equal angles with e = 1, the Moon rolling g/g_Moon times further, lip-outs and water.
+- `crashSafety.ts`: the passenger's stopping distance with a crumple zone, seatbelt and airbag (an unbelted passenger gains nothing from the crumple zone), and from it the time 2d/v and the average force m v²/(2d); the impulse m v never changes.
+- `truss.ts`: the direct stiffness method with Gaussian elimination. A singular matrix means the frame is a mechanism (it folds). Member forces come out as tension or compression; tension is limited by knot strength, compression by Euler buckling π²EI/L².
+- Sensor Spy Robot uses the existing `waves/echo.ts` (t = 2d/v) and `mechanics/sensors.ts` (E = I/d², g sin θ).
+
+Tests in `tests/games/everydayArcade.test.ts` win every level through the game's own controls and show each failure; `tests/physics/arcadeEveryday.test.ts` covers the models. Where the games differ from the plan:
+
+- **209 Mini Golf Planet:** 10 holes. A test plays every hole within par with the aim and strength keys. The winning shots were found by a search and are replayed exactly as a player's key presses would make them. The aim arrow shows direction and strength but no predicted path, because predicting the path is the game. On the Moon only gravity changes.
+- **210 Egg Crash Buddies:** parts are tapped on the car (crumple zone length, seatbelt, airbag) within a coin budget, rather than dragged. Forces are averages at a steady deceleration, which the "How it works" panel says. The last test has exactly one answer: every part at once. 8 levels.
+- **211 Sensor Spy Robot:** blocks are tapped into a program with a slot limit, so the sensor blocks are needed. Pip lifts the painting only when a block ends on its tile, so an echo move that rolls past it doesn't count. "Wait till lamp goes off" waits for the start of a dark spell. Waiting only until the reading dropped below the dark threshold could release Pip just before the next flash. Lamps add up by the inverse-square law, which forced a redesign of the two-lamp museum, where both lamps lit one corridor. 8 levels.
+- **212 Treehouse Bridges:** sticks are tied peg to peg on a 0.5 m grid (tap-tap, drag, or the arrow keys and Space); the pegs on the tree trunks are fixed. The squirrels stand on each deck peg in turn, and a colour and label show the most strained stick. A test checks that the mirrored diagonals (squeezed instead of stretched) buckle under the squirrel family. The guess asks whether the row furthest from the deck is squeezed or stretched. 8 levels.
+- **Phones:** the mini-golf cup in Pinball alley was moved out from under the Putt button, and the robot's messages sit between the museum and the palette.
+- **Performance:** each game is a 4.8–6.3 kB gzip lazy chunk; first-visit scripts are 129.8 kB of the 130 kB budget. Task 216 must deal with the budget before more titles are added.
+
+- [x] 209. **Mini Golf Planet.** Mini golf on courses with slopes, ice, sand, bouncy walls and a low-gravity moon hole. *Play:* pull back to putt. *Physics:* friction on different surfaces, energy loss in bounces, and the angle of reflection off walls. *Topics:* `sports-physics`, `friction`, `momentum`.
+- [x] 210. **Egg Crash Buddies.** Design crumple zones, seatbelts and airbags so the egg passengers survive the test crash. *Play:* drag parts onto the car, tap to crash. *Physics:* impulse, so the same momentum change spread over a longer time means a smaller force. *Topics:* `transportation`, `momentum`.
+- [x] 211. **Sensor Spy Robot.** Program Pip with sensor blocks (light, distance by echo, tilt) to sneak through a museum at night and return a lost painting. *Play:* a block-coding puzzle, then watch the run. *Physics:* how everyday sensors measure light, distance (echo timing) and tilt. *Topics:* `sensors`, `engineering-applications`.
+- [x] 212. **Treehouse Bridges.** Build bridges between treehouses for squirrels from a limited pile of sticks. The weakest joint shows its strain in colour and with a label. *Play:* drag sticks between joints, tap to test. *Physics:* forces in trusses, tension and compression, and why triangles are strong. *Topics:* `engineering-applications`, `forces`, `equilibrium`.
 
 ### 10.12 Topics without a new arcade game
+
+**Status (2026-12-02):** done. The decision is now data that the app and the tests use: `ARCADE_GAPS` in `src/data/games/arcadeGaps.ts` lists every PRD topic that no arcade game teaches, with a short reason for children and the classic or playground games that teach it instead. `tests/features/arcadeGaps.test.tsx` fails if the list and the catalog disagree (a topic gains an arcade game, or loses its last one), or if a named game is missing or not tagged with the topic. The Games hub now offers these topics in its topic filter. Choosing one shows a "No arcade game for … yet" note with the reason and links to the games in Physics Worlds that aren't already in the hub. Checking the original list against the catalog found:
+
+- **Fusion and relativity** now have arcade games (Mass Magic Market and Black Hole Courier), so they are off the list.
+- **Acceleration** was missing from the list: Maglev Dash teaches it ("a heavier train speeds up more slowly"), so the game is now tagged with it.
+- **Optical interference, buoyancy and household physics** were missing from the list and are added.
 
 Not every topic gets a new game in this phase:
 
 - **Thermal expansion.** Everyday expansions are millimetres. A fun game would need exaggerated expansion and would teach the wrong scale. Railway Gap Engineer already covers it honestly.
-- **Ohm's law and resistance.** These are better as puzzles than as action. Light Up the City and Circuit Builder cover them, and Dynamo Disco adds current and voltage.
-- **Doppler effect, photoelectric effect, isotopes, nuclear structure, fusion.** Doppler Chase, Solar Power Plant, Isotope Puzzle and Star Furnace already cover these in a playful way. They move into the arcade shell in task 213 instead of getting duplicates (AGENTS §7).
+- **Ohm's law, resistance and circuits.** These are better as puzzles than as action. Light Up the City and Circuit Builder cover them (Electromagnetic Crane adds resistance), and Dynamo Disco adds current and voltage.
+- **Doppler effect, photoelectric effect, isotopes, nuclear structure.** Doppler Chase, Solar Power Plant and Isotope Puzzle already cover these in a playful way. They move into the arcade shell in task 213 instead of getting duplicates (AGENTS §7). Fusion is now in Mass Magic Market as well as Star Furnace.
+- **Buoyancy.** Pirate Cargo Ship and Submarine Explorer already cover floating and sinking and move into the arcade in task 213; Ship Designer and Floating Challenge cover it in Physics Worlds.
+- **Optical interference.** Soap Bubble Colours covers thin-film colours. Double-Slit Paintball shows the same two-wave interference, but with electrons, so it is tagged with wave–particle duality and diffraction rather than optical interference.
+- **Household physics.** Kitchen Scientist covers it; the new everyday games went to sport, transport, sensors and engineering.
 - **Quantum mechanics beyond superposition** (wave functions, uncertainty as a formula). Only the parts that can be shown exactly (Ghost Hide-and-Seek, Double-Slit Paintball) become games. Anything more would mean inventing mechanics that are not real.
 - **Special relativity at speed.** Lightspeed Voyager already covers it. Black Hole Courier adds gravitational time dilation.
 
 ### 10.13 Bring the older kid games into the arcade
 
-- [ ] 213. **Move the Phase 9 playground games into the arcade shell.** Replace sliders with direct controls, add art, characters, music and 10 or more levels, and list them in `/games`. Keep their physics modules and tests, and do it game by game so that nothing stops working.
-- [ ] 214. **Arcade mode for the flagship live games.** Give Projectile Master, Moon Landing, Laser Maze and the other task 116 games an arcade version in `/games`. The lab version stays in Physics Worlds.
+**Status (2026-12-02):** done for all 40 games: the 30 playground games (task 213) and the 10 flagship live games (task 214).
+
+- **One adapter, no physics changes.** `arcadeFromLive` (`src/game-engine/arcade/fromLive.ts`) runs a live game's own step, verdict, stars and drawing on the 960 × 540 arcade stage. Their physics modules and tests are unchanged.
+  - Sliders become levers drawn on the stage: drag the knob, or hold its two keys (chosen so they never clash with the game's keys or the shell's pause keys).
+  - Where a game already mapped a drag on the scene to its values (`onDrag`), dragging the scene still does that.
+  - Game actions become touch buttons.
+  - The host, music, level map, stickers and "How it works" come from the shell. "How it works" uses the game's physics text, model, assumptions and live readouts.
+- **Sounds.** The shell gained `tones()`, so Bottle Band's "Listen" action plays each jar and then its target note. Before, those were HTML buttons beside the lab canvas.
+- **Routes and ids.** The playground games keep their ids and now live at `/games/<id>`. Their world catalog entries point there, and their old world addresses forward through one `worlds/:worldId/:gameId` redirect. Flagships get `<game>-arcade` versions in `/games`, and their labs stay in Physics Worlds. Catalog entries for all 40 are made from the world catalog (`LIVE_ARCADE_SOURCES`), and titles resolve through `findCatalogEntry`, so no title is shipped twice. First-visit scripts went down to 129.6 kB, because 30 routes became one.
+- **Levels.** Every game now has 10 levels (280 new). Tests win every level with the games' own physics:
+  - analytic solvers for Tank Duel, Light Up the City, Planet Bakery, Isotope Puzzle and Laser Heist;
+  - the existing autopilots and pilots for Space Hockey, Hot Air Balloon, Submarine, Rocket Delivery, Bike Downhill, the lander, swing, thermostat and reactor;
+  - a waypoint-steering pilot for the new Magnetic Maze levels;
+  - a lever-setting sweep (`tests/games/liveSweep.ts`) for one-shot games such as Domino Rally, Ice Cream Rescue, Penguin Igloo, Surf the Wave and Solar Power Plant.
+- **Level-design fixes along the way:**
+  - Star Furnace's hottest core reaches only about 52× the Sun's rate, so its stars stay below that.
+  - The thermostat's last night was kept within what a 5 kW heater can hold.
+  - A Laser Maze glass level put its target where the beam really leaves the glass, because shallow rays meet total internal reflection.
+  - New Slingshot comets were placed on known launch paths.
+  - Fossil Detective's clock choice became a per-case flag instead of "level 3".
+- **Stage layout, checked in Chromium at 1280 × 800 and 390 × 844:**
+  - The adapter paints the same light page the lab canvas uses before a game draws, so the flagships' diagrams stay readable.
+  - Lever plates widen to fit long labels.
+  - With four or more touch buttons, the message moves to the top.
+  - Per-game fixes are in `LAYOUTS` (`src/features/arcade-games/liveArcade.ts`): the host moves off the light screens in Rainbow Painter and Shadow Puppets, and Balloon Static Party draws its scene above its button row (`sceneHeight`).
+  - On phones, a row of four buttons still covers the bottom of the stage. This is the shell's fixed-size touch buttons and affects any arcade game with that many buttons.
+- **What did not change:** the playground games still draw their Phase 9 scenery (with the host added on stage); they did not get new sprite art. Guess markers were not added to these 40 games.
+
+- [x] 213. **Move the Phase 9 playground games into the arcade shell.** Replace sliders with direct controls, add art, characters, music and 10 or more levels, and list them in `/games`. Keep their physics modules and tests, and do it game by game so that nothing stops working.
+- [x] 214. **Arcade mode for the flagship live games.** Give Projectile Master, Moon Landing, Laser Maze and the other task 116 games an arcade version in `/games`. The lab version stays in Physics Worlds.
 
 ### 10.14 Quality
 
-- [ ] 215. **Tests for each game:** the physics module (formulas, units, limits), every level can be won, every failure state can happen, keyboard-only play, reduced motion, and the game appears in `/games` and on its topic pages.
-- [ ] 216. **Performance:** steady 60 fps on a mid-range phone with particles on, a lower-detail mode chosen automatically on slow devices, and the 60 kB gzip chunk budget per game.
-- [ ] 217. **Offline:** precache the Games hub and every arcade game. A Playwright test plays one level offline.
+**Status (2026-12-02):** tasks 215, 216, 217 and 219 are done. Task 218 needs a playtest with real children: the protocol is ready, but it has not been run.
+
+- **215, tests for every game.**
+  - `tests/quality/arcadeGames.test.ts` checks all 78 arcade games at once:
+    - every action has a key, none uses the shell's pause keys, and no key is bound twice;
+    - every lever of the 40 adapted games reaches each of its values one key press at a time;
+    - under reduced motion, the same moment draws the same picture at any clock time;
+    - the adapted games can be lost, unless they are among the ten open-ended puzzles that have no way to lose (each wrong try costs stars instead);
+    - every physics function and constant a game imports has a physics test. The new ones are in `tests/physics/gameModels.test.ts`.
+  - `npm run verify:games` reruns the game tests with every headless run recorded. It checks that every level of the 38 arcade games is won with the keyboard alone and that every game can be lost. Keyboard-only wins were added for 13 games whose winning tests used the pointer.
+  - `/games` and topic-page listings were already tested for every game.
+  - Fixed along the way:
+    - Double-Slit Paintball, Isotope Puzzle and Resonance Swing bound P, which the arcade uses for pause. They now use W, the arrow keys, and Space or Enter.
+    - Monster Hush's mouth moved under reduced motion.
+    - Ghost Particle Maze's lever started between two of its steps.
+    - Space Hockey's impulse physics moved into `src/physics/mechanics/liveDynamics.ts`.
+    - A lever key press now always moves one step, so the keyboard reaches every value.
+- **216, performance.**
+  - Lower detail is automatic: `src/game-engine/arcade/frameMonitor.ts` watches real frame times while a level runs. Below about 45 fps it switches the page, for good, to one canvas pixel per CSS pixel and the art kit's low detail (`art/detail.ts`: fewer stars and clouds, no underwater rays or bubbles, coarser hills, at most 24 particles drawn as squares). Very small devices start in low detail.
+  - `npm run verify:performance` now checks every game against 60 kB gzip, counting the game's chunk and its shell with everything they import beyond the first visit. The heaviest is Pendulum Wave Show at 58.4 kB.
+  - The flagships used to load through one index with all ten live games (99 kB). They now load one at a time (`src/features/live-games/loaders.ts`), at 50–55 kB.
+  - Sensor Spy Robot imports its physics modules directly (60.0 → 48.6 kB). Doing that for every game made the first visit 1.4 kB larger, because of longer preload lists, so it was kept to this one game.
+  - Frame rates: `tools/measure-frames.mjs` played level 1 of all 78 games in headless Chromium, emulating a mid-range phone (390 × 844 at 3×, CPU slowed 4×) and pressing the main key every half second so particles fly.
+    - Every game ran at a median of 60 fps.
+    - Kingfisher Dive switched itself to low detail (its slowest 5 % of frames took 33 ms); the rest stayed at full detail.
+    - At 20× slowdown, the monitor switched Aurora Guardians and Star Garden to low detail within a few seconds, and they went back to 60 fps.
+    - Headless Chromium draws in software, so this stands in for a phone. A check on a real mid-range phone is on the manual list in `docs/TESTING.md`.
+- **217, offline.** `npm run verify:pwa` now checks by name that the Games hub, both game shells and all 78 games are precached. A new Playwright test in `e2e/pwa.e2e.ts` goes offline, opens the Games hub and wins level 1 of Light Up the City with the keyboard. All 12 end-to-end tests pass in Chromium, desktop and phone.
+- **218, playtest.** `docs/PLAYTEST.md` now has an arcade protocol for ages 7–12: free choice in `/games`, replays, one set game per child, guesses, and a record sheet. Which games children choose, replay and get stuck in can only come from running it.
+- **219.** README, PRD (§5.10 Games Arcade, §12), `docs/TESTING.md` and this roadmap are updated.
+
+- [x] 215. **Tests for each game:** the physics module (formulas, units, limits), every level can be won, every failure state can happen, keyboard-only play, reduced motion, and the game appears in `/games` and on its topic pages.
+- [x] 216. **Performance:** steady 60 fps on a mid-range phone with particles on, a lower-detail mode chosen automatically on slow devices, and the 60 kB gzip chunk budget per game.
+- [x] 217. **Offline:** precache the Games hub and every arcade game. A Playwright test plays one level offline.
 - [ ] 218. **Playtest with children aged 7–12**, using [docs/PLAYTEST.md](./docs/PLAYTEST.md). Record which games they choose on their own, which they replay and where they get stuck, and add the findings as follow-up tasks.
-- [ ] 219. Update the README, PRD and this roadmap when the phase is complete.
+- [x] 219. Update the README, PRD and this roadmap when the phase is complete.

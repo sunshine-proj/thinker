@@ -37,6 +37,30 @@ export function advanceProjectile(state: ProjectileState, dt: number, gravity = 
   };
 }
 
+export interface GlideState {
+  readonly x: number;
+  readonly y: number;
+  /** Velocity, m/s. */
+  readonly vx: number;
+  readonly vy: number;
+}
+
+/**
+ * A short push on a free body (no friction): the impulse J = F Δt changes the velocity by
+ * Δv = J / m (Newton's second law). Inputs: impulse components in N·s, mass in kg.
+ */
+export function applyImpulse(state: GlideState, impulseX: number, impulseY: number, massKg: number): GlideState {
+  assertPositive(massKg, "massKg");
+  if (!Number.isFinite(impulseX) || !Number.isFinite(impulseY)) throw new RangeError("impulse must be finite");
+  return { ...state, vx: state.vx + impulseX / massKg, vy: state.vy + impulseY / massKg };
+}
+
+/** One step of gliding with no force (Newton's first law): x += v dt, exact. */
+export function advanceGlide(state: GlideState, dt: number): GlideState {
+  assertPositive(dt, "dt");
+  return { ...state, x: state.x + state.vx * dt, y: state.y + state.vy * dt };
+}
+
 export interface LanderState {
   readonly altitude: number;
   /** Upward velocity, m/s (negative while descending). */
