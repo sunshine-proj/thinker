@@ -155,7 +155,7 @@ Additional requirements:
 
 ### Purpose
 
-Implement interactive 3D educational simulations.
+Implement 3D games and interactive 3D educational simulations.
 
 ### Preferred Technology
 
@@ -163,6 +163,7 @@ Three.js.
 
 ### Suitable Applications
 
+- All games (PRD §5).
 - Planetary systems.
 - Orbital mechanics.
 - Helical particle trajectories.
@@ -180,13 +181,19 @@ Three.js.
 - Optional animation.
 - Reduced-motion support.
 
-Avoid 3D when a simpler 2D representation explains the physics more effectively.
+- Shared scene, camera, input and asset-loading code; no per-game copies.
+- Automatic and manual quality levels, and a clear message when WebGL is unavailable.
+- Compressed, original, low-polygon assets within the PRD §5.9 budgets.
+- Dispose of GPU resources on unmount.
+- Physics state comes from `src/physics`; the scene only displays it.
+
+Games are presented in 3D, with a top-down or tilted camera where the physics is planar. For experiments and diagrams, avoid 3D when a simpler 2D representation explains the physics more effectively.
 
 ## Skill 6: Game Development
 
 ### Purpose
 
-Implement reusable physics-based games.
+Implement reusable, modern, mobile-style 3D physics games (PRD §5).
 
 ### Standard Game Structure
 
@@ -213,6 +220,14 @@ An optional `FAILED` state may be used.
 
 ### Requirements
 
+- Direct manipulation in the scene: drag, swipe, aim, hold, build.
+- No number fields, typed predictions or physics parameter sliders.
+- Touch, mouse and keyboard play.
+- Title screen, level map, pause menu, results and optional "How it works".
+- Controls taught in the first level; instant retry; automatic saving.
+- Camera, sound, effects and haptics that respect settings and reduced motion.
+- Computer opponent and same-device two-player mode for duels.
+- Original names, art and levels.
 - Reusable game components.
 - Configurable difficulty.
 - Functional controls.
@@ -225,7 +240,7 @@ An optional `FAILED` state may be used.
 
 ### Purpose
 
-Create experiments where users discover physical relationships.
+Create experiments where users discover physical relationships. Experiments are the only place where users enter or adjust theoretical parameter values.
 
 ### Required Functionality
 
@@ -480,6 +495,8 @@ The interface should feel like a modern scientific playground.
 - Use visual elements to communicate physical concepts.
 - Avoid decorative complexity that interferes with learning.
 - Make simulation controls easy to understand.
+- In games, put primary controls within thumb reach, respect safe areas, support both orientations or ask for rotation, and react to input within 100 ms.
+- Judge a screen on a real phone, not only on a desktop browser.
 
 ## Skill 12: PWA Development
 
@@ -640,7 +657,7 @@ Before implementing a feature, select the relevant skills.
 | New physics simulation | 1, 2, 3, 4, 14 |
 | Electron trajectory | 1, 2, 3, 4, 8, 14 |
 | 3D orbital simulation | 1, 2, 3, 5, 14 |
-| New physics game | 2, 6, 9, 11, 14 |
+| New or reworked game | 2, 3, 5, 6, 9, 11, 14, 15, 16 |
 | New experiment | 2, 3, 7, 9, 14 |
 | Thought experiment | 9, 10 |
 | New UI page | 11, 16 |
@@ -676,7 +693,7 @@ A successful implementation must combine:
 - Reusable architecture.
 - Excellent user experience.
 
-Every feature should help users understand physics better.
+Every feature should help users understand physics better. Games must also be enjoyable enough that people want to play them again.
 
 Always prioritize:
 

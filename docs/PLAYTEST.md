@@ -87,3 +87,45 @@ so the observer's sheet is still needed.
 - Count, across children, the games chosen without a prompt and the games replayed. Turn every problem seen with
   two or more children into a follow-up task under Phase 10 in ROADMAP.md. Name the game and level, and give
   the age group.
+
+# Mini Golf foundation playtest (ROADMAP task 240)
+
+Phase 12 starts only after this. It has **not been carried out yet**.
+
+- 6–10 players, children and teenagers, with the same consent rules as above. Use real phones: at least one mid-range
+  Android phone and one iPhone, held upright and sideways, plus one laptop with a keyboard.
+- Open `/games`, say only "Play whatever you like", and note whether they find Mini Golf and how long it takes.
+- On hole 1, give no help for two minutes.
+
+| Moment | Note |
+|---|---|
+| First putt | Seconds from opening the game; did they understand pull-back from the animated hint? |
+| Controls | Accidental camera turns while trying to putt; buttons hidden by a thumb; was the pull room enough? |
+| Guess | Placed, skipped or misunderstood |
+| Camera | Lost sight of the ball or cup; used "Whole course"; any discomfort |
+| Smoothness | Stutter, heat, battery; the graphics level that "Automatic" settled on (pause menu) |
+| Load | Seconds from tapping the card to the title screen on the first visit |
+| Offline | After installing, airplane mode, play one hole |
+| Difficulty | Holes lost or skipped; whether hints helped |
+| Science | Anything said about surfaces, slopes or the Moon, in their own words |
+
+Turn each problem seen with two or more players into a task under Phase 11 in ROADMAP.md and fix it in the shared
+shell where possible.
+
+# Snooker and Tank Duel playtest (ROADMAP task 256)
+
+It has **not been carried out yet**. Use the setup of the Mini Golf playtest, with at least two pairs who play
+two-player matches on one phone.
+
+| Moment | Note |
+|---|---|
+| Snooker aim | Pull-back from the cue ball, tapping to aim, fine arrows: which did they use, and could they pot the first drill? |
+| Cue tip | Did they find and understand the folded tip pad? Did the draw drill make sense? |
+| Cameras | Cue view against "Whole table"; shell-follow camera in Tank Duel; any lost orientation |
+| Tank aim | Pull-back from a small tank on a phone: grabbed it first time? Was the shell change found? |
+| Opponents | Is "easy" beatable by a first-time player; is "hard" fun or hopeless? Waiting time for the computer's turn |
+| Two players | Did they know whose turn it was? Handing the device over; resume after leaving |
+| Rules | Fouls and free ball in snooker: understood from the messages? |
+| Smoothness | Stutter during the computer's turn or after big craters; heat and battery |
+
+Turn each problem seen with two or more players into a task and fix it.

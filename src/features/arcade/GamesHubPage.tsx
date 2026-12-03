@@ -7,6 +7,7 @@ import { findTopic } from "../../data/topics";
 import { CastPortrait } from "../../game-engine/arcade/art/ArtSvg";
 import { CAST, CAST_IDS } from "../../game-engine/arcade/cast";
 import { GameCard } from "./GameCard";
+import { OfflinePanel, useOfflineGames } from "./OfflineGames";
 import { useGameProgress } from "./useGameProgress";
 
 const FILTER_KEYS = ["world", "topic", "age", "time"] as const;
@@ -20,6 +21,9 @@ export function GamesHubPage() {
   const [params, setParams] = useSearchParams();
   const [today] = useState(() => new Date());
   const { progressOf, inProgress } = useGameProgress();
+  const [downloads, setDownloads] = useState(0);
+  const offline = useOfflineGames(downloads);
+  const threeD = HUB_GAMES.filter((game) => game.is3d);
   const filters: HubFilters = {
     worldId: params.get("world") ?? undefined,
     topicId: params.get("topic") ?? undefined,
@@ -67,7 +71,7 @@ export function GamesHubPage() {
       {featured && !anyFilter && (
         <section aria-labelledby="featured-title" className="games-hub__section games-hub__featured">
           <h2 id="featured-title">Game of the week</h2>
-          <GameCard game={featured} progress={progressOf(featured)} size="large" />
+          <GameCard game={featured} offline={offline.has(featured.id)} progress={progressOf(featured)} size="large" />
         </section>
       )}
 
@@ -77,7 +81,20 @@ export function GamesHubPage() {
           <ul className="games-hub__row">
             {continuing.map((game) => (
               <li key={game.id}>
-                <GameCard game={game} progress={progressOf(game)} size="small" />
+                <GameCard game={game} offline={offline.has(game.id)} progress={progressOf(game)} size="small" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!anyFilter && threeD.length > 0 && (
+        <section aria-labelledby="three-d-title" className="games-hub__section">
+          <h2 id="three-d-title">New in 3D</h2>
+          <ul className="games-hub__spotlight">
+            {threeD.map((game) => (
+              <li key={game.id}>
+                <GameCard game={game} offline={offline.has(game.id)} progress={progressOf(game)} size="large" />
               </li>
             ))}
           </ul>
@@ -156,12 +173,14 @@ export function GamesHubPage() {
           <ul className="games-hub__grid">
             {filtered.map((game) => (
               <li key={game.id}>
-                <GameCard game={game} progress={progressOf(game)} />
+                <GameCard game={game} offline={offline.has(game.id)} progress={progressOf(game)} />
               </li>
             ))}
           </ul>
         )}
       </section>
+
+      <OfflinePanel onDownloaded={() => setDownloads((count) => count + 1)} ready={offline} />
     </div>
   );
 }

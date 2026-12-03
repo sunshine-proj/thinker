@@ -50,8 +50,18 @@ if (existsSync(join(dist, "sw.js"))) {
     const chunk = assets.find((asset) => asset.startsWith(`${name}-`) && asset.endsWith(".js"));
     check(chunk && precached.has(`assets/${chunk}`), `${name} has no precached chunk`);
   }
-  check(games.length >= 78, `expected 78 games, found ${games.length}`);
-  console.log(`Precached: ${precached.size} files, including the Games hub, the arcade and live-game shells and ${games.length} games.`);
+  // PRD §12: the 3D engine, the 3D shell and the flagship 3D games work offline from installation; other files are
+  // cached when first used.
+  const games3d = readdirSync(join(source, "games3d"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+  for (const name of ["engine3d", "Game3DPage", ...games3d]) {
+    const chunk = assets.find((asset) => asset.startsWith(`${name}-`) && asset.endsWith(".js"));
+    check(chunk && precached.has(`assets/${chunk}`), `${name} has no precached chunk`);
+  }
+  check(worker.includes("game-assets"), "3D game files are not cached at run time");
+  const flagshipFolder = join(dist, "game-assets", "mini-golf");
+  if (existsSync(flagshipFolder)) for (const file of readdirSync(flagshipFolder)) check(precached.has(`game-assets/mini-golf/${file}`), `the flagship file ${file} is not precached`);
+  check(games.length + games3d.length >= 78, `expected 78 games, found ${games.length + games3d.length}`);
+  console.log(`Precached: ${precached.size} files, including the Games hub, the arcade and live-game shells ${games.length} games and ${games3d.length} 3D game(s) with their engine.`);
 }
 
 const html = existsSync(join(dist, "index.html")) ? readFileSync(join(dist, "index.html"), "utf8") : "";

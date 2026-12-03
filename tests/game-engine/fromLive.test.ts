@@ -6,7 +6,8 @@ import { arcadeFromLive, leverKeys, leverKnob, leversOf, type LiveArcadeState } 
 import { LIVE_ARCADE_LOADERS } from "../../src/features/arcade-games/liveArcade";
 import { bottleBand, jarFrequency } from "../../src/features/playground-games/bottleBand";
 import { lightUpTheCity } from "../../src/features/playground-games/lightUpTheCity";
-import { tankDuel } from "../../src/features/playground-games/tankDuel";
+import { waterBalloonFight } from "../../src/features/playground-games/waterBalloonFight";
+import { projectileLive } from "../../src/features/live-games/projectileLive";
 import { landerLive } from "../../src/features/live-games/landerLive";
 
 const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(), guess: null };
@@ -14,14 +15,14 @@ const profile = { id: "light-up-the-city", title: "Light Up the City", host: "pi
 
 describe("live games in the arcade shell", () => {
   it("turns sliders into levers with their own keys, never the game's or the shell's", () => {
-    const arcade = arcadeFromLive(tankDuel, { ...profile, id: "tank-duel", title: "Tank Duel" });
+    const arcade = arcadeFromLive(waterBalloonFight, { ...profile, id: "water-balloon-fight", title: "Water Balloon Fight" });
     const keys = arcade.actions.flatMap((action) => action.keys);
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys).not.toContain("p");
     expect(keys).not.toContain("Escape");
-    expect(leverKeys(tankDuel, 2)).toHaveLength(2);
+    expect(leverKeys(waterBalloonFight, 2)).toHaveLength(2);
     // The game's own actions become touch buttons.
-    expect(arcade.actions.find((action) => action.id === "fire")?.touchButton).toBe(true);
+    expect(arcade.actions.find((action) => action.id === "throw")?.touchButton).toBe(true);
     expect(arcade.howToPlay).toMatch(/lever/);
   });
 
@@ -45,16 +46,16 @@ describe("live games in the arcade shell", () => {
   });
 
   it("a drag on the scene uses the game's own drag mapping", () => {
-    const arcade = arcadeFromLive(tankDuel, { ...profile, id: "tank-duel", title: "Tank Duel", levers: [{ key: "angle", x: 700, y: 60, length: 200 }, { key: "power", x: 700, y: 120, length: 200 }] });
+    const arcade = arcadeFromLive(projectileLive, { ...profile, id: "projectile-master-arcade", title: "Projectile Master", levers: [{ key: "angle", x: 700, y: 60, length: 200 }, { key: "speed", x: 700, y: 120, length: 200 }] });
     let state = arcade.create(0);
     state = arcade.step(state, { ...idle, pointer: { x: 400, y: 300, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 120, 0);
-    const expected = tankDuel.onDrag!(400 / 960, 1 - 300 / 540, state.values, 0);
+    const expected = projectileLive.onDrag!(400 / 960, 1 - 300 / 540, state.values, 0);
     expect(state.values.angle).toBe(expected.angle);
     expect(state.dragging).toBe("scene");
     // A shorter scene (kept above a row of buttons) maps the drag through its own height.
-    const short = arcadeFromLive(tankDuel, { ...profile, id: "tank-duel", title: "Tank Duel", sceneHeight: 400, levers: [{ key: "angle", x: 700, y: 60, length: 200 }, { key: "power", x: 700, y: 120, length: 200 }] });
+    const short = arcadeFromLive(projectileLive, { ...profile, id: "projectile-master-arcade", title: "Projectile Master", sceneHeight: 400, levers: [{ key: "angle", x: 700, y: 60, length: 200 }, { key: "speed", x: 700, y: 120, length: 200 }] });
     const dragged = short.step(short.create(0), { ...idle, pointer: { x: 400, y: 300, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 120, 0);
-    expect(dragged.values.angle).toBe(tankDuel.onDrag!(400 / 960, 1 - 300 / 400, dragged.values, 0).angle);
+    expect(dragged.values.angle).toBe(projectileLive.onDrag!(400 / 960, 1 - 300 / 400, dragged.values, 0).angle);
   });
 
   it("wins a level through the arcade wrapper exactly as the game decides", () => {
@@ -78,8 +79,8 @@ describe("live games in the arcade shell", () => {
     expect(tones[1]!.frequency).toBeCloseTo(523.25, 2);
   });
 
-  it("all 40 games load with ten levels, match their catalog entry, and draw every level", async () => {
-    expect(Object.keys(LIVE_ARCADE_LOADERS)).toHaveLength(40);
+  it("all 39 games load with ten levels, match their catalog entry, and draw every level", async () => {
+    expect(Object.keys(LIVE_ARCADE_LOADERS)).toHaveLength(39);
     const target: Record<string, unknown> = {};
     const context = new Proxy(target, {
       get: (object, key) => (key in object ? object[key as string] : key === "measureText" ? (text: string) => ({ width: text.length * 7 }) : key === "createLinearGradient" || key === "createRadialGradient" ? () => ({ addColorStop: () => undefined }) : () => undefined),

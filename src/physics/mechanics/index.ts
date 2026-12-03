@@ -136,28 +136,7 @@ export {
 } from "./spinningTop";
 export { calculateCentreOfMass, findTippingSupport, type StackBlock } from "./stacking";
 export { calculateLiftSpeed, calculatePulleyEffort, calculatePulleyWork, calculateRopePulled } from "./pulleys";
-export {
-  CAPTURE_SPEED,
-  GOLF_BALL_RADIUS,
-  GOLF_SURFACES,
-  HOLE_RADIUS,
-  ROLLING_SPHERE_FACTOR,
-  calculatePuttSpeed,
-  calculateRollDistance,
-  isAtRest,
-  reflectOffWall,
-  slopeAcceleration,
-  stepGolfBall,
-  surfaceAt,
-  type GolfBall,
-  type GolfCourse,
-  type GolfEvent,
-  type GolfSlope,
-  type GolfSurfaceId,
-  type GolfWall,
-  type GolfZone,
-  type Vector,
-} from "./miniGolf";
+// Mini golf is imported from "./miniGolf" directly, so games that don't putt never download it.
 export {
   AIRBAG_CUSHION,
   AIRBAG_WITH_BELT,

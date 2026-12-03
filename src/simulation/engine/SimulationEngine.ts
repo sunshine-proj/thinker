@@ -166,6 +166,14 @@ export class SimulationEngine<State, Parameters> {
     };
   }
 
+  /**
+   * How far the wall clock is into the next fixed step, 0–1, for renderers that interpolate between the last two
+   * states. It is 1 (show the latest state) whenever the simulation is not running.
+   */
+  getInterpolationAlpha(): number {
+    return this.status === "running" ? Math.min(1, Math.max(0, this.accumulatorSeconds / this.fixedTimeStepSeconds)) : 1;
+  }
+
   subscribe(
     listener: SimulationListener<State, Parameters>,
     emitCurrent = true,

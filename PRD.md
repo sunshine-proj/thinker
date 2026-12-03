@@ -4,16 +4,22 @@
 
 | Property | Value |
 |---|---|
-| Version | 1.0 |
-| Status | Initial Development Specification |
+| Version | 2.0 |
+| Status | 3D games rework in progress: shared 3D shell, Mini Golf, Snooker and Tank Duel built (ROADMAP Phases 11–12) |
+| Updated | 2026-12-03 |
 
 ## 1. Product Vision
 
-Physics Playground is an interactive educational PWA that makes learning physics engaging through games, virtual experiments, simulations, puzzles, and scientific challenges.
+Physics Playground is an installable, offline-capable app where people learn physics by playing modern 3D games and by running virtual experiments.
 
-Instead of passively reading theoretical explanations, users learn by interacting with physical systems.
+The games should feel like good mobile games: they look three-dimensional and alive, start in seconds, are controlled by touch, and are fun before they are explained. Real physics drives everything that happens in them. The Experiment Lab is the other side of the product: the place to set exact values, measure and compare.
 
-Users should be able to experiment with physical parameters, observe the results, discover scientific relationships, and apply their knowledge to solve challenges.
+| | Games | Experiments |
+|---|---|---|
+| Purpose | Build intuition through play | Investigate a relationship quantitatively |
+| Input | Direct manipulation: drag, swipe, aim, tap, build | May include typed numbers and parameter sliders, with units |
+| Presentation | 3D scenes, game feel, progression | Clear diagrams, charts and measurements |
+| Numbers | Optional to look at, never required to enter | Central |
 
 ### Product Slogan
 
@@ -21,7 +27,7 @@ Users should be able to experiment with physical parameters, observe the results
 
 ### Core Pillars
 
-- **Play** — Games, puzzles, missions, and challenges.
+- **Play** — 3D games, missions, duels and challenges.
 - **Experiment** — Interactive physics simulations and laboratories.
 - **Discover** — Thought experiments, explanations, and scientific exploration.
 
@@ -50,6 +56,8 @@ The platform should support different knowledge levels.
 ### Primary Goals
 
 - Make physics accessible and entertaining.
+- Offer games that people choose to play, with the quality expected of popular mobile games.
+- Provide an excellent user experience on a phone first.
 - Teach physical concepts through interaction.
 - Encourage scientific reasoning.
 - Provide accurate educational simulations.
@@ -63,6 +71,9 @@ The platform should support different knowledge levels.
 - Number of completed experiments.
 - Number of completed games.
 - Experiment replay rate.
+- Game replay rate and levels played per session.
+- Time from opening a game to the first meaningful action.
+- Share of new players who finish a game's first level.
 - Learning progression.
 - Challenge completion rate.
 - Returning users.
@@ -73,6 +84,7 @@ The platform should support different knowledge levels.
 ### Main Navigation
 
 - Home
+- Games
 - Physics Worlds
 - Experiment Lab
 - Challenges
@@ -96,6 +108,8 @@ The home page should contain:
 ### 4.2 Physics Worlds
 
 Organize content into thematic physics categories.
+
+The game lists below name the current catalog and show which subjects each world must cover. Under version 2.0 each of these games goes through the rework in §5.8, so the lists are not a commitment to keep every title as a separate game.
 
 #### World 1: Mechanics
 
@@ -334,74 +348,142 @@ Organize content into thematic physics categories.
 - Smartphone Detective.
 - Amusement Park Physics.
 
-## 5. Game Formats
+## 5. Games
 
-The platform should support multiple reusable gameplay formats.
+Games are modern 3D games in the style of popular mobile physics games. This section applies to everything presented as a game, including games opened from a world, a topic page or a challenge.
 
-### 5.1 Virtual Experiments
+### 5.1 Principles
 
-Users manipulate physical parameters and observe the results.
+- **Fun first, explanation close by.** A player can enjoy a game before reading anything. The physics is what makes winning possible.
+- **Real physics.** Outcomes come from tested models in `src/physics`. 3D graphics only display them. Effects, camera moves and assist features must never change a result in a way that is presented as physics.
+- **Learn by feel.** Players discover relationships by acting and seeing consequences.
+- **Original work.** Popular games are references for genre, controls and quality. Names, art, sound, characters and level designs must be our own.
 
-### 5.2 Physics Puzzles
+### 5.2 Controls
 
-Users solve problems by applying physical principles.
+- Games never ask the player to type a physics value or to set one with a labeled parameter slider or number field. This kind of input exists only in the Experiment Lab (§7).
+- Parameters are set through the game world: pull back to set power, drag to aim, swipe to strike, tap to fire thrusters, hold to charge, drag parts onto a rocket, place or switch a magnet.
+- Controls give continuous visual feedback: aim lines, power meters, stretch, glow, sound and vibration where the device supports it.
+- Aim assistance shows only part of a trajectory and shrinks as difficulty rises.
+- Guessing the outcome before a level stays optional and is done in the scene (tap where it will land, or pick one of a few pictures). It never requires typing and never blocks play.
+- A "science view" toggle may show live values, vectors and trails in SI units. It is read-only and off by default.
+- Every game is fully playable by touch, by mouse and by keyboard alone.
 
-### 5.3 Construction Games
+### 5.3 3D Presentation
 
-Users build systems that must satisfy physical constraints.
+- Real-time 3D scenes with perspective, lighting, shadows or contact shading, materials and particle effects.
+- A purposeful camera: it frames the aim, follows the action, replays a decisive moment, and can be orbited or zoomed where that helps play.
+- One coherent visual style across games, colorful but not childish.
+- Games whose physics happens in a plane (golf, snooker, orbits) use 3D presentation with a top-down or tilted camera. The model does not gain a third dimension unless the physics needs it.
+- Quality levels (high, medium, low) chosen automatically from measured frame rate and changeable by the player.
+- On a device that cannot run 3D graphics (no WebGL), the app says so clearly and still offers experiments and learning content.
 
-### 5.4 Target Challenges
+### 5.4 User Experience
 
-Users adjust parameters to achieve a specific result.
+Excellent user experience is a requirement, and a game that misses these is not finished.
 
-### 5.5 Discovery Games
+- **Fast start:** one tap from the game card to a title screen, one more to play. Returning players continue where they stopped.
+- **Learn by doing:** the first level teaches the controls through animated hints, with no wall of text.
+- **One-hand friendly:** primary controls sit within thumb reach, targets are at least 44 px, and nothing important is hidden under a finger. Safe areas and notches are respected.
+- **Both orientations** are supported, or the game asks for rotation with a clear picture.
+- **Responsive feel:** visible reaction to input within 100 ms; smooth animation, camera and screen transitions.
+- **Instant retry:** restarting a level takes under 1 second, with no confirmation dialog.
+- **Reward:** stars, level maps, unlockable cosmetic items, celebrations and a personal best. No loot boxes, advertisements, purchases or pressure mechanics such as energy timers.
+- **Interruptions:** the game pauses when the app is hidden and saves progress automatically.
+- **Settings:** sound, music, vibration, graphics quality and reduced motion.
+- **Failure is informative:** the player sees what happened (a replay, a trail, the missed gap) and gets a hint after repeated losses, with an option to skip the level.
 
-Users perform experiments to discover scientific relationships.
+### 5.5 Structure and Modes
 
-### 5.6 Knowledge Challenges
+Every game has:
 
-Users answer questions and solve theoretical problems.
+- A title screen, a level map with progressive difficulty, a pause menu and a results screen.
+- At least 10 levels or an equivalent progression, each winnable, each with a way to fail unless it is explicitly a free-play mode.
+- A learning objective tied to what the levels require the player to do.
+- An optional "How it works" panel with formulas, units, and the model's simplifications.
 
-### 5.7 Simulators
+Duel games also have a computer opponent with several skill levels and a two-player mode on one device. Online multiplayer is a future opportunity (§17).
 
-Users control physical systems.
+### 5.6 Game Formats
 
-### 5.8 Mystery Investigations
+Formats are reusable across worlds: flight and launch, aiming and precision, duels, construction (build, then test), force-field navigation, physics puzzles, simulators and missions, and mystery investigations. Open-ended parameter exploration is not a game format; it belongs to the Experiment Lab.
 
-Users investigate a phenomenon and identify its physical explanation.
+### 5.7 Flagship Games
 
-Game formats should be reusable across physics worlds.
+These six set the quality standard and are built first.
 
-### 5.9 Live Games
+#### 5.7.1 Rocket Builder & Launcher
 
-Each world also has one real-time flagship game, played with direct manipulation (drag, aim, steer or throttle) on the same tested physics: Projectile Master, Magnetic Maze, Temperature Control, Laser Maze, Resonance Swing, Moon Landing, Atom Builder, Ship Designer, Reactor Operator and Basketball Challenge. Games added in Phase 8 are listed under their worlds in §4.2 with the topic they cover.
+- **Play:** assemble a rocket by dragging nose cones, tanks, engines, fins and stages in a 3D hangar; launch it; control throttle, steering and staging; reach altitude, orbit and landing missions; unlock parts.
+- **Physics:** thrust, changing mass, the rocket equation, staging, gravity that weakens with height, drag in a thinning atmosphere, centre of mass and centre of pressure for stability, orbital motion.
+- **Learning:** why mass and staging matter, what thrust-to-weight means, why orbit needs sideways speed.
 
-### 5.10 Games Arcade
+#### 5.7.2 Magnetic Pull
 
-The Games section (`/games`) is for children aged about 7–12. It holds 78 arcade games: 38 made for the arcade
-and 40 brought in from the playground and flagship live games. Each has 8–12 levels on one shared 16:9 stage,
-with a title screen, a level map, a guess before each level, a host character, stickers and "How it works".
-Every game must meet the same quality bar:
+- **Play:** guide a metal or magnetic object through 3D obstacle courses by holding to energise electromagnets, switching polarity and placing magnets; swing, sling and catch.
+- **Physics:** attraction and repulsion that fall off steeply with distance, electromagnets that switch on and off, momentum, gravity and friction. The force model and its limits are documented; field lines can be shown.
+- **Learning:** polarity, how force depends on distance and current, and momentum after the field is switched off.
 
-- Its physics lives in a tested module in `src/physics` (formulas, units, limits).
+#### 5.7.3 Mini Golf
+
+- **Play:** drag back and release to putt on 3D courses with slopes, banks, moving obstacles, sand, ice and water; follow the ball with the camera; score against par over several holes.
+- **Physics:** rolling resistance by surface, motion on slopes for a rolling ball, restitution at walls, capture by the cup.
+- **Learning:** friction, energy on slopes, angles of rebound.
+
+#### 5.7.4 Snooker
+
+- **Play:** a 3D table with orbit and cue views; drag to aim, pull back and release to strike, choose where the cue tip hits the ball; full rules, practice drills and trick shots.
+- **Physics:** ball-to-ball collisions with momentum transfer, sliding then rolling friction, spin (follow, draw and side), cushion rebounds and pockets.
+- **Learning:** conservation of momentum, energy losses, friction and rotation.
+
+#### 5.7.5 Tank Duel
+
+- **Play:** turn-based artillery on destructible 3D terrain; drag to set direction and power; read wind from flags and smoke; several shell types; computer or two-player.
+- **Physics:** projectile motion with gravity and wind, drag where stated, different gravity on other worlds, impact and blast radius.
+- **Learning:** how launch angle, speed, wind and gravity shape a trajectory.
+
+#### 5.7.6 Space Duel
+
+- **Play:** two spacecraft fight around planets and moons in 3D; tap to thrust and rotate, fire projectiles that curve under gravity; use slingshots; computer or two-player. Damage is bloodless and suitable for children.
+- **Physics:** Newtonian gravity from several bodies, inertia without drag, recoil and momentum, fuel limits, orbits.
+- **Learning:** motion continues without thrust, gravity bends paths, orbits and gravity assists.
+
+### 5.8 Rework of Existing Games
+
+All present games are reworked and upgraded to this section. This covers the arcade games, the playground and flagship live games, and the round-based games in Physics Worlds that are driven by sliders and typed predictions.
+
+Each existing game is given one of these outcomes, recorded in an inventory before work starts:
+
+| Outcome | When to use it |
+|---|---|
+| Rebuild as a 3D game | The idea works as direct-manipulation play |
+| Merge into another 3D game | It repeats a mechanic, for example as a new mode or level set |
+| Convert to an experiment | Its value is in setting and comparing numbers; it moves to the Experiment Lab (§7) |
+| Retire | Only with the product owner's approval |
+
+Rules for the rework:
+
+- Reuse the tested physics modules; extend them where 3D play needs more.
+- The old version stays available until its replacement ships.
+- Saved results, stars, achievements and old links carry over.
+- Every PRD §4.2 topic remains taught by at least one game or experiment, and stays reachable from its topic page.
+
+### 5.9 Quality Bar
+
+Each game must meet all of these:
+
+- Physics lives in a tested module in `src/physics` (formulas, units, limits).
 - Every level can be won, every way of failing can happen, and the whole game can be played with the keyboard alone.
-- Decorative animation stops when the learner prefers reduced motion.
-- It appears in Games and on the topic pages it teaches.
-- It downloads at most 60 kB gzip with its shell, works offline once installed, and drops to lower detail by
-  itself on a device that cannot keep 45 frames per second.
-- How children actually play it is checked in playtests (docs/PLAYTEST.md).
-
-### Initial Mechanics Game: Projectile Master
-
-Players predict a projectile's horizontal range, adjust its launch speed and
-angle, and attempt to hit three targets at increasing distances. Successful
-hits earn points for impact accuracy and prediction accuracy. The game teaches
-how launch speed, launch angle, and gravity determine flight time, height, and
-range.
-
-The initial model uses ideal two-dimensional motion under constant standard
-gravity, with equal launch and landing heights and no air resistance or wind.
-The controls and results use SI units.
+- No typed physics values or parameter sliders (§5.2).
+- Decorative animation and camera motion are reduced when the player prefers reduced motion.
+- Color is never the only way information is given; goals and results are also available as text.
+- 60 frames per second as the target on a mid-range phone; quality drops automatically below 45, and low quality never falls below 30.
+- Playable within 5 seconds of opening on a first visit over a 4G connection, and within 2 seconds once cached.
+- Download budgets (gzip for code): the shared 3D engine and game shell at most 200 kB, loaded only when a game opens and cached once; each game's own code at most 60 kB; each game's models, textures and sounds at most 1.5 MB.
+- The app's first visit stays at most 130 kB gzip of JavaScript and does not include the 3D engine.
+- Works offline once downloaded (§12).
+- Appears in Games and on the topic pages it teaches.
+- Checked with real players (docs/PLAYTEST.md).
 
 ## 6. Electron Trajectory Lab
 
@@ -564,6 +646,8 @@ Relativistic corrections should be introduced only in an explicitly labeled adva
 
 The Experiment Lab provides access to open-ended scientific experiments.
 
+It is the only part of the app where users enter or adjust theoretical values of physics parameters (number fields and parameter sliders, in SI units). Simulations that depend on such input belong here, not in Games.
+
 Users can:
 
 - Select a physical system.
@@ -616,7 +700,7 @@ Clearly distinguish real physical predictions from hypothetical assumptions.
 
 ## 9. Challenges
 
-Challenges provide structured objectives.
+Challenges provide structured objectives. A challenge played in a game uses that game's controls (§5.2); only a challenge set in the Experiment Lab may ask for parameter values.
 
 Examples:
 
@@ -640,16 +724,17 @@ Avoid making speed the primary measure of learning.
 
 ## 10. Learning System
 
-Every game should provide:
+Every game and experiment should provide:
 
-- Introduction.
+- A short introduction.
 - Learning objectives.
 - Relevant concepts.
-- Formula explanations.
 - Interactive controls.
-- Experiment results.
-- Scientific explanation.
+- Results.
+- A scientific explanation with formula explanations.
 - Additional challenges.
+
+In games this content is brief, visual and optional to open (the introduction is part of the first level, formulas live in "How it works"). In experiments it is shown alongside the controls and measurements.
 
 Use progressive difficulty:
 
@@ -663,7 +748,7 @@ Multiple variables and independent problem solving.
 
 ### Advanced
 
-More complex systems and mathematical reasoning.
+More complex systems; mathematical reasoning in experiments, and demanding skill and planning in games.
 
 ## 11. Progression & Achievements
 
@@ -705,152 +790,74 @@ PWA requirements:
 - Local progress storage.
 - Synchronization when online.
 
-The core learning experience must not depend on an active internet connection. Every arcade game and the Games hub are precached, so a level can be played with no connection.
+The core learning experience must not depend on an active internet connection. The app shell, the Games hub, the 3D engine and the six flagship games (§5.7) are available offline after installation. Because 3D assets are larger, other games are cached when first opened, and a "Download all games" option caches the rest. The Games hub shows which games are ready offline.
 
 ## 13. Technical Architecture
 
-### Preferred Stack
+### Stack
 
 - React.
 - TypeScript.
 - Vite.
-- Tailwind CSS.
-- Zustand.
 - React Router.
-- Three.js.
-- Canvas API.
-- Phaser where appropriate.
-- Matter.js where appropriate.
+- Zustand.
+- Three.js for 3D games, loaded only when a game opens.
+- Canvas and SVG for experiments, diagrams and interface art.
+- Web Audio.
+- Plain CSS.
 - Supabase.
 - IndexedDB.
 - `vite-plugin-pwa`.
 
+Games use the project's own tested physics models. A general-purpose physics library is added only if a game needs something those models cannot reasonably provide, and the reason is recorded in AGENTS.md.
+
 ### Architecture Layers
 
 - Presentation.
-- Game engine.
+- Game engine (shared 3D shell: scene, camera, input, audio, effects, quality levels).
 - Simulation engine.
 - Physics calculations.
 - Educational content.
 - Persistence.
 
-Keep physics models independent from the UI.
+Keep physics models independent from the UI and from the 3D renderer.
 
-## 14. MVP Scope
+## 14. Release Scope: 3D Games
 
-Do not implement all physics worlds simultaneously.
+The version 1 MVP (core sections, initial games, Experiment Lab, offline support) is built. Version 2 is delivered in steps, not all at once.
 
-### Initial MVP Games
+The first version 2 release contains:
 
-#### Mechanics
-
-- Projectile Master.
-- Balance Challenge.
-- Bridge Builder.
-
-#### Electricity & Magnetism
-
-- Circuit Builder.
-- Electric Detective.
-- Electron Trajectory Lab.
-
-#### Optics
-
-- Laser Maze.
-- Lens Designer.
-
-#### Thermodynamics
-
-- Ice Melting Challenge.
-- Temperature Control.
-
-#### Astronomy
-
-- Orbit Simulator.
-- Moon Landing.
-
-**Total:** 12 initial games.
-
-Also implement:
-
-- Home.
-- Physics Worlds.
-- Experiment Lab.
-- Challenges.
-- Basic Knowledge Base.
-- Basic Achievements.
-- Local progress persistence.
-- PWA installation and offline support.
+- The shared 3D game shell.
+- The six flagship games (§5.7).
+- The existing-game inventory with an outcome for every game (§5.8).
+- A redesigned Games hub with large visual cards, "Continue playing" and offline status.
+- Removal of typed physics input from every reworked game.
 
 ## 15. Development Phases
 
-### Phase 1: Foundation
+Version 1 phases (foundation, physics core, first games, experiment system, MVP games, gamification, quality) are complete. Version 2 phases:
 
-- Initialize project.
-- Configure TypeScript.
-- Create application layout.
-- Implement routing.
-- Implement design system.
-- Configure PWA.
-- Implement local persistence.
-
-### Phase 2: Physics Core
-
-- Vector mathematics.
-- Physical constants.
-- Unit handling.
-- Simulation lifecycle.
-- Rendering architecture.
-- Physics testing infrastructure.
-
-### Phase 3: First Games
-
-Implement:
-
-- Projectile Master.
-- Balance Challenge.
-- Circuit Builder.
-- Electron Trajectory Lab.
-
-### Phase 4: Experiment System
-
-- Parameter controls.
-- Simulation measurements.
-- Experiment saving.
-- Educational explanations.
-
-### Phase 5: Remaining MVP Games
-
-Implement the other eight games.
-
-### Phase 6: Learning & Gamification
-
-- Achievements.
-- Levels.
-- Challenges.
-- Progress tracking.
-
-### Phase 7: PWA & Quality
-
-- Offline testing.
-- Performance optimization.
-- Accessibility.
-- Mobile testing.
-- Browser compatibility.
+1. **3D foundation:** engine chunk, game shell, input, camera, audio, quality levels, budgets and tests. Prove it with Mini Golf.
+2. **Aiming and collision games:** Snooker and Tank Duel.
+3. **Space and force games:** Rocket Builder & Launcher, Magnetic Pull and Space Duel.
+4. **Rework of the remaining games**, world by world, following the inventory.
+5. **Quality:** playtests, real-device testing, performance, accessibility and offline checks.
 
 ## 16. Global Acceptance Criteria
 
-The MVP is ready when:
+Version 2 is ready when:
 
 - Users can navigate all primary sections.
-- Initial games are playable.
-- Simulations respond to parameter changes.
+- Every game is a 3D game that meets §5.1–§5.5 and §5.9.
+- No game asks for a typed physics value or offers a physics parameter slider.
+- The Experiment Lab still provides full numeric parameter control.
 - Physics calculations pass automated tests.
-- Users can save and resume progress.
+- Existing progress is preserved, and users can save and resume.
 - Core functionality works offline.
 - The application is installable.
-- Responsive layouts work on mobile and desktop.
-- Educational explanations accompany simulations.
+- Layouts and controls work on phones, tablets and desktops.
+- Playtests show that new players can start and finish a first level without help.
 - No major interaction or calculation errors remain.
 
 ## 17. Future Opportunities
@@ -861,14 +868,14 @@ Potential future features:
 - Classroom challenges.
 - Shared experiments.
 - User-created experiments.
-- Multiplayer competitions.
-- Advanced 3D simulations.
+- Online multiplayer for duels and snooker.
+- Advanced 3D experiments.
 - Scientific experiment reports.
 - AI-assisted explanations.
 - Personalized learning paths.
 - Additional physics worlds.
 
-These are future opportunities, not MVP requirements.
+These are future opportunities, not requirements of the current release.
 
 ## 18. Product Success Principle
 

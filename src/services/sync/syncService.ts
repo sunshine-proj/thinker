@@ -3,9 +3,8 @@ import {
   progressRepository,
   useProgressStore,
 } from "../../store/progressStore";
-import { createSyncManager, type PendingDeletions } from "./progressSync";
-import { createSupabaseSyncAdapter } from "./supabaseAdapter";
-import { readSupabaseConfig } from "./syncConfig";
+import { createSyncManager, type PendingDeletions, type ProgressSyncAdapter } from "./progressSync";
+import { readSupabaseConfig, type SupabaseConfig } from "./syncConfig";
 
 const DELETIONS_KEY = "physics-playground.pending-experiment-deletions";
 
@@ -37,13 +36,32 @@ const storedDeletions: PendingDeletions = {
 
 const config = readSupabaseConfig();
 
+/** The Supabase code downloads with the first sync, so the first visit never carries it. */
+function lazySupabaseAdapter(settings: SupabaseConfig): ProgressSyncAdapter {
+  let loading: Promise<Required<ProgressSyncAdapter>> | null = null;
+  const adapter = () =>
+    (loading ??= import("./supabaseAdapter").then(
+      (module) => module.createSupabaseSyncAdapter(settings) as Required<ProgressSyncAdapter>,
+      (error: unknown) => {
+        // Try the download again on the next sync.
+        loading = null;
+        throw error;
+      },
+    ));
+  return {
+    push: async (data) => (await adapter()).push(data),
+    pull: async () => (await adapter()).pull(),
+    deleteExperiments: async (ids) => (await adapter()).deleteExperiments(ids),
+  };
+}
+
 /**
  * The app's single sync manager. Without Supabase configuration it is
  * "local-only" and never touches the network.
  */
 export const progressSync = createSyncManager(
   progressRepository,
-  config ? createSupabaseSyncAdapter(config) : null,
+  config ? lazySupabaseAdapter(config) : null,
   () => navigator.onLine,
   {
     pendingDeletions: storedDeletions,

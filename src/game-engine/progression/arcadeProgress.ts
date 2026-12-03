@@ -28,6 +28,19 @@ export function parseLevelResultId(id: string): { readonly gameId: string; reado
   return match ? { gameId: match[1] as string, levelIndex: Number(match[2]) - 1 } : null;
 }
 
+/** Games replaced by a rebuilt version with the same first levels (PRD §5.8): old id → new id. */
+export const REPLACED_GAMES: Readonly<Record<string, string>> = Object.freeze({ "mini-golf-planet": "mini-golf" });
+
+/**
+ * Reads a stored result of a replaced game as a result of its replacement. Stored records are left as they are (they
+ * are immutable and synced), so this is applied each time they are loaded.
+ */
+export function upgradeResult(result: GameResult): GameResult {
+  const [gameId = "", ...level] = result.gameId.split(SEPARATOR);
+  const replacement = REPLACED_GAMES[gameId];
+  return replacement ? { ...result, gameId: [replacement, ...level].join(SEPARATOR) } : result;
+}
+
 export const isLevelResult = (result: Pick<GameResult, "gameId">): boolean => parseLevelResultId(result.gameId) !== null;
 
 export interface ArcadeGameProgress {

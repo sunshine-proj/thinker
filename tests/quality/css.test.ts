@@ -61,7 +61,7 @@ describe("colour contrast (WCAG AA, 4.5:1 for text)", () => {
 
 describe("responsive design", () => {
   it("declares the mobile viewport and a 320 px minimum width", () => {
-    expect(html).toMatch(/<meta name="viewport" content="width=device-width, initial-scale=1(\.0)?"/);
+    expect(html).toMatch(/<meta name="viewport" content="width=device-width, initial-scale=1(\.0)?(, viewport-fit=cover)?"/);
     expect(css).toMatch(/body\s*\{[^}]*min-width:\s*320px/);
   });
 

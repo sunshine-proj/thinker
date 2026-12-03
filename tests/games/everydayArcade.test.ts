@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN, POINTER_UP, type ArcadeGameDefinition } from "../../src/game-engine/arcade/arcadeTypes";
-import { GOLF_HOLES, createGolf, golfHoleOf, guessAnswer, miniGolfPlanet, playShot, stepGolf, toStage, type GolfState } from "../../src/features/arcade-games/miniGolfPlanet";
 import { CRASH_TESTS, CRUMPLE_ORDER, crashOutcome, createCrashTest, eggCrashBuddies, setupCost, stepCrash, type CarSetup, type EggState } from "../../src/features/arcade-games/eggCrashBuddies";
 import { BLOCKS, MUSEUMS, createSpy, sensorSpyRobot, startWallSpot, stepSpy, type BlockId, type SpyState } from "../../src/features/arcade-games/sensorSpyRobot";
 import { BRIDGE_SITES, createBridge, pegIndex, pegsOf, referenceDesign, stepBridge, testBridge, treehouseBridges, type BridgeState } from "../../src/features/arcade-games/treehouseBridges";
@@ -12,94 +11,12 @@ const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(
 const press = (...ids: string[]) => ({ ...idle, pressed: new Set(ids) });
 
 describe("arcade catalog for the everyday games", () => {
-  it("lists the four everyday games with the right level counts", () => {
-    const entries = ARCADE_GAMES.filter((game) => game.worldId === "everyday" && !isLiveArcadeGame(game.id));
-    expect(entries.map((game) => game.id).sort()).toEqual(["egg-crash-buddies", "mini-golf-planet", "sensor-spy-robot", "treehouse-bridges"]);
-    for (const definition of [miniGolfPlanet, eggCrashBuddies, sensorSpyRobot, treehouseBridges] as const) {
+  it("lists the 2D everyday games with the right level counts", () => {
+    const entries = ARCADE_GAMES.filter((game) => game.worldId === "everyday" && !isLiveArcadeGame(game.id) && !game.engine);
+    expect(entries.map((game) => game.id).sort()).toEqual(["egg-crash-buddies", "sensor-spy-robot", "treehouse-bridges"]);
+    for (const definition of [eggCrashBuddies, sensorSpyRobot, treehouseBridges] as const) {
       expect(entries.find((game) => game.id === definition.id)?.levelCount, definition.id).toBe(definition.levels.length);
     }
-  });
-});
-
-describe("Mini Golf Planet", () => {
-  /** Shots per hole as (degrees turned from "straight at the flag", speed in 0.05 m/s steps). */
-  const SHOTS: readonly (readonly (readonly [number, number])[])[] = [
-    [[-39, 70]],
-    [[-50, 78], [-163, 78]],
-    [[-65, 78]],
-    [[-29, 78], [-155, 42]],
-    [[-14, 62]],
-    [[-38, 74]],
-    [[-180, 46]],
-    [[0, 62]],
-    [[25, 62], [-149, 78], [-111, 58]],
-    [[62, 78], [-6, 26]],
-  ];
-  const AIM_STEP = Math.PI / 180;
-
-  /** Presses the aim and strength keys exactly as a player would, then putts. */
-  const golfer = (level: number) => (_t: number, state: GolfState): ArcadePlanStep => {
-    if (state.phase !== "aim") return {};
-    const shot = SHOTS[level]![state.strokes];
-    if (!shot) return {};
-    const [turn, steps] = shot;
-    const hole = golfHoleOf(level);
-    const base = Math.atan2(hole.course.hole.y - state.ball.y, hole.course.hole.x - state.ball.x);
-    let target = base;
-    for (let i = 0; i < Math.abs(turn); i += 1) target += turn < 0 ? -AIM_STEP : AIM_STEP;
-    const speed = Math.round(steps * 5) / 100;
-    if (Math.abs(state.angle - target) > AIM_STEP / 2) return { press: [state.angle < target ? "right" : "left"] };
-    if (Math.abs(state.speed - speed) > 0.025) return { press: [state.speed < speed ? "harder" : "softer"] };
-    return { press: ["putt"] };
-  };
-
-  it("every hole can be holed within par using the keys", () => {
-    GOLF_HOLES.forEach((hole, level) => {
-      const result = runArcadeLevel(miniGolfPlanet, level, golfer(level), 200);
-      won(result, hole.id);
-      expect(result.state.strokes).toBeLessThanOrEqual(hole.par);
-      expect(result.stars).toBe(2);
-    });
-  });
-
-  it("putting too hard skips over the cup; a water shot costs a stroke and returns the ball", () => {
-    const straight = golfHoleOf(0);
-    const angle = Math.atan2(straight.course.hole.y - straight.tee.y, straight.course.hole.x - straight.tee.x);
-    // Too fast: it skips over the cup on the way past (it may still drop in later after a bounce off the back wall).
-    expect(playShot(0, straight.tee, angle, 4, 2.2).holed).toBe(false);
-    expect(playShot(0, straight.tee, angle, 4, 2.2).rest.x).toBeGreaterThan(straight.course.hole.x);
-    const water = GOLF_HOLES.findIndex((h) => h.id === "water-hazard");
-    const pond = golfHoleOf(water);
-    expect(playShot(water, pond.tee, Math.atan2(-1, 1), 3).water).toBe(true);
-    let state = createGolf(water);
-    state = { ...state, angle: Math.atan2(-1, 1), speed: 3 };
-    state = stepGolf(state, press("putt"), 1 / 60, water);
-    for (let i = 0; i < 600 && state.phase === "rolling"; i += 1) state = stepGolf(state, idle, 1 / 60, water);
-    expect(state.strokes).toBe(2);
-    expect(state.ball.x).toBe(pond.tee.x);
-    expect(state.message).toMatch(/Splash/);
-  });
-
-  it("the same putt rolls about six times further on the Moon", () => {
-    const moon = GOLF_HOLES.findIndex((h) => h.id === "moon-hole");
-    const start = { x: 1.2, y: 2.9 };
-    const earth = playShot(0, start, 0, 0.8).rest.x - start.x;
-    const lunar = playShot(moon, start, 0, 0.8).rest.x - start.x;
-    expect(lunar / earth).toBeCloseTo(9.80665 / 1.62, 0);
-  });
-
-  it("pull back from the ball and let go to putt; too many strokes loses", () => {
-    let state = createGolf(0);
-    const ball = toStage(state.ball);
-    state = stepGolf(state, { ...idle, pointer: { ...ball, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 60, 0);
-    state = stepGolf(state, { ...idle, pointer: { x: ball.x - 100, y: ball.y, down: true } }, 1 / 60, 0);
-    expect(state.speed).toBeCloseTo(1.5, 6);
-    expect(state.angle).toBeCloseTo(0, 6);
-    state = stepGolf(state, { ...idle, pointer: { x: ball.x - 100, y: ball.y, down: false }, pressed: new Set([POINTER_UP]) }, 1 / 60, 0);
-    expect(state.phase).toBe("rolling");
-    const flub = runArcadeLevel(miniGolfPlanet, 0, (_t, s) => (s.phase === "aim" ? (s.speed > 0.3 ? { press: ["softer"] } : { press: ["putt"] }) : {}), 400);
-    expect(flub.verdict.status).toBe("lost");
-    expect(guessAnswer(0).x).toBeGreaterThan(toStage(golfHoleOf(0).tee).x);
   });
 });
 
@@ -325,7 +242,6 @@ describe("drawing the everyday games", () => {
   }
 
   it("draws, describes and explains every level while playing", () => {
-    playAndDraw(miniGolfPlanet, ["harder", "putt", "left"]);
     playAndDraw(eggCrashBuddies, ["seatbelt", "crash", "crumple"]);
     playAndDraw(sensorSpyRobot, ["add-forward", "add-echo-near", "run", "add-left"]);
     playAndDraw(treehouseBridges, ["pick", "right", "pick", "up", "pick", "test"]);

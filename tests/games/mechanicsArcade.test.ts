@@ -16,7 +16,8 @@ const NO_INPUT: ArcadeInput = { pointer: null, held: new Set(), pressed: new Set
 
 describe("arcade catalog for the mechanics games", () => {
   it("matches every loaded game's id, title, world, host, theme and level count, and the title index", async () => {
-    for (const entry of ARCADE_GAMES) {
+    // The 3D games are checked the same way in tests/quality/games3d.test.ts.
+    for (const entry of ARCADE_GAMES.filter((game) => !game.engine)) {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const definition: ArcadeGameDefinition<any> = await ARCADE_GAME_LOADERS[entry.id]!();
       expect(definition.id).toBe(entry.id);
@@ -31,8 +32,9 @@ describe("arcade catalog for the mechanics games", () => {
       expect(findCatalogEntry(entry.id)).toMatchObject({ title: entry.title, path: entry.path });
       if (!isLiveArcadeGame(entry.id)) expect(ARCADE_TITLES[entry.id]).toBe(entry.title);
     }
-    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !isLiveArcadeGame(game.id)).map((game) => game.id).sort());
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !isLiveArcadeGame(game.id)).map((game) => game.id).sort()).toEqual(["pulley-pals", "pumpkin-launcher", "sky-crane-stacker", "sling-toss", "spinning-top-arena"]);
+    // Tank Duel keeps its world catalog entry, so its title lives there.
+    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !isLiveArcadeGame(game.id) && game.id !== "tank-duel").map((game) => game.id).sort());
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !isLiveArcadeGame(game.id) && !game.engine).map((game) => game.id).sort()).toEqual(["pulley-pals", "pumpkin-launcher", "sky-crane-stacker", "sling-toss", "spinning-top-arena"]);
   });
 });
 

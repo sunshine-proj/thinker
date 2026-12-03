@@ -1,2 +1,266 @@
 # Physics Playground — Roadmap
 
+Version 2 of [PRD.md](./PRD.md): modern, mobile-style 3D games. Steps 1–80 are listed in [README.md](./README.md#development-roadmap); steps 81–219 (Phases 8–10) are complete except the playtests and manual device checks, which are carried into Phase 15. Task numbers continue from 219.
+
+Each task follows the workflow and Definition of Done in [AGENTS.md](./AGENTS.md). A task is ticked only when typecheck, lint, tests, build, `verify:pwa`, `verify:performance` and `verify:games` all pass. A game task also requires the quality bar in PRD §5.9.
+
+## Overview
+
+| Phase | Goal | Tasks | Depends on |
+|---|---|---|---|
+| 11. 3D foundation | Shared 3D game shell, proven with Mini Golf | 220–240 | — |
+| 12. Aiming and collision games | Snooker and Tank Duel | 241–256 | 11 |
+| 13. Space and force games | Rocket Builder & Launcher, Magnetic Pull, Space Duel | 257–276 | 11, 12 |
+| 14. Rework of the existing games | Every other game rebuilt, merged, converted or retired | 277–321 | 12, 13 |
+| 15. Quality and release | Real players, real devices, version 2 release | 322–331 | 14 |
+
+## Phase 11: 3D Foundation
+
+**Goal:** build everything the 3D games share once, and prove it with one complete game.
+
+### Status (2026-12-03)
+
+Built: 220–234, 236 and 239. Open:
+
+- **235:** [docs/GAME_INVENTORY.md](./docs/GAME_INVENTORY.md) is proposed and waits for the product owner.
+- **237, 238:** Mini Golf and its polish are built, tested and checked in headless Chromium (desktop and a phone-sized screen), but stay unticked until the quality bar of PRD §5.9 is confirmed on a real mid-range phone and with players.
+- **240:** the playtest needs real players and phones; the protocol is in [docs/PLAYTEST.md](./docs/PLAYTEST.md).
+
+Notes where the work differs from the plan:
+
+- **221:** first-visit scripts went from 129.6 to 128.7 kB, mainly because the Supabase adapter now loads with the first sync. The 3D engine with the game shell is 183.4 of 200 kB; Mini Golf adds 12 kB.
+- **226:** the style guide is [docs/ART_STYLE.md](./docs/ART_STYLE.md). The asset loader and formats exist, but all Mini Golf art is generated in code, so no game downloads files yet.
+- **232:** every game's code is still precached, which now includes the engine. Runtime caching and "Download all games" apply to 3D game files, of which there are none yet.
+- **236:** slopes are now a continuous height field with moving obstacles, replacing the flat slope rectangles of Mini Golf Planet.
+- **237:** the score against par over several holes covers the current visit; saved progress keeps stars per hole.
+- **239:** old results are read under the new id when loaded; stored records are not rewritten. Holes 1–10 keep their order and names but not their exact layouts, and the stickers already earned stay earned.
+- **Measured:** on an emulated 4G phone (9 Mbit/s, 150 ms, CPU 4× slower) the title screen of a first visit was playable in 1.5–1.7 s. Frame rate on a real phone is not measured.
+
+### 11.1 Engine and shell
+
+- [x] 220. **Three.js chunk.** Add Three.js, pinned, in a lazily loaded engine chunk. Nothing from it may enter the first visit.
+- [x] 221. **Budgets.** Extend `verify:performance` to the PRD §5.9 budgets: first visit 130 kB, engine and shell 200 kB, game code 60 kB, game assets 1.5 MB. First recover headroom in the first visit, which was at 129.6 kB after Phase 10.
+- [x] 222. **3D game shell.** Title screen, level map, HUD, pause menu, results and "How it works" around a 3D scene, reusing the arcade shell's progression, stars and stickers. It disposes of all GPU resources on exit.
+- [x] 223. **Fixed-step loop.** Drive games from `SimulationEngine`; the renderer interpolates and only reads state. Pause automatically when the app is hidden.
+- [x] 224. **Input.** Drag-to-aim, pull-back power, swipe, tap and hold gestures, with mouse and keyboard equivalents. Primary controls within thumb reach, safe areas respected.
+- [x] 225. **Camera.** Aim, follow, orbit, zoom and replay cameras, with a reduced-motion version of each.
+- [x] 226. **Art and assets.** A visual style guide, materials, lighting, shadows, particles and a compressed asset format with a loader and progress screen.
+- [x] 227. **Audio and haptics.** Extend the Web Audio kit with positional effects; add vibration where supported, with settings for sound, music and vibration.
+- [x] 228. **Quality levels.** High, medium and low, chosen from measured frame rate and changeable by the player. Show a clear screen with links to experiments when WebGL is unavailable, and recover from a lost graphics context.
+- [x] 229. **Guidance and aids.** Animated first-level control hints, optional in-scene guess, shrinking aim line, read-only "science view", hints after repeated losses and level skipping.
+- [x] 230. **Accessibility.** Keyboard play, text alternatives for goals and results, screen-reader announcements and color-independent cues, built into the shell.
+- [x] 231. **Test harness.** Headless runs of a game's model and input without WebGL, so every level can be won and lost in tests. Extend `tests/quality` to fail on number fields or physics parameter sliders in 3D games.
+- [x] 232. **Offline assets.** Precache the shell and engine; cache each game's assets on first play; add "Download all games" and an offline-ready badge. Update `verify:pwa` to match PRD §12.
+
+### 11.2 Games hub
+
+- [x] 233. **Redesigned hub.** Large visual cards, "Continue playing", featured game, filters and offline status. One tap from a card to the title screen.
+
+### 11.3 Inventory
+
+- [x] 234. **Existing-game inventory.** Write `docs/GAME_INVENTORY.md`: every current game with its outcome (rebuild, merge, convert to experiment, retire), target game, topics, saved-result ids and old links.
+- [ ] 235. **Inventory approval.** The product owner approves the inventory, including every retirement.
+
+### 11.4 Mini Golf
+
+- [x] 236. **Mini Golf physics.** Extend `miniGolf.ts` for 3D courses: slopes, banks, moving obstacles, surfaces and cup capture, with tests and documented limits.
+- [ ] 237. **Mini Golf game.** Drag-back putting, follow camera, par scoring and at least 18 holes across themed courses.
+- [ ] 238. **Mini Golf polish.** Art, sound, celebrations, replay of a hole in one, cosmetic unlocks.
+- [x] 239. **Migration from Mini Golf Planet.** Carry over results, stars and stickers, redirect the old link and remove the old version.
+- [ ] 240. **Foundation playtest.** Test Mini Golf with real players on real phones and fix shell problems before Phase 12.
+
+**Done when:** Mini Golf meets PRD §5.9 on a real mid-range phone, offline included.
+
+## Phase 12: Aiming and Collision Games
+
+**Goal:** deliver Snooker and Tank Duel, and the shared duel features.
+
+### Status (2026-12-03)
+
+Built: both games and the shared duel features. Started at the product owner's request while 235 and 240 were still open. Open:
+
+- **245, 248, 250, 251:** built and checked in headless Chromium (desktop and a phone-sized screen), but unticked until frame rate, touch feel and the rest of PRD §5.9 are confirmed on a real phone.
+- **256:** needs real players; the protocol is in [docs/PLAYTEST.md](./docs/PLAYTEST.md).
+
+Notes where the work differs from the plan:
+
+- **241:** duels are matches beside the levels. An unfinished match is saved at each turn and offered as "Resume match" on the title screen. Matches add no level progress; wins and losses against the computer are kept on the device.
+- **242:** the computer tries shots with the game's own physics, then aims with a seeded error set by its skill. In Tank Duel its first shots are also wilder.
+- **243, 244:** limits are listed in `billiards.ts`: no friction between balls, no swerve from side spin, level cue, simplified cushions and pocket jaws.
+- **246:** "full rules" leaves out the foul-and-a-miss, touching-ball and push-shot rules; the colour or free ball hit first counts as nominated.
+- **247:** 5 drills and 10 trick shots, plus short (6 reds) and full (15 reds) frames. There is no touch button for the coarse 5° swing; touch players tap the table to aim.
+- **249–251:** the battle is in one upright plane shown in 3D. Four shell types. Wind acts only through air, so it does nothing on the Moon.
+- **254:** Tank Duel keeps its id, ten level names and sticker ids, so saved results carry over without a mapping. The battlefields themselves are new.
+- **255:** all 15 snooker and 10 tank levels are won by keyboard-only play. Each tank level is also lost in play; snooker is lost in play on one level and by running out of shots on all.
+- **Measured:** 3D engine and shell 186.2 of 200 kB; Snooker adds 15 kB and Tank Duel 11 kB. First visits on an emulated 4G phone were playable in 1.5–1.8 s. The computer's snooker search takes at most about 8 ms per fixed step on a desktop. Frame rate on a real phone is not measured.
+
+### 12.1 Shared duel features
+
+- [x] 241. **Turns and two players.** Turn management, same-device two-player mode, match results and resume.
+- [x] 242. **Computer opponent.** A reusable opponent framework with several skill levels that plays by the same physics as the player.
+
+### 12.2 Snooker
+
+- [x] 243. **Ball physics.** Ball-to-ball collisions, sliding then rolling friction and spin (follow, draw, side), tested against analytical cases.
+- [x] 244. **Cushions and pockets.** Cushion rebound with energy loss and spin, pocket capture, stable fast multi-ball contact.
+- [ ] 245. **Table and cue.** 3D table, orbit and cue views, drag to aim, pull back to strike, tip placement, shrinking aim line.
+- [x] 246. **Rules.** Full snooker rules: scoring, fouls, free ball, colour re-spotting and frame end.
+- [x] 247. **Modes.** Practice drills, at least 10 trick-shot levels, computer opponent and two-player.
+- [ ] 248. **Polish.** Sound of contact by impact speed, replays, cosmetic cues and cloths.
+
+### 12.3 Tank Duel
+
+- [x] 249. **Artillery physics.** Projectile motion with gravity, wind and stated drag, blast radius and several worlds.
+- [ ] 250. **Destructible terrain.** 3D terrain that craters and settles, within the frame-rate budget.
+- [ ] 251. **Controls and feedback.** Drag for direction and power, wind shown by flags and smoke, shell-follow camera.
+- [x] 252. **Shells and levels.** Several shell types and at least 10 levels.
+- [x] 253. **Opponents.** Computer opponent with skill levels and two-player.
+- [x] 254. **Migration from Tank Duel.** Carry over results and links, then remove the old version.
+
+### 12.4 Phase checks
+
+- [x] 255. **Level and failure tests.** Every level winnable by keyboard, every failure reachable.
+- [ ] 256. **Playtest.** Real players on both games; fix repeated problems.
+
+**Done when:** both games meet PRD §5.7 and §5.9 and are listed on their topic pages.
+
+## Phase 13: Space and Force Games
+
+**Goal:** deliver the remaining three flagship games.
+
+### 13.1 Rocket Builder & Launcher
+
+- [ ] 257. **Flight physics.** Thrust, changing mass, staging, altitude-dependent gravity and atmosphere, drag, stability from centre of mass and centre of pressure, and orbit.
+- [ ] 258. **Hangar.** Drag-and-drop 3D assembly with visual cues for balance and thrust, no number entry.
+- [ ] 259. **Flight.** Throttle, steering and staging controls, launch, follow and orbit cameras.
+- [ ] 260. **Missions.** At least 10 missions (altitude, orbit, landing), part unlocks, informative failures with replay.
+- [ ] 261. **Polish.** Exhaust, smoke, atmosphere-to-space transition and sound.
+- [ ] 262. **Migration.** Move the games the inventory assigns here (candidates: Space Mission, Rocket Delivery).
+
+### 13.2 Magnetic Pull
+
+- [ ] 263. **Magnetic physics.** Attraction and repulsion with distance, switchable electromagnets, momentum, gravity and friction, with documented limits.
+- [ ] 264. **Controls.** Hold to energise, tap to switch polarity, drag to place magnets.
+- [ ] 265. **Courses.** At least 20 3D obstacle levels with swing, sling and catch mechanics.
+- [ ] 266. **Field view and polish.** Optional field lines, effects, sound and cosmetic unlocks.
+- [ ] 267. **Migration.** Move the games the inventory assigns here (candidates: Magnetic Maze, Magnet Fishing, Maglev Dash).
+
+### 13.3 Space Duel
+
+- [ ] 268. **Gravity physics.** Ships and projectiles under several bodies, inertia, recoil and fuel, extending `nBody.ts`, with conservation tests.
+- [ ] 269. **Controls and camera.** Thrust, rotate and fire on touch and keyboard; camera that keeps both ships in view; fading predicted path.
+- [ ] 270. **Arenas.** At least 10 levels with planets, moons and slingshots, bloodless damage.
+- [ ] 271. **Opponents.** Computer opponent with skill levels, using the Phase 12 duel features, and two-player.
+- [ ] 272. **Polish.** Effects, sound, ship cosmetics.
+
+### 13.4 Phase checks
+
+- [ ] 273. **Level and failure tests.** Every level of all three games winnable by keyboard, every failure reachable.
+- [ ] 274. **Performance.** All six flagship games meet the frame-rate, load-time and download budgets and work offline.
+- [ ] 275. **Playtest.** Real players on all three games; fix repeated problems.
+- [ ] 276. **First version 2 release.** Release the six flagship games (PRD §14) with updated app description in `index.html`, the manifest and the README.
+
+**Done when:** the six flagship games are released.
+
+## Phase 14: Rework of the Existing Games
+
+**Goal:** apply the approved inventory (task 235) so that every game meets PRD §5 and no game asks for typed physics values.
+
+### 14.1 Shared work
+
+- [ ] 277. **Reusable mechanics.** Group inventory entries by mechanic (launch, steer, build, circuit, light path, sorting, mystery) and build each as a shared 3D module before the games that use it.
+- [ ] 278. **Progress migration.** One tested mapping from old result, session, star, achievement and sticker ids to new ones, covering local storage and sync, with redirects for old links.
+- [ ] 279. **Experiment conversion.** A path for converted games to become Experiment Lab definitions (`src/features/experiments/labs`) with numeric controls, predictions and saved runs.
+
+### 14.2 Mechanics
+
+- [ ] 280. **Mechanics: round-based and flagship live games.** Apply the inventory outcome to Projectile Master, Balance Challenge, Bridge Builder, Race Simulator, Space Mission, Parachute Designer, Roller Coaster Engineer, Ice Puck Pilot, Sled Slope, Cart Collider, Elevator Engineer, Rolling Race.
+- [ ] 281. **Mechanics: playground games.** Apply the inventory outcome to Domino Rally, Space Hockey.
+- [ ] 282. **Mechanics: arcade games.** Apply the inventory outcome to Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals.
+- [ ] 283. **Mechanics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.3 Electricity & Magnetism
+
+- [ ] 284. **Electricity & Magnetism: round-based and flagship live games.** Apply the inventory outcome to Circuit Builder, Electric Detective, Magnetic Maze, Power Plant, Electromagnetic Crane, Particle Accelerator Laboratory.
+- [ ] 285. **Electricity & Magnetism: playground games.** Apply the inventory outcome to Light Up the City, Magnet Fishing, Balloon Static Party.
+- [ ] 286. **Electricity & Magnetism: arcade games.** Apply the inventory outcome to Maglev Dash, Dynamo Disco, Spark Soccer, Aurora Guardians.
+- [ ] 287. **Electricity & Magnetism: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.4 Thermodynamics
+
+- [ ] 288. **Thermodynamics: round-based and flagship live games.** Apply the inventory outcome to Ice Melting Challenge, Temperature Control, Steam Engine, Refrigerator Engineer, Material Detective, Solar Cooker, Railway Gap Engineer, Entropy Shuffle.
+- [ ] 289. **Thermodynamics: playground games.** Apply the inventory outcome to Ice Cream Rescue, Hot Air Balloon Race, Penguin Igloo Builder.
+- [ ] 290. **Thermodynamics: arcade games.** Apply the inventory outcome to Popcorn Party, Ice Palace Keeper, Molecule Mosh Pit.
+- [ ] 291. **Thermodynamics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.5 Optics & Light
+
+- [ ] 292. **Optics & Light: round-based and flagship live games.** Apply the inventory outcome to Laser Maze, Lens Designer, Rainbow Creator, Vision Simulator, Mirror Illusions, Microscope Builder, Soap Bubble Colours, Diffraction Detective.
+- [ ] 293. **Optics & Light: playground games.** Apply the inventory outcome to Laser Heist, Rainbow Painter, Shadow Puppet Theatre.
+- [ ] 294. **Optics & Light: arcade games.** Apply the inventory outcome to Kingfisher Dive, Stage Light Show, Star Spotter Telescope, Kaleidoscope Studio.
+- [ ] 295. **Optics & Light: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.6 Waves & Sound
+
+- [ ] 296. **Waves & Sound: round-based and flagship live games.** Apply the inventory outcome to Sound Creator, Virtual Guitar, Wave Simulator, Echo Explorer, Frequency Detective, Wave Interference, Resonance Swing, Doppler Chase.
+- [ ] 297. **Waves & Sound: playground games.** Apply the inventory outcome to Bottle Band, Bat Night Hunt, Surf the Wave.
+- [ ] 298. **Waves & Sound: arcade games.** Apply the inventory outcome to Opera Glass Smash, Monster Hush, Whale Post, Pendulum Wave Show.
+- [ ] 299. **Waves & Sound: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.7 Astronomy
+
+- [ ] 300. **Astronomy: round-based and flagship live games.** Apply the inventory outcome to Orbit Simulator, Moon Landing, Planet Designer, Solar System Builder, Escape Velocity, Asteroid Mission, Black Hole Explorer, Star Classifier, Lightspeed Voyager.
+- [ ] 301. **Astronomy: playground games.** Apply the inventory outcome to Slingshot Space Probe, Planet Bakery, Rocket Delivery.
+- [ ] 302. **Astronomy: arcade games.** Apply the inventory outcome to Satellite Juggler, Eclipse Chaser, Star Garden, Black Hole Courier.
+- [ ] 303. **Astronomy: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.8 Modern Physics
+
+- [ ] 304. **Modern Physics: round-based and flagship live games.** Apply the inventory outcome to Atom Builder, Particle Detective, Wave or Particle?, Quantum Puzzle, Radioactive Countdown, Photoelectric Lab, Quantum Tunnel.
+- [ ] 305. **Modern Physics: playground games.** Apply the inventory outcome to Atom Disco, Ghost Particle Maze, Solar Power Plant.
+- [ ] 306. **Modern Physics: arcade games.** Apply the inventory outcome to Ghost Hide-and-Seek, Double-Slit Paintball, Particle Zoo.
+- [ ] 307. **Modern Physics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.9 Fluid Mechanics
+
+- [ ] 308. **Fluid Mechanics: round-based and flagship live games.** Apply the inventory outcome to Ship Designer, Water Pressure, Dam Engineer, Flight Simulator, Pipe Puzzle, Floating Challenge, Honey Drop Race.
+- [ ] 309. **Fluid Mechanics: playground games.** Apply the inventory outcome to Pirate Cargo Ship, Submarine Explorer, Paper Plane Contest.
+- [ ] 310. **Fluid Mechanics: arcade games.** Apply the inventory outcome to Water Rocket Club, Splash Fountain Park, Kite Festival, Potion Racers.
+- [ ] 311. **Fluid Mechanics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.10 Nuclear Physics
+
+- [ ] 312. **Nuclear Physics: round-based and flagship live games.** Apply the inventory outcome to Nuclear Puzzle, Half-Life Challenge, Fusion Simulator, Energy Detective, Isotope Explorer, Reactor Operator.
+- [ ] 313. **Nuclear Physics: playground games.** Apply the inventory outcome to Isotope Puzzle, Fossil Detective, Star Furnace.
+- [ ] 314. **Nuclear Physics: arcade games.** Apply the inventory outcome to Chain Reaction Pinball, Radiation Goalie, Mass Magic Market.
+- [ ] 315. **Nuclear Physics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.11 Everyday Life
+
+- [ ] 316. **Everyday Life: round-based and flagship live games.** Apply the inventory outcome to Bicycle Physics, Basketball Challenge, Tennis Physics, Kitchen Scientist, Car Safety Engineer, Smartphone Detective, Amusement Park Physics.
+- [ ] 317. **Everyday Life: playground games.** Apply the inventory outcome to Skate Park, Bike Downhill Race, Water Balloon Fight.
+- [ ] 318. **Everyday Life: arcade games.** Apply the inventory outcome to Egg Crash Buddies, Sensor Spy Robot, Treehouse Bridges.
+- [ ] 319. **Everyday Life: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+
+### 14.12 Clean-up
+
+- [ ] 320. **Remove old game engines.** Delete the 2D arcade, live and round frameworks and their art once nothing uses them.
+- [ ] 321. **Connected content.** Update Home, Physics Worlds stories, Challenges, daily challenge, achievements and Knowledge Base strips to point at the new games. Challenges set in games use game controls.
+
+**Done when:** the inventory is fully applied and no game offers a number field or physics parameter slider.
+
+## Phase 15: Quality and Release
+
+**Goal:** confirm with real people and devices, then release version 2.
+- [ ] 322. **Player playtests.** Update [docs/PLAYTEST.md](./docs/PLAYTEST.md) for the 3D games and run it with children and teenagers, including first-level completion without help (replaces open tasks 125 and 218).
+- [ ] 323. **Playtest fixes.** Turn every problem seen with two or more players into a task and fix it.
+- [ ] 324. **Real devices and browsers.** Run the manual checklist in [docs/TESTING.md](./docs/TESTING.md) on real iOS and Android phones, tablets and desktops (replaces open task 131).
+- [ ] 325. **Performance.** Frame rate, memory, battery and heat on a real mid-range phone over a long session.
+- [ ] 326. **Accessibility.** Keyboard-only, screen reader, reduced motion and color checks across games and the app.
+- [ ] 327. **Offline and updates.** Install, download all, play offline, update the app and keep progress.
+- [ ] 328. **End-to-end tests.** Playwright flows for each flagship game, desktop and phone, online and offline.
+- [ ] 329. **Acceptance review.** Check every item in PRD §16.
+- [ ] 330. **Documentation.** Update README, PRD status, AGENTS.md, SKILLS.md, TESTING.md and this roadmap.
+- [ ] 331. **Version 2 release.** Release the complete rework.
+
+**Done when:** PRD §16 is satisfied.

@@ -8,15 +8,10 @@ import { stopSpeaking } from "../../services/audio/speech";
 import { subscribeMuted } from "../../services/audio/tonePlayer";
 import type { SimulationSnapshot } from "../../simulation/engine";
 import { useProgressStore } from "../../store/progressStore";
-import type { GameDifficulty, GameResult } from "../../types/progress";
+import type { GameResult } from "../../types/progress";
 import { StarRating } from "../components/StarRating";
-import {
-  canSkipLevel,
-  isStickerEarned,
-  levelResultId,
-  summarizeArcadeGame,
-  type StickerDefinition,
-} from "../progression/arcadeProgress";
+import { canSkipLevel, summarizeArcadeGame, type StickerDefinition } from "../progression/arcadeProgress";
+import { levelRecord, recordLevelWin, stickersFromWin } from "../progression/levelRecording";
 import { CastPortrait } from "./art/ArtSvg";
 import { artDetail, setArtDetail } from "./art/detail";
 import { themeOf } from "./art/themes";
@@ -42,11 +37,6 @@ const GUESS_KEY_STEP = 20;
 const timestamp = () => new Date().toISOString();
 const blurActive = () => (document.activeElement instanceof HTMLElement ? document.activeElement.blur() : undefined);
 const FORM_CONTROLS = "input, select, textarea, [contenteditable='true']";
-
-function difficultyOf(level: number, count: number): GameDifficulty {
-  const third = level / Math.max(1, count);
-  return third < 1 / 3 ? "Beginner" : third < 2 / 3 ? "Intermediate" : "Advanced";
-}
 
 function drawMarker(context: CanvasRenderingContext2D, point: ArcadePoint, label: string, colour: string, plate: string, text: string): void {
   context.save();
@@ -210,16 +200,7 @@ export function ArcadeGamePage<State>({ definition }: { readonly definition: Arc
   const levelStars = won ? definition.stars(game, level, goodGuess) : 0;
   const lostNow = finished && !won;
   const triesLost = (lostTries[level] ?? 0) + (lostNow ? 1 : 0);
-  const newStickers: readonly StickerDefinition[] = (() => {
-    if (!won) return [];
-    const before = summarizeArcadeGame(resultsAtStart, definition.id, levelCount);
-    const after = summarizeArcadeGame(
-      [...resultsAtStart, { gameId: levelResultId(definition.id, level), score: 0, difficulty: "Beginner", completionStatus: "completed", completedAt: "1970-01-01T00:00:00.000Z", stars: levelStars, maxStars: 3 }],
-      definition.id,
-      levelCount,
-    );
-    return (entry?.stickers ?? []).filter((sticker) => isStickerEarned(sticker.rule, after) && !isStickerEarned(sticker.rule, before));
-  })();
+  const newStickers: readonly StickerDefinition[] = won ? stickersFromWin(entry?.stickers ?? [], resultsAtStart, definition.id, level, levelCount, levelStars) : [];
 
   const apply = (next: ArcadeParameters, reset = false) => {
     parametersRef.current = next;
@@ -306,31 +287,7 @@ export function ArcadeGamePage<State>({ definition }: { readonly definition: Arc
       return;
     }
     playSound("win");
-    const completedAt = timestamp();
-    const result: GameResult = {
-      gameId: levelResultId(definition.id, level),
-      score: levelStars * 100,
-      difficulty: difficultyOf(level, levelCount),
-      completionStatus: "completed",
-      completedAt,
-      stars: levelStars,
-      maxStars: 3,
-    };
-    const after = summarizeArcadeGame([...levelResults, result], definition.id, levelCount);
-    void recordGameResult(result).then(() => {
-      if (after.levelsWon === levelCount) {
-        return recordGameResult({
-          gameId: definition.id,
-          score: after.totalStars * 100,
-          difficulty: "Advanced",
-          completionStatus: "completed",
-          completedAt,
-          stars: after.totalStars,
-          maxStars: after.maxStars,
-        });
-      }
-      return undefined;
-    });
+    void recordLevelWin(recordGameResult, levelResults, definition.id, level, levelCount, levelStars, timestamp());
   }, [finished, verdict.status, snapshot, level, levelStars, levelCount, levelResults, definition, recordGameResult, music]);
 
   // Move keyboard focus to the main button whenever a screen or panel opens.
@@ -342,15 +299,7 @@ export function ArcadeGamePage<State>({ definition }: { readonly definition: Arc
   }, [screen, finished, paused]);
 
   const skipLevel = () => {
-    void recordGameResult({
-      gameId: levelResultId(definition.id, level),
-      score: 0,
-      difficulty: difficultyOf(level, levelCount),
-      completionStatus: "abandoned",
-      completedAt: timestamp(),
-      stars: 0,
-      maxStars: 3,
-    });
+    void recordGameResult(levelRecord(definition.id, level, levelCount, 0, timestamp()));
     chooseLevel(level + 1);
   };
 

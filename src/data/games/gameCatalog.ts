@@ -175,7 +175,7 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         title: "Tank Duel",
         kind: "game",
         path: "/games/tank-duel",
-        summary: "Take turns firing across the hills: beat the red tank with angle, power, wind and gravity.",
+        summary: "3D artillery on hills that crater: angle, power, wind, air and gravity.",
         difficulty: "Beginner",
         topics: ["motion", "gravity", "forces"],
       },

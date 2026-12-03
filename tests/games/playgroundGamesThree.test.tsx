@@ -343,7 +343,8 @@ describe("the last fifteen playground games are wired in", () => {
       expect(findCatalogEntry(id)?.path).toBe(`/games/${id}`);
       expect(game!.levels.length).toBeGreaterThanOrEqual(10);
     }
-    expect(PLAYGROUND_GAMES).toHaveLength(30);
+    // Tank Duel left the playground when it was rebuilt in 3D (ROADMAP task 254).
+    expect(PLAYGROUND_GAMES).toHaveLength(29);
   });
 
   it("renders a game page", async () => {

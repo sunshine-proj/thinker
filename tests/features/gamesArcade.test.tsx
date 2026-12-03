@@ -1,3 +1,4 @@
+import { GAME_3D_LOADERS } from "../../src/features/games3d/loaders";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, RouterProvider, createMemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -82,7 +83,7 @@ describe("Games section data", () => {
   });
 
   it("has a loader for every arcade game and lists every Phase 9 playground game", () => {
-    expect(Object.keys(ARCADE_GAME_LOADERS).sort()).toEqual(ARCADE_GAMES.map((game) => game.id).sort());
+    expect([...Object.keys(ARCADE_GAME_LOADERS), ...Object.keys(GAME_3D_LOADERS)].sort()).toEqual(ARCADE_GAMES.map((game) => game.id).sort());
     expect([...PLAYGROUND_GAME_IDS].sort()).toEqual(Object.keys(PLAYGROUND_GAME_LOADERS).sort());
     // Every playground game now lives in the arcade (task 213), so the hub lists arcade games only.
     expect(PLAYGROUND_GAME_IDS.every((id) => ARCADE_GAMES.some((game) => game.id === id))).toBe(true);

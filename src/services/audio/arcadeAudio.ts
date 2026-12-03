@@ -87,18 +87,24 @@ function noise(audio: AudioContext): AudioBuffer {
   return noiseBuffer;
 }
 
-function envelope(audio: AudioContext, start: number, seconds: number, peak: number): GainNode {
+/** Where a sound comes from: `pan` −1 (left) to 1 (right), `gain` 0–1 for distance. */
+export interface SoundPlacement {
+  readonly pan?: number;
+  readonly gain?: number;
+}
+
+function envelope(audio: AudioContext, start: number, seconds: number, peak: number, output: AudioNode): GainNode {
   const gain = audio.createGain();
   gain.gain.setValueAtTime(0, start);
   gain.gain.linearRampToValueAtTime(peak, start + 0.01);
   gain.gain.exponentialRampToValueAtTime(0.0001, start + Math.max(0.03, seconds));
-  gain.connect(audio.destination);
+  gain.connect(output);
   return gain;
 }
 
 /** Plays a sound effect; returns false when muted, silenced or without Web Audio. */
-export function playSound(effect: SoundEffect): boolean {
-  const volume = readAudioSettings().effects;
+export function playSound(effect: SoundEffect, placement: SoundPlacement = {}): boolean {
+  const volume = readAudioSettings().effects * Math.min(1, Math.max(0, placement.gain ?? 1));
   if (isMuted() || volume === 0) {
     return false;
   }
@@ -108,13 +114,20 @@ export function playSound(effect: SoundEffect): boolean {
   }
   const recipe = SOUND_EFFECTS[effect];
   const now = audio.currentTime;
+  let output: AudioNode = audio.destination;
+  if (placement.pan && typeof audio.createStereoPanner === "function") {
+    const panner = audio.createStereoPanner();
+    panner.pan.value = Math.min(1, Math.max(-1, placement.pan));
+    panner.connect(audio.destination);
+    output = panner;
+  }
   for (const sweep of recipe.sweeps) {
     const start = now + (sweep.delay ?? 0);
     const oscillator = audio.createOscillator();
     oscillator.type = sweep.type ?? "sine";
     oscillator.frequency.setValueAtTime(sweep.from, start);
     oscillator.frequency.exponentialRampToValueAtTime(Math.max(20, sweep.to), start + sweep.seconds);
-    oscillator.connect(envelope(audio, start, sweep.seconds, MAX_GAIN * volume * (sweep.volume ?? 0.7)));
+    oscillator.connect(envelope(audio, start, sweep.seconds, MAX_GAIN * volume * (sweep.volume ?? 0.7), output));
     oscillator.start(start);
     oscillator.stop(start + sweep.seconds + 0.05);
   }
@@ -124,7 +137,7 @@ export function playSound(effect: SoundEffect): boolean {
     const filter = audio.createBiquadFilter();
     filter.type = "lowpass";
     filter.frequency.value = recipe.noise.filterHz;
-    source.connect(filter).connect(envelope(audio, now, recipe.noise.seconds, MAX_GAIN * volume * recipe.noise.volume));
+    source.connect(filter).connect(envelope(audio, now, recipe.noise.seconds, MAX_GAIN * volume * recipe.noise.volume, output));
     source.start(now);
     source.stop(now + recipe.noise.seconds + 0.05);
   }

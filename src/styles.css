@@ -5019,3 +5019,329 @@ a.world-card:focus-visible {
     transition: none;
   }
 }
+
+/* 3D games (ROADMAP Phase 11). Safe areas keep controls clear of notches and home bars. */
+.play3d-stage {
+  position: relative;
+  width: min(100%, calc((100vh - 140px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #1d2440;
+}
+
+.arcade-shell--fullscreen .play3d-stage {
+  width: 100%;
+  height: calc(100vh - 70px);
+  aspect-ratio: auto;
+}
+
+.play3d-scene,
+.play3d-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.play3d-canvas {
+  display: block;
+}
+
+.play3d-stage--playing .play3d-canvas {
+  touch-action: none;
+}
+
+.play3d-hint-hand {
+  position: absolute;
+  font-size: 34px;
+  line-height: 1;
+  pointer-events: none;
+  transform: translate(-40%, -8%);
+}
+
+.play3d-bottom {
+  position: absolute;
+  right: max(10px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: max(10px, env(safe-area-inset-left));
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.play3d-bottom > * {
+  pointer-events: auto;
+}
+
+.play3d-hint-text {
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #1d2440;
+  font-weight: 700;
+}
+
+.play3d-touch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.play3d-touch .play3d-touch__button {
+  min-width: 56px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-width: 2px;
+  border-radius: 999px;
+  font-size: 14px;
+  box-shadow: 0 3px 0 #7c2d12;
+}
+
+.play3d-hud-button {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+  color: #ffffff;
+  background: #1d2440;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.play3d-hud-button[aria-pressed="true"] {
+  color: #1d2440;
+  background: #ffffff;
+}
+
+.play3d-science {
+  position: absolute;
+  top: 72px;
+  left: max(10px, env(safe-area-inset-left));
+  max-width: min(260px, 60%);
+  padding: 8px 12px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: rgb(29 36 64 / 88%);
+  font-size: 13px;
+  pointer-events: none;
+}
+
+.play3d-science dl {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+}
+
+.play3d-science dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.play3d-science dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.play3d-banner {
+  width: 100%;
+  border: 2px solid #c5cbe0;
+}
+
+.play3d-stage--intro {
+  width: min(100%, calc((100vh - 360px) * 16 / 9));
+  min-width: min(100%, 520px);
+}
+
+/* Panels stay over the 3D picture at every width. */
+.play3d-stage .arcade-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+.play3d .arcade-banner__text {
+  flex: 1 1 280px;
+}
+
+.play3d-fallback {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.games-hub__spotlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-card--3d {
+  border-color: #5467df;
+}
+
+.games-hub__offline {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px;
+  border: 2px solid #e8ebf2;
+  border-radius: 16px;
+  color: #20283a;
+  background: #ffffff;
+}
+
+.games-hub__offline h2,
+.games-hub__offline p {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .game-card--large {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* A tall phone gets a tall stage; panels take the whole of it. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .play3d-stage {
+    width: 100%;
+    height: min(74vh, 150vw);
+    aspect-ratio: auto;
+  }
+
+  .play3d-stage--intro {
+    height: min(52vh, 120vw);
+  }
+
+  .play3d-touch {
+    gap: 5px;
+  }
+
+  .play3d-touch .play3d-touch__button {
+    min-width: 48px;
+    padding: 0 9px;
+    font-size: 13px;
+  }
+
+  .play3d-science {
+    top: 150px;
+    font-size: 12px;
+  }
+}
+
+.games-hub__cast {
+  flex-wrap: wrap;
+}
+
+/* Duels (ROADMAP Phase 12). */
+.play3d-choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 4px 12px;
+  margin: 0;
+  padding: 8px 12px;
+  border: 2px solid #c5cbe0;
+  border-radius: 12px;
+}
+
+.play3d-choice {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+}
+
+.play3d-message {
+  max-width: 100%;
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 12px;
+  color: #ffffff;
+  background: rgb(29 36 64 / 88%);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+.play3d-pad {
+  display: grid;
+  justify-self: end;
+  justify-items: center;
+  gap: 2px;
+}
+
+.play3d-pad__grid {
+  display: grid;
+  grid-template-areas: ". up ." "left ball right" "center down .";
+  grid-template-columns: repeat(3, 44px);
+  grid-auto-rows: 44px;
+  gap: 2px;
+}
+
+.play3d-pad__button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 2px solid #ffffff;
+  border-radius: 10px;
+  color: #ffffff;
+  background: #1d2440;
+  cursor: pointer;
+}
+
+.play3d-pad__button--up {
+  grid-area: up;
+}
+
+.play3d-pad__button--left {
+  grid-area: left;
+}
+
+.play3d-pad__button--right {
+  grid-area: right;
+}
+
+.play3d-pad__button--down {
+  grid-area: down;
+}
+
+.play3d-pad__button--center {
+  grid-area: center;
+}
+
+.play3d-pad__ball {
+  position: relative;
+  grid-area: ball;
+  border: 2px solid #1d2440;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.play3d-pad__ball span {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #c2410c;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 700px) {
+  .play3d .arcade-hud .play3d-hud-button {
+    padding: 0 9px;
+    font-size: 12px;
+  }
+}

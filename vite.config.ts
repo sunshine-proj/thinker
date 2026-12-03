@@ -3,6 +3,15 @@ import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig(({ mode }) => ({
+  build: {
+    // Three.js is one chunk of its own: it is downloaded only when a 3D game opens and cached once for all of them.
+    // Only the library is listed: a group also takes its modules' dependencies, so naming shared app code here would
+    // make the 2D games download the engine. Budgets are checked by `npm run verify:performance`.
+    rolldownOptions: {
+      output: { codeSplitting: { groups: [{ name: "engine3d", test: /node_modules[\\/]three[\\/]/ }] } },
+    },
+    chunkSizeWarningLimit: 600,
+  },
   plugins: [
     react(),
     // The service worker is a build-time concern; tests run without it.
@@ -43,6 +52,14 @@ export default defineConfig(({ mode }) => ({
               // Client-side routes such as /worlds load the app shell when offline.
               navigateFallback: "/index.html",
               cleanupOutdatedCaches: true,
+              // Files of 3D games (src/data/games/games3d.ts) are kept the first time they are fetched (PRD §12).
+              runtimeCaching: [
+                {
+                  urlPattern: ({ url }) => url.pathname.startsWith("/game-assets/"),
+                  handler: "CacheFirst",
+                  options: { cacheName: "game-assets" },
+                },
+              ],
             },
           }),
         ]),

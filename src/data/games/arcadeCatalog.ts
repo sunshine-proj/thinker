@@ -42,6 +42,8 @@ export interface ArcadeCatalogEntry {
   readonly theme: ArcadeThemeId;
   readonly sprite: CardSpriteId;
   readonly stickers: readonly StickerDefinition[];
+  /** Set for the Version 2 games that run in the 3D shell (`src/game-engine/play3d`). */
+  readonly engine?: "3d";
 }
 
 /** Each world's host and card look; the host introduces the world's games. */
@@ -59,13 +61,12 @@ export const WORLD_LOOKS: Readonly<Record<string, { readonly host: CastId; reado
 });
 
 /**
- * Real-time games brought into the arcade shell (ROADMAP 10.13). The 30 Phase 9 playground games move here
+ * Real-time games brought into the arcade shell (ROADMAP 10.13). The Phase 9 playground games move here
  * under their own ids (task 213); the ten flagship live games get an arcade version, `<game>-arcade`, while their
  * lab stays in Physics Worlds (task 214). Their catalog entries are made from the world catalog, so no title or
  * summary is written twice. A test checks each level count against the game.
  */
 export const LIVE_ARCADE_SOURCES: readonly { readonly baseId: string; readonly flagship?: boolean; readonly levels: number; readonly sprite?: CardSpriteId }[] = Object.freeze([
-  { baseId: "tank-duel", levels: 10, sprite: "ball" },
   { baseId: "domino-rally", levels: 10, sprite: "crate" },
   { baseId: "space-hockey", levels: 10, sprite: "planet" },
   { baseId: "light-up-the-city", levels: 10, sprite: "bolt" },
@@ -148,6 +149,53 @@ function liveArcadeEntries(): ArcadeCatalogEntry[] {
 }
 
 export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
+  {
+    id: "snooker",
+    kind: "arcade",
+    title: "Snooker",
+    worldId: "mechanics",
+    path: "/games/snooker",
+    tagline: "Pot, screw back and plan your break on a 3D table!",
+    summary: "Practice drills, trick shots and full frames against the computer or a friend. Momentum passes between the balls, cloth friction turns sliding into rolling, and spin from the tip drives the cue ball on or back.",
+    topics: ["momentum", "friction", "rotation"],
+    ages: { min: 8, max: 99 },
+    minutes: 15,
+    levelCount: 15,
+    host: "pip",
+    theme: "night",
+    sprite: "ball",
+    engine: "3d",
+    stickers: [
+      { id: "first-pot", title: "First Pot", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "cue-control", title: "Cue Control", hint: "Win 6 levels", rule: { kind: "levels-won", count: 6 } },
+      { id: "trick-star", title: "Trick Star", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "maximum", title: "Maximum", hint: "Get all 45 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    // Replaced the 2D Tank Duel under the same id; its ten levels and stickers keep their ids (PRD §5.8).
+    id: "tank-duel",
+    kind: "arcade",
+    title: "Tank Duel",
+    worldId: "mechanics",
+    path: "/games/tank-duel",
+    tagline: "Turn-based artillery on 3D hills that crater!",
+    summary: "Take turns firing across the hills: beat the red tank, or a friend, with angle, power, wind, air and gravity on Earth, the Moon and Mars.",
+    topics: ["motion", "gravity", "forces"],
+    ages: { min: 8, max: 99 },
+    minutes: 12,
+    levelCount: 10,
+    host: "pip",
+    theme: "day",
+    sprite: "ball",
+    engine: "3d",
+    stickers: [
+      { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "halfway", title: "Halfway There", hint: "Win 5 levels", rule: { kind: "levels-won", count: 5 } },
+      { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "star-collector", title: "Star Collector", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
+    ],
+  },
   {
     id: "maglev-dash",
     kind: "arcade",
@@ -897,25 +945,28 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     ],
   },
   {
-    id: "mini-golf-planet",
+    id: "mini-golf",
     kind: "arcade",
-    title: "Mini Golf Planet",
+    title: "Mini Golf",
     worldId: "everyday",
-    path: "/games/mini-golf-planet",
-    tagline: "Ice, sand, slopes and a hole on the Moon!",
-    summary: "Putt round courses of grass, ice and sand, bank shots off bouncy walls and roll up and down hills. Every surface slows the ball differently, and on the Moon the same putt rolls six times as far.",
+    path: "/games/mini-golf",
+    tagline: "18 holes in 3D: windmills, ice, craters and banks!",
+    summary: "Pull back and putt round 3D courses with hills, banked turns, sand, ice, water and moving windmills. Every surface and slope changes how the ball rolls, and on the Moon the same putt goes six times as far.",
     topics: ["sports-physics", "friction", "momentum"],
     ages: { min: 7, max: 12 },
-    minutes: 8,
-    levelCount: 10,
+    minutes: 15,
+    levelCount: 18,
     host: "pip",
     theme: "day",
     sprite: "golf",
+    engine: "3d",
+    // The first four keep the ids of Mini Golf Planet, and none became harder to keep, so earned stickers stay.
     stickers: [
       { id: "first-putt", title: "First Putt", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
       { id: "bank-shot-pro", title: "Bank Shot Pro", hint: "Win 5 levels", rule: { kind: "levels-won", count: 5 } },
-      { id: "course-champion", title: "Course Champion", hint: "Win every level", rule: { kind: "all-levels" } },
-      { id: "under-par", title: "Under Par", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
+      { id: "course-champion", title: "Course Champion", hint: "Win 10 levels", rule: { kind: "levels-won", count: 10 } },
+      { id: "under-par", title: "Under Par", hint: "Collect 30 stars", rule: { kind: "stars", count: 30 } },
+      { id: "grand-champion", title: "Grand Champion", hint: "Win all 18 holes", rule: { kind: "all-levels" } },
     ],
   },
   {

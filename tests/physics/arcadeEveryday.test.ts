@@ -3,26 +3,33 @@ import { STANDARD_GRAVITY, LUNAR_GRAVITY } from "../../src/physics/core";
 import {
   AIRBAG_CUSHION,
   BELT_STRETCH,
-  CAPTURE_SPEED,
   DASHBOARD_GIVE,
-  GOLF_SURFACES,
   TWIG,
   calculateBucklingLoad,
   calculateCrash,
   calculatePassengerStoppingDistance,
-  calculatePuttSpeed,
-  calculateRollDistance,
-  isAtRest,
   kmhToMs,
-  reflectOffWall,
   solveLinear,
   solveTruss,
+} from "../../src/physics/mechanics";
+import {
+  CAPTURE_SPEED,
+  GOLF_BALL_RADIUS,
+  GOLF_SURFACES,
+  calculatePuttSpeed,
+  calculateRollDistance,
+  RAMP_BLEND,
+  isAtRest,
+  obstacleWalls,
+  reflectOffWall,
+  sampleTerrain,
   stepGolfBall,
+  surfaceAcceleration,
   type GolfBall,
   type GolfCourse,
-} from "../../src/physics/mechanics";
+} from "../../src/physics/mechanics/miniGolf";
 
-const flat = (overrides: Partial<GolfCourse> = {}): GolfCourse => ({ walls: [], zones: [], slopes: [], hole: { x: 100, y: 100 }, gravity: STANDARD_GRAVITY, ...overrides });
+const flat = (overrides: Partial<GolfCourse> = {}): GolfCourse => ({ walls: [], zones: [], terrain: [], obstacles: [], hole: { x: 100, y: 100 }, gravity: STANDARD_GRAVITY, ...overrides });
 function roll(course: GolfCourse, ball: GolfBall, seconds = 60) {
   let state = ball;
   const events: string[] = [];
@@ -54,12 +61,79 @@ describe("mini golf", () => {
   });
 
   it("speeds up downhill at (5/7) g sin θ and rests on a slope gentler than its rolling resistance", () => {
-    const course = flat({ slopes: [{ x0: -10, y0: -10, x1: 10, y1: 10, angle: 10, downhill: { x: 1, y: 0 } }], zones: [{ surface: "ice", x0: -10, y0: -10, x1: 10, y1: 10 }] });
-    const step = stepGolfBall(course, { x: 0, y: 0, vx: 0, vy: 0 }, 0.01).ball;
-    const expected = (5 / 7) * STANDARD_GRAVITY * Math.sin((10 * Math.PI) / 180) - GOLF_SURFACES.ice.rollingResistance * STANDARD_GRAVITY;
-    expect(step.vx / 0.01).toBeCloseTo(expected, 6);
-    const gentle = flat({ slopes: [{ x0: -10, y0: -10, x1: 10, y1: 10, angle: 2, downhill: { x: 1, y: 0 } }] });
-    expect(isAtRest(gentle, { x: 0, y: 0, vx: 0, vy: 0 })).toBe(true);
+    const tilted = (degrees: number) => ({ kind: "ramp" as const, axis: "x" as const, from: -10, to: 10, rise: -(20 - RAMP_BLEND) * Math.tan((degrees * Math.PI) / 180) });
+    const course = flat({ terrain: [tilted(10)], zones: [{ surface: "ice", x0: -10, y0: -10, x1: 10, y1: 10 }] });
+    const step = stepGolfBall(course, { x: 0, y: 0, vx: 0, vy: 0 }, 0.001).ball;
+    const theta = (10 * Math.PI) / 180;
+    // Along the slope: (5/7) g sin θ − μ g cos θ. In plan view the speed along x is that times cos θ.
+    const along = (5 / 7) * STANDARD_GRAVITY * Math.sin(theta);
+    const expected = along * Math.cos(theta) - GOLF_SURFACES.ice.rollingResistance * STANDARD_GRAVITY * Math.cos(theta);
+    expect(step.vx / 0.001).toBeCloseTo(expected, 6);
+    expect(isAtRest(flat({ terrain: [tilted(2)] }), { x: 0, y: 0, vx: 0, vy: 0 })).toBe(true);
+    expect(isAtRest(flat({ terrain: [tilted(10)] }), { x: 0, y: 0, vx: 0, vy: 0 })).toBe(false);
+  });
+
+  it("ramps are rounded and continuous, and reach exactly their rise", () => {
+    const course = flat({ terrain: [{ kind: "ramp", axis: "x", from: 1, to: 3, rise: 0.2 }] });
+    expect(sampleTerrain(course, 0, 0).height).toBe(0);
+    expect(sampleTerrain(course, 5, 0).height).toBeCloseTo(0.2, 12);
+    expect(sampleTerrain(course, 2, 0).height).toBeCloseTo(0.1, 12);
+    for (const edge of [1, 1 + RAMP_BLEND, 3 - RAMP_BLEND, 3]) {
+      const below = sampleTerrain(course, edge - 1e-7, 0);
+      const above = sampleTerrain(course, edge + 1e-7, 0);
+      expect(above.height).toBeCloseTo(below.height, 6);
+      expect(above.dx).toBeCloseTo(below.dx, 5);
+    }
+    expect(() => sampleTerrain(flat({ terrain: [{ kind: "ramp", axis: "y", from: 2, to: 2, rise: 1 }] }), 0, 0)).toThrow(RangeError);
+  });
+
+  it("the terrain derivatives match finite differences", () => {
+    const course = flat({ terrain: [{ kind: "mound", x: 0.3, y: -0.2, height: 0.15, radius: 0.5 }] });
+    const h = 1e-5;
+    const at = (x: number, y: number) => sampleTerrain(course, x, y);
+    const centre = at(0.6, 0.1);
+    expect(centre.dx).toBeCloseTo((at(0.6 + h, 0.1).height - at(0.6 - h, 0.1).height) / (2 * h), 6);
+    expect(centre.dy).toBeCloseTo((at(0.6, 0.1 + h).height - at(0.6, 0.1 - h).height) / (2 * h), 6);
+    expect(centre.dxx).toBeCloseTo((at(0.6 + h, 0.1).dx - at(0.6 - h, 0.1).dx) / (2 * h), 5);
+    expect(centre.dxy).toBeCloseTo((at(0.6, 0.1 + h).dx - at(0.6, 0.1 - h).dx) / (2 * h), 5);
+    expect(centre.dyy).toBeCloseTo((at(0.6, 0.1 + h).dy - at(0.6, 0.1 - h).dy) / (2 * h), 5);
+  });
+
+  it("conserves energy on a curved surface without rolling resistance", () => {
+    const course = flat({ terrain: [{ kind: "mound", x: 0, y: 0, height: -0.12, radius: 0.5 }] });
+    const energy = (x: number, y: number, vx: number, vy: number) => {
+      const t = sampleTerrain(course, x, y);
+      return 0.7 * (vx ** 2 + vy ** 2 + (t.dx * vx + t.dy * vy) ** 2) + STANDARD_GRAVITY * t.height;
+    };
+    let [x, y, vx, vy] = [-0.6, 0.15, 0.9, 0.1];
+    const start = energy(x, y, vx, vy);
+    const dt = 1 / 4000;
+    let worst = 0;
+    for (let i = 0; i < 4 / dt; i += 1) {
+      const a = surfaceAcceleration(sampleTerrain(course, x, y), { x: vx, y: vy }, STANDARD_GRAVITY);
+      vx += a.x * dt;
+      vy += a.y * dt;
+      x += vx * dt;
+      y += vy * dt;
+      worst = Math.max(worst, Math.abs(energy(x, y, vx, vy) - start));
+    }
+    expect(worst / Math.abs(start)).toBeLessThan(0.01);
+  });
+
+  it("a moving obstacle bounces the ball in its own frame", () => {
+    // A heavy wall advancing at u meets a still ball: the ball leaves at (1 + e) u.
+    const course = flat({ obstacles: [{ kind: "slider", a: { x: 0, y: -1 }, b: { x: 0, y: 1 }, travel: { x: 0.5, y: 0 }, period: 4, phase: 0, restitution: 0.8 }] });
+    const [wall] = obstacleWalls(course, 0);
+    const u = wall!.velocityAt({ x: 0, y: 0 }).x;
+    expect(u).toBeCloseTo((0.5 * 2 * Math.PI) / 4, 12);
+    const hit = stepGolfBall(course, { x: GOLF_BALL_RADIUS, y: 0, vx: 0, vy: 0 }, 0.001);
+    expect(hit.events).toContain("wall");
+    expect(hit.ball.vx).toBeCloseTo(1.8 * u, 2);
+    // A spinner's blade tip moves at ω r.
+    const spinner = obstacleWalls(flat({ obstacles: [{ kind: "spinner", x: 0, y: 0, length: 0.5, blades: 4, angularSpeed: 2, phase: 0, restitution: 0.6 }] }), 0);
+    expect(spinner).toHaveLength(4);
+    const tip = spinner[0]!.velocityAt(spinner[0]!.b);
+    expect(Math.hypot(tip.x, tip.y)).toBeCloseTo(1, 12);
   });
 
   it("bounces: equal angles with e = 1, a flatter exit with e < 1", () => {

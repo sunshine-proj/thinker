@@ -12,14 +12,14 @@ export interface CardProgress {
 }
 
 /** An illustrated game card: scene, host, title, tagline and plain-text details. */
-export function GameCard({ game, progress, size = "normal" }: { readonly game: HubGame; readonly progress?: CardProgress; readonly size?: "normal" | "large" | "small" }) {
+export function GameCard({ game, progress, offline, size = "normal" }: { readonly game: HubGame; readonly progress?: CardProgress; readonly offline?: boolean; readonly size?: "normal" | "large" | "small" }) {
   const levels = game.levelCount ?? 3;
   return (
-    <Link className={`game-card game-card--${size}`} to={game.path}>
+    <Link className={`game-card game-card--${size}${game.is3d ? " game-card--3d" : ""}`} to={game.path}>
       <GameCardArt host={game.host} sprite={game.sprite} theme={game.theme} />
       <span className="game-card__body">
         <span className="game-card__meta">
-          {game.format === "arcade" ? "ARCADE" : "PLAYGROUND"} · {worldTitle(game.worldId).toUpperCase()}
+          {game.is3d ? "3D GAME" : game.format === "arcade" ? "ARCADE" : "PLAYGROUND"} · {worldTitle(game.worldId).toUpperCase()}
         </span>
         <strong className="game-card__title">{game.title}</strong>
         {size !== "small" && <span className="game-card__tagline">{game.tagline}</span>}
@@ -27,6 +27,7 @@ export function GameCard({ game, progress, size = "normal" }: { readonly game: H
           <span>Ages {game.ages.min}–{game.ages.max}</span>
           <span>About {game.minutes} min</span>
           <span>{levels} levels</span>
+          {offline && <span><span aria-hidden="true">✓ </span>Offline</span>}
         </span>
         {progress && progress.stars > 0 && <StarRating label="stars" max={progress.maxStars} stars={progress.stars} />}
       </span>

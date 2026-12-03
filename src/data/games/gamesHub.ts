@@ -22,6 +22,8 @@ export interface HubGame {
   readonly sprite: CardSpriteId;
   /** Arcade games only: number of levels. */
   readonly levelCount?: number;
+  /** A Version 2 game in 3D. */
+  readonly is3d?: boolean;
 }
 
 export { WORLD_LOOKS } from "./arcadeCatalog";
@@ -31,7 +33,7 @@ export { WORLD_LOOKS } from "./arcadeCatalog";
  * against the playground game loaders.
  */
 export const PLAYGROUND_GAME_IDS: readonly string[] = Object.freeze([
-  "tank-duel", "domino-rally", "space-hockey",
+  "domino-rally", "space-hockey",
   "light-up-the-city", "magnet-fishing", "balloon-static-party",
   "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo",
   "laser-heist", "rainbow-painter", "shadow-puppets",
@@ -84,6 +86,7 @@ export const HUB_GAMES: readonly HubGame[] = Object.freeze([
     theme: game.theme,
     sprite: game.sprite,
     levelCount: game.levelCount,
+    is3d: game.engine === "3d",
   })),
   ...playgroundGames(),
 ]);

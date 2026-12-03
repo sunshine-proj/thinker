@@ -1,3 +1,4 @@
+import { GAME_3D_LOADERS } from "../../src/features/games3d/loaders";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
@@ -35,7 +36,7 @@ describe("Physics Worlds", () => {
 
     for (const entry of PHYSICS_WORLDS.flatMap((world) => world.entries)) {
       // Arcade games share one route, /games/:gameId, which loads them by id.
-      expect(routePaths.has(entry.path.slice(1)) || (routePaths.has("games/:gameId") && entry.path.startsWith("/games/") && Boolean(ARCADE_GAME_LOADERS[entry.path.slice(7)])), entry.path).toBe(true);
+      expect(routePaths.has(entry.path.slice(1)) || (routePaths.has("games/:gameId") && entry.path.startsWith("/games/") && Boolean(ARCADE_GAME_LOADERS[entry.path.slice(7)] ?? GAME_3D_LOADERS[entry.path.slice(7)])), entry.path).toBe(true);
     }
   });
 });

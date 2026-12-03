@@ -41,7 +41,6 @@ export const ARCADE_GAME_LOADERS: Readonly<Record<string, () => Promise<ArcadeGa
   "chain-reaction-pinball": () => import("./chainReactionPinball").then((module) => module.chainReactionPinball),
   "radiation-goalie": () => import("./radiationGoalie").then((module) => module.radiationGoalie),
   "mass-magic-market": () => import("./massMagicMarket").then((module) => module.massMagicMarket),
-  "mini-golf-planet": () => import("./miniGolfPlanet").then((module) => module.miniGolfPlanet),
   "egg-crash-buddies": () => import("./eggCrashBuddies").then((module) => module.eggCrashBuddies),
   "sensor-spy-robot": () => import("./sensorSpyRobot").then((module) => module.sensorSpyRobot),
   "treehouse-bridges": () => import("./treehouseBridges").then((module) => module.treehouseBridges),

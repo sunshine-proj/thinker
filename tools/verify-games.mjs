@@ -11,7 +11,7 @@ import { join } from "node:path";
 
 const log = join(mkdtempSync(join(tmpdir(), "arcade-audit-")), "runs.jsonl");
 writeFileSync(log, "");
-execFileSync("npx", ["vitest", "run", "tests/games", "tests/game-engine", "tests/features"], { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, ARCADE_AUDIT: log } });
+execFileSync("npx", ["vitest", "run", "tests/games", "tests/game-engine", "tests/features", "tests/play3d"], { stdio: ["ignore", "ignore", "inherit"], env: { ...process.env, ARCADE_AUDIT: log } });
 
 const runs = readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
 const games = new Map();

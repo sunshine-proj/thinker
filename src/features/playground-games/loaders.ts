@@ -34,6 +34,5 @@ export const PLAYGROUND_GAME_LOADERS: Readonly<Record<string, () => Promise<Live
   "star-furnace": () => import("./starFurnace").then((module) => module.starFurnace),
   "submarine-explorer": () => import("./submarineExplorer").then((module) => module.submarineExplorer),
   "surf-the-wave": () => import("./surfTheWave").then((module) => module.surfTheWave),
-  "tank-duel": () => import("./tankDuel").then((module) => module.tankDuel),
   "water-balloon-fight": () => import("./waterBalloonFight").then((module) => module.waterBalloonFight),
 });

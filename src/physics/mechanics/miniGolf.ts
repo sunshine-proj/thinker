@@ -1,22 +1,28 @@
 import { STANDARD_GRAVITY, assertNonNegative, assertPositive } from "../core";
 
 /**
- * A golf ball rolling on a mini-golf course, seen from above.
+ * A golf ball rolling on a three-dimensional mini-golf course.
  *
- * Rolling resistance: the turf, ice or sand slows a rolling ball with a nearly constant deceleration μ_r g, so a ball
- * putted at speed v on a flat surface stops after v²/(2 μ_r g). (Putting greens are measured this way with a
+ * The course is a height field z = h(x, y) over plan coordinates x and y (metres), made of smooth ramps and
+ * mounds, with straight walls, patches of different surfaces, moving obstacles and one cup.
+ *
+ * Slopes and banks: for a solid ball rolling without slipping on the surface, Lagrange's equations in plan
+ * coordinates give a = −∇h ((5/7) g + vᵀHv) / (1 + |∇h|²), where H is the matrix of second derivatives. On a flat
+ * incline this is (5/7) g sin θ along the slope (part of the energy goes into spinning the ball); the vᵀHv term is
+ * what lets a fast ball swing up a bank or dip through a bowl. Total energy is conserved when there is no resistance.
+ * Rolling resistance: the surface slows a rolling ball with a nearly constant deceleration μ_r g cos θ, so a ball
+ * putted at speed v on flat ground stops after v²/(2 μ_r g). (Putting greens are measured this way with a
  * "stimpmeter": a ball released at 1.83 m/s rolls 2–4 m, so μ_r ≈ 0.05–0.08.)
- * Slopes: a solid ball rolling without slipping speeds up downhill at (5/7) g sin θ, not g sin θ, because part of the
- * energy goes into spinning it.
  * Walls: the speed along the wall is kept and the speed into the wall is reversed and multiplied by the coefficient of
- * restitution e. With e = 1 the ball leaves at the angle it came in at; with e < 1 it leaves at a flatter angle.
- * The hole: a ball whose centre passes over the cup is captured if it is slow enough; faster balls skip over the hole
+ * restitution e. A moving obstacle is far heavier than the ball: the same rule applies in the obstacle's own frame.
+ * The cup: a ball whose centre passes over it is captured if it is slow enough; faster balls skip over
  * (about 1.3 m/s for a straight putt, after Holmes, 1991).
  *
- * Units: metres, seconds. Integration: fixed small steps (semi-implicit Euler).
+ * Units: metres, seconds, radians. Integration: fixed small steps (semi-implicit Euler, dt ≤ 5 ms).
  *
- * Limitations: the ball always rolls (no skidding just after the putt, no sliding on steep ice), spin does not curve
- * the path, walls are straight and rigid, and capture is all-or-nothing at one speed.
+ * Limitations: the ball always rolls (no skidding after the putt, no sliding on steep ice) and never leaves the
+ * ground; its radius is taken to be small compared with the curvature of the surface; spin does not curve the path;
+ * walls are straight, upright and taller than the ball; capture is all-or-nothing at one speed.
  */
 export const GOLF_BALL_RADIUS = 0.02135;
 export const HOLE_RADIUS = 0.054;
@@ -53,21 +59,26 @@ export interface GolfZone {
   readonly y1: number;
 }
 
-export interface GolfSlope {
-  readonly x0: number;
-  readonly y0: number;
-  readonly x1: number;
-  readonly y1: number;
-  /** Slope angle, degrees. */
-  readonly angle: number;
-  /** Downhill direction (any length). */
-  readonly downhill: Vector;
-}
+export type TerrainFeature =
+  /**
+   * A straight slope across the whole course: the height rises by `rise` (negative: falls) as `axis` goes from
+   * `from` to `to`, and stays level outside. Both ends are rounded over `RAMP_BLEND` so the ball never meets a kink.
+   */
+  | { readonly kind: "ramp"; readonly axis: "x" | "y"; readonly from: number; readonly to: number; readonly rise: number }
+  /** A smooth Gaussian hill (positive height) or hollow (negative) of width `radius` (its standard deviation). */
+  | { readonly kind: "mound"; readonly x: number; readonly y: number; readonly height: number; readonly radius: number };
+
+export type GolfObstacle =
+  /** Blades turning about a pivot, like a windmill lying flat. */
+  | { readonly kind: "spinner"; readonly x: number; readonly y: number; readonly length: number; readonly blades: number; readonly angularSpeed: number; readonly phase: number; readonly restitution: number }
+  /** A wall sliding to and fro: its centre line `a`–`b` moves by `travel` × sin(2πt/period + phase). */
+  | { readonly kind: "slider"; readonly a: Vector; readonly b: Vector; readonly travel: Vector; readonly period: number; readonly phase: number; readonly restitution: number };
 
 export interface GolfCourse {
   readonly walls: readonly GolfWall[];
   readonly zones: readonly GolfZone[];
-  readonly slopes: readonly GolfSlope[];
+  readonly terrain: readonly TerrainFeature[];
+  readonly obstacles: readonly GolfObstacle[];
   readonly hole: Vector;
   readonly gravity: number;
 }
@@ -90,18 +101,109 @@ export function surfaceAt(course: GolfCourse, x: number, y: number): GolfSurface
   return surface;
 }
 
-/** Downhill acceleration vector at a point, m/s². */
-export function slopeAcceleration(course: GolfCourse, x: number, y: number): Vector {
-  let ax = 0;
-  let ay = 0;
-  for (const slope of course.slopes) {
-    if (!inside(slope, x, y)) continue;
-    const length = Math.hypot(slope.downhill.x, slope.downhill.y);
-    const magnitude = ROLLING_SPHERE_FACTOR * course.gravity * Math.sin((slope.angle * Math.PI) / 180);
-    ax += (magnitude * slope.downhill.x) / length;
-    ay += (magnitude * slope.downhill.y) / length;
+/** Length over which each end of a ramp is rounded, m. */
+export const RAMP_BLEND = 0.2;
+
+export interface TerrainSample {
+  readonly height: number;
+  /** First derivatives of the height. */
+  readonly dx: number;
+  readonly dy: number;
+  /** Second derivatives of the height, 1/m. */
+  readonly dxx: number;
+  readonly dxy: number;
+  readonly dyy: number;
+}
+
+/** Height, slope and curvature of a rounded ramp at position u along its axis. */
+function rampProfile(u: number, from: number, to: number, rise: number): { readonly height: number; readonly slope: number; readonly curvature: number } {
+  const length = to - from;
+  const blend = Math.min(RAMP_BLEND, length / 2);
+  const middle = rise / (length - blend);
+  const t = u - from;
+  if (t <= 0) return { height: 0, slope: 0, curvature: 0 };
+  if (t >= length) return { height: rise, slope: 0, curvature: 0 };
+  if (t < blend) return { height: (middle * t * t) / (2 * blend), slope: (middle * t) / blend, curvature: middle / blend };
+  if (t > length - blend) {
+    const left = length - t;
+    return { height: rise - (middle * left * left) / (2 * blend), slope: (middle * left) / blend, curvature: -middle / blend };
   }
-  return { x: ax, y: ay };
+  return { height: middle * (t - blend / 2), slope: middle, curvature: 0 };
+}
+
+export function sampleTerrain(course: Pick<GolfCourse, "terrain">, x: number, y: number): TerrainSample {
+  let height = 0;
+  let dx = 0;
+  let dy = 0;
+  let dxx = 0;
+  let dxy = 0;
+  let dyy = 0;
+  for (const feature of course.terrain) {
+    if (feature.kind === "ramp") {
+      if (!(feature.to > feature.from)) throw new RangeError("A ramp needs to > from.");
+      const profile = rampProfile(feature.axis === "x" ? x : y, feature.from, feature.to, feature.rise);
+      height += profile.height;
+      if (feature.axis === "x") {
+        dx += profile.slope;
+        dxx += profile.curvature;
+      } else {
+        dy += profile.slope;
+        dyy += profile.curvature;
+      }
+    } else {
+      assertPositive(feature.radius, "mound radius");
+      const px = x - feature.x;
+      const py = y - feature.y;
+      const variance = feature.radius ** 2;
+      const value = feature.height * Math.exp(-(px * px + py * py) / (2 * variance));
+      height += value;
+      dx += (-px / variance) * value;
+      dy += (-py / variance) * value;
+      dxx += ((px * px) / variance - 1) * (value / variance);
+      dyy += ((py * py) / variance - 1) * (value / variance);
+      dxy += ((px * py) / variance ** 2) * value;
+    }
+  }
+  return { height, dx, dy, dxx, dxy, dyy };
+}
+
+/** Plan-view acceleration of a ball rolling on the surface with velocity v, without rolling resistance, m/s². */
+export function surfaceAcceleration(sample: TerrainSample, velocity: Vector, gravity: number): Vector {
+  const curvature = sample.dxx * velocity.x ** 2 + 2 * sample.dxy * velocity.x * velocity.y + sample.dyy * velocity.y ** 2;
+  const factor = -(ROLLING_SPHERE_FACTOR * gravity + curvature) / (1 + sample.dx ** 2 + sample.dy ** 2);
+  return { x: factor * sample.dx, y: factor * sample.dy };
+}
+
+/** Deceleration from rolling resistance on this patch of the course, μ_r g cos θ. */
+export function resistanceAt(course: GolfCourse, x: number, y: number): number {
+  const { dx, dy } = sampleTerrain(course, x, y);
+  return (GOLF_SURFACES[surfaceAt(course, x, y)].rollingResistance * course.gravity) / Math.sqrt(1 + dx * dx + dy * dy);
+}
+
+export interface MovingWall extends GolfWall {
+  /** Velocity of the obstacle at a point on it, m/s. */
+  velocityAt(point: Vector): Vector;
+}
+
+/** The walls of the moving obstacles at time t (seconds since the hole began). */
+export function obstacleWalls(course: Pick<GolfCourse, "obstacles">, t: number): MovingWall[] {
+  return course.obstacles.flatMap((obstacle): MovingWall[] => {
+    if (obstacle.kind === "spinner") {
+      const pivot = { x: obstacle.x, y: obstacle.y };
+      const velocityAt = (p: Vector) => ({ x: -obstacle.angularSpeed * (p.y - pivot.y), y: obstacle.angularSpeed * (p.x - pivot.x) });
+      return Array.from({ length: obstacle.blades }, (_, blade) => {
+        const angle = obstacle.phase + obstacle.angularSpeed * t + (2 * Math.PI * blade) / obstacle.blades;
+        return { a: pivot, b: { x: pivot.x + obstacle.length * Math.cos(angle), y: pivot.y + obstacle.length * Math.sin(angle) }, restitution: obstacle.restitution, velocityAt };
+      });
+    }
+    assertPositive(obstacle.period, "slider period");
+    const rate = (2 * Math.PI) / obstacle.period;
+    const offset = Math.sin(rate * t + obstacle.phase);
+    const speed = rate * Math.cos(rate * t + obstacle.phase);
+    const velocity = { x: obstacle.travel.x * speed, y: obstacle.travel.y * speed };
+    const move = (p: Vector) => ({ x: p.x + obstacle.travel.x * offset, y: p.y + obstacle.travel.y * offset });
+    return [{ a: move(obstacle.a), b: move(obstacle.b), restitution: obstacle.restitution, velocityAt: () => velocity }];
+  });
 }
 
 /** Distance a ball putted at `speed` rolls on flat ground of this surface: v² / (2 μ_r g). */
@@ -143,19 +245,18 @@ function closestOnSegment(a: Vector, b: Vector, p: Vector): Vector {
 
 /** True when the ball would stay put here: too slow to move and the slope can't overcome rolling resistance. */
 export function isAtRest(course: GolfCourse, ball: GolfBall): boolean {
-  const surface = surfaceAt(course, ball.x, ball.y);
-  const slope = slopeAcceleration(course, ball.x, ball.y);
-  return Math.hypot(ball.vx, ball.vy) < 0.005 && Math.hypot(slope.x, slope.y) <= GOLF_SURFACES[surface].rollingResistance * course.gravity;
+  if (Math.hypot(ball.vx, ball.vy) >= 0.005) return false;
+  const slope = surfaceAcceleration(sampleTerrain(course, ball.x, ball.y), { x: 0, y: 0 }, course.gravity);
+  return Math.hypot(slope.x, slope.y) <= resistanceAt(course, ball.x, ball.y);
 }
 
-/** One small step (dt ≤ ~5 ms). Returns the new ball and what happened. */
-export function stepGolfBall(course: GolfCourse, ball: GolfBall, dt: number): { readonly ball: GolfBall; readonly events: readonly GolfEvent[] } {
+/** One small step (dt ≤ 5 ms) starting at time t. Returns the new ball and what happened. */
+export function stepGolfBall(course: GolfCourse, ball: GolfBall, dt: number, t = 0): { readonly ball: GolfBall; readonly events: readonly GolfEvent[] } {
   assertPositive(dt, "dt");
   const events: GolfEvent[] = [];
-  const surface = surfaceAt(course, ball.x, ball.y);
-  if (surface === "water") return { ball: { ...ball, vx: 0, vy: 0 }, events: ["water"] };
-  const resistance = GOLF_SURFACES[surface].rollingResistance * course.gravity;
-  const slope = slopeAcceleration(course, ball.x, ball.y);
+  if (surfaceAt(course, ball.x, ball.y) === "water") return { ball: { ...ball, vx: 0, vy: 0 }, events: ["water"] };
+  const resistance = resistanceAt(course, ball.x, ball.y);
+  const slope = surfaceAcceleration(sampleTerrain(course, ball.x, ball.y), { x: ball.vx, y: ball.vy }, course.gravity);
   let vx = ball.vx + slope.x * dt;
   let vy = ball.vy + slope.y * dt;
   const speed = Math.hypot(vx, vy);
@@ -169,15 +270,21 @@ export function stepGolfBall(course: GolfCourse, ball: GolfBall, dt: number): { 
   }
   let x = ball.x + vx * dt;
   let y = ball.y + vy * dt;
-  for (const wall of course.walls) {
+  const still = () => ({ x: 0, y: 0 });
+  const walls: readonly MovingWall[] = [...obstacleWalls(course, t + dt), ...course.walls.map((wall) => ({ ...wall, velocityAt: still }))];
+  for (const wall of walls) {
     const near = closestOnSegment(wall.a, wall.b, { x, y });
     const gap = Math.hypot(x - near.x, y - near.y);
     if (gap >= GOLF_BALL_RADIUS || gap === 0) continue;
     const normal = { x: (x - near.x) / gap, y: (y - near.y) / gap };
-    const reflected = reflectOffWall({ x: vx, y: vy }, normal, wall.restitution);
-    if (reflected.x !== vx || reflected.y !== vy) events.push("wall");
-    vx = reflected.x;
-    vy = reflected.y;
+    const moving = wall.velocityAt(near);
+    const relative = { x: vx - moving.x, y: vy - moving.y };
+    const reflected = reflectOffWall(relative, normal, wall.restitution);
+    if (reflected !== relative) {
+      events.push("wall");
+      vx = reflected.x + moving.x;
+      vy = reflected.y + moving.y;
+    }
     x = near.x + normal.x * GOLF_BALL_RADIUS;
     y = near.y + normal.y * GOLF_BALL_RADIUS;
   }

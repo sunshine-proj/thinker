@@ -23,7 +23,9 @@ type AnyArcade = ArcadeGameDefinition<any>;
 // oxlint-disable-next-line typescript/no-explicit-any
 type AnyLive = LiveGameDefinition<any>;
 
-const loadAll = async (): Promise<AnyArcade[]> => Promise.all(ARCADE_GAMES.map((game) => ARCADE_GAME_LOADERS[game.id]!()));
+/** The 2D arcade games; the 3D games have their own checks in games3d.test.tsx. */
+const FLAT_GAMES = ARCADE_GAMES.filter((game) => !game.engine);
+const loadAll = async (): Promise<AnyArcade[]> => Promise.all(FLAT_GAMES.map((game) => ARCADE_GAME_LOADERS[game.id]!()));
 const liveOf = async (source: (typeof LIVE_ARCADE_SOURCES)[number]): Promise<AnyLive> =>
   (source.flagship ? findLiveGameFor(source.baseId) : await PLAYGROUND_GAME_LOADERS[source.baseId]!()) as AnyLive;
 
@@ -44,7 +46,7 @@ const NO_FAILURE_STATE = new Set([
 describe("controls of every arcade game", () => {
   it("give every action a key, never the shell's pause keys, and never one key to two actions", async () => {
     const games = await loadAll();
-    expect(games).toHaveLength(ARCADE_GAMES.length);
+    expect(games).toHaveLength(FLAT_GAMES.length);
     for (const game of games) {
       const keys = game.actions.flatMap((action) => action.keys);
       expect(game.actions.every((action) => action.keys.length > 0), game.id).toBe(true);
@@ -171,6 +173,7 @@ describe("the physics behind every game", () => {
   const physicsTests = readdirSync(join(ROOT, "tests/physics")).map((name) => readFileSync(join(ROOT, "tests/physics", name), "utf8")).join("\n");
   const gameFiles = [
     ...ARCADE_GAMES.filter((game) => !LIVE_ARCADE_SOURCES.some((source) => liveArcadeId(source) === game.id)).map((game) => {
+      if (game.engine === "3d") return `src/features/games3d/${game.id}/game.ts`;
       const camel = game.id.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
       return `src/features/arcade-games/${camel}.ts`;
     }),

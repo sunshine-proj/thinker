@@ -27,13 +27,11 @@ import { spaceHockey } from "./spaceHockey";
 import { starFurnace } from "./starFurnace";
 import { submarineExplorer } from "./submarineExplorer";
 import { surfTheWave } from "./surfTheWave";
-import { tankDuel } from "./tankDuel";
 import { waterBalloonFight } from "./waterBalloonFight";
 
 /** Phase 9 playground games for younger pupils; each has its own catalog entry. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const PLAYGROUND_GAMES: readonly LiveGameDefinition<any>[] = Object.freeze([
-  tankDuel,
   lightUpTheCity,
   bottleBand,
   pirateCargoShip,

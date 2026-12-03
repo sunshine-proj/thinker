@@ -1,6 +1,6 @@
 // Checks the production build against size budgets so the first visit stays fast on a phone.
 // Run after `npm run build`:  npm run verify:performance
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 
@@ -10,6 +10,9 @@ const budgets = {
   entryScriptGzip: 130 * KB, // the shell, router, store and shared physics: everything a first visit downloads
   largestPageChunkGzip: 60 * KB, // any single lazily loaded page, and each game with its shell
   stylesheetGzip: 20 * KB,
+  // PRD §5.9, 3D games. Each game's own code has the same 60 kB as any page.
+  engineAndShell3dGzip: 200 * KB, // Three.js and the 3D game shell: downloaded once, when a 3D game opens
+  assets3dBytes: 1.5 * KB * KB, // one 3D game's models, textures and sounds, as stored
 };
 
 const files = readdirSync(dist).map((name) => ({ name, gzip: gzipSync(readFileSync(join(dist, name))).length }));
@@ -32,11 +35,13 @@ function staticClosure(start) {
 }
 const startup = entry ? staticClosure(entry.name) : new Set();
 const startupGzip = scripts.filter((file) => startup.has(file.name)).reduce((sum, file) => sum + file.gzip, 0);
-const pages = scripts.filter((file) => !startup.has(file.name) && !file.name.startsWith("workbox") && !file.name.startsWith("virtual_pwa"));
+const isEngine = (name) => name.startsWith("engine3d-");
+const pages = scripts.filter((file) => !startup.has(file.name) && !isEngine(file.name) && !file.name.startsWith("workbox") && !file.name.startsWith("virtual_pwa"));
 const largestPage = pages.reduce((best, file) => (file.gzip > best.gzip ? file : best), { name: "none", gzip: 0 });
 // What opening one game downloads after the first visit (ROADMAP task 216: 60 kB gzip per game): the game's
 // chunk and the arcade shell (or, for a flagship's lab, the live-game page), with every chunk they import
 // statically that the first visit did not already bring.
+const failures = [];
 const gzipOf = new Map(scripts.map((file) => [file.name, file.gzip]));
 const chunkOf = (base) => scripts.find((file) => file.name.startsWith(`${base}-`))?.name;
 const costOf = (...chunks) => {
@@ -58,13 +63,12 @@ const gameCosts = games.map((game) => {
 });
 if (process.env.LIST_GAMES) console.log([...gameCosts].sort((a, b) => b.gzip - a.gzip).slice(0, Number(process.env.LIST_GAMES)).map((game) => `  ${game.name} ${(game.gzip / KB).toFixed(1)} kB`).join("\n"));
 const heaviestGame = gameCosts.reduce((best, game) => (game.gzip > best.gzip ? game : best), { name: "none", gzip: 0 });
-const stylesheet = files.find((file) => file.name.endsWith(".css"));
-const failures = [];
 const report = (label, size, budget) => {
-  const line = `${label}: ${(size / KB).toFixed(1)} kB gzip (budget ${(budget / KB).toFixed(0)} kB)`;
+  const line = `${label}: ${(size / KB).toFixed(1)} kB (budget ${(budget / KB).toFixed(0)} kB)`;
   console.log(line);
   if (size > budget) failures.push(line);
 };
+const stylesheet = files.find((file) => file.name.endsWith(".css"));
 
 if (!entry) failures.push("entry chunk not found");
 else report(`first-visit scripts (${[...startup].join(", ")})`, startupGzip, budgets.entryScriptGzip);
@@ -72,6 +76,28 @@ report(`largest page chunk ${largestPage.name}`, largestPage.gzip, budgets.large
 report(`heaviest game with its shell (${heaviestGame.name}, ${gameCosts.length} games)`, heaviestGame.gzip, budgets.largestPageChunkGzip);
 for (const game of gameCosts) if (game !== heaviestGame && game.gzip > budgets.largestPageChunkGzip) failures.push(`game ${game.name}: ${(game.gzip / KB).toFixed(1)} kB gzip`);
 if (gameCosts.length < 70) failures.push(`only ${gameCosts.length} games found`);
+
+// 3D games: the engine and shell together, then what each game adds to them.
+const engine = scripts.find((file) => isEngine(file.name));
+const shell3d = chunkOf("Game3DPage");
+if (!engine || !shell3d) failures.push("the 3D engine or shell has no chunk of its own");
+for (const name of startup) if (readFileSync(join(dist, name), "utf8").includes("WebGLRenderer")) failures.push(`the first visit includes the 3D engine (${name})`);
+for (const file of scripts) if (!isEngine(file.name) && readFileSync(join(dist, file.name), "utf8").includes("THREE.WebGLRenderer")) failures.push(`Three.js leaked outside the engine chunk into ${file.name}`);
+const shellClosure = new Set([...(shell3d ? staticClosure(shell3d) : []), ...(engine ? staticClosure(engine.name) : []), ...staticClosure(chunkOf("ArcadeGameRoute"))]);
+const sizeOf = (names) => [...names].filter((name) => !startup.has(name)).reduce((sum, name) => sum + gzipOf.get(name), 0);
+report("3D engine and game shell", sizeOf(shellClosure), budgets.engineAndShell3dGzip);
+const games3d = readdirSync(join(source, "games3d"), { withFileTypes: true }).filter((item) => item.isDirectory()).map((item) => item.name);
+for (const id of games3d) {
+  const chunk = chunkOf(id);
+  if (!chunk) {
+    failures.push(`no chunk of its own for the 3D game ${id}`);
+    continue;
+  }
+  report(`3D game ${id}, own code`, sizeOf([...staticClosure(chunk)].filter((name) => !shellClosure.has(name))), budgets.largestPageChunkGzip);
+  const folder = new URL(`../dist/game-assets/${id}/`, import.meta.url).pathname;
+  const stored = existsSync(folder) ? readdirSync(folder, { recursive: true }).map((name) => statSync(join(folder, name))).filter((stat) => stat.isFile()) : [];
+  report(`3D game ${id}, files`, stored.reduce((sum, stat) => sum + stat.size, 0), budgets.assets3dBytes);
+}
 if (stylesheet) report(`stylesheet ${stylesheet.name}`, stylesheet.gzip, budgets.stylesheetGzip);
 console.log(`${pages.length} lazily loaded page chunks`);
 if (pages.length < 20) failures.push("pages are not code-split (fewer than 20 lazy chunks)");

@@ -2,7 +2,7 @@
 
 ## 1. Project Overview
 
-You are developing Physics Playground, an interactive Progressive Web Application (PWA) that teaches physics through games, challenges, theoretical experiments, and interactive simulations.
+You are developing Physics Playground, an interactive Progressive Web Application (PWA) that teaches physics through modern, mobile-style 3D games, challenges, theoretical experiments, and interactive simulations.
 
 The application's core philosophy is:
 
@@ -12,9 +12,9 @@ This is not a traditional educational website. The actual laws of physics must d
 
 Users should be able to:
 
-- Play physics-based games.
+- Play 3D physics games controlled by touch, mouse or keyboard.
 - Conduct virtual scientific experiments.
-- Manipulate physical parameters.
+- Set exact physical parameters in the Experiment Lab.
 - Observe real-time simulation results.
 - Solve scientific challenges.
 - Learn theoretical concepts through experimentation.
@@ -33,6 +33,8 @@ Users should be able to:
 - Use TypeScript strictly.
 - Prefer small, independently testable modules.
 - Every interactive control must have a functional purpose.
+- Excellent user experience is a requirement, not polish added later.
+- Games never require typed physics values or physics parameter sliders; that input belongs only to experiments.
 
 Never implement visual-only simulations that present physically incorrect behavior as scientifically accurate.
 
@@ -57,8 +59,8 @@ If a simulation uses simplifications, document them clearly.
 
 - HTML Canvas
 - SVG
+- Three.js for 3D games and for simulations that need 3D
 - Phaser for game-oriented 2D experiences when useful
-- Three.js for 3D simulations
 - Matter.js for suitable rigid-body simulations
 
 Use custom mathematical physics models when they provide better scientific control than general-purpose physics libraries.
@@ -84,8 +86,8 @@ Use the latest mutually compatible stable versions when initializing the project
 ### Stack decisions (recorded in Phase 8, task 128)
 
 - **Styling: plain CSS, not Tailwind.** All styles live in `src/styles.css` with shared tokens on `:root`. The automated contrast, touch-target and responsive checks in `tests/quality/css.test.ts` read that one stylesheet, and the whole stylesheet is about 11 kB gzip. Adopting Tailwind would mean rewriting every component's markup for no gain in accessibility or size. Revisit only if the stylesheet becomes hard to maintain.
-- **Graphics: Canvas and SVG, not Three.js.** Every current simulation explains its physics better in 2D: the electron lab uses a 3D projection and a top view with dots and crosses, and orbits are planar. Three.js would add about 150 kB gzip to the pages that use it. Introduce it only for a simulation that genuinely needs interactive 3D, lazily loaded on that page.
-- **Phaser and Matter.js are not used.** Real-time games run on the project's own `SimulationEngine` with tested physics step functions (`src/game-engine/live`), which gives better scientific control (AGENTS §3).
+- **Graphics: Three.js for games, Canvas and SVG for experiments** (changed 2026-12-03, PRD 2.0, replacing the Phase 8 "not Three.js" decision). Games must be modern 3D games, so they share a Three.js engine chunk that is loaded only when a game opens and never on the first visit (budgets in PRD §5.9). Experiments and diagrams stay in 2D wherever that explains the physics better. Three.js is used through the shared 3D game shell (`src/game-engine/play3d`): rules and physics stay free of Three.js so levels play headlessly, and only `play3d/three` and each game's `scene.ts` import it (a test enforces this). Mini Golf, Snooker and Tank Duel are in 3D; the other games are still 2D and are reworked as PRD §5.8 describes.
+- **Phaser and Matter.js are not used.** Real-time games run on the project's own `SimulationEngine` with tested physics step functions (`src/game-engine/live`), which gives better scientific control (AGENTS §3). The 3D renderer only draws the state those models produce.
 - **Supabase without a client library.** Sync talks to Supabase's documented REST endpoints with `fetch` (`src/services/sync/supabaseAdapter.ts`), so no SDK is added to the bundle. It is active only when `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are set; the schema is in `supabase/migrations/`.
 - **Linting: oxlint** (see the README), because typescript-eslint does not support TypeScript 7 yet.
 
@@ -248,6 +250,14 @@ Each game should have a consistent structure:
 - Scientific explanation.
 - Difficulty levels.
 
+Games are modern 3D mobile-style games (PRD §5):
+
+- Parameters are set by direct manipulation in the scene (drag, swipe, aim, hold, build). No number fields, typed predictions or physics parameter sliders; live values may be shown read-only.
+- Outcomes come from tested models in `src/physics`; rendering, camera and effects never decide a result.
+- Build scene, camera, input, audio, effects and quality levels once in a shared 3D game shell.
+- Use popular games as references for genre and quality only; all names, art, sound and levels are original.
+- When reworking an existing game, keep the old one until the replacement ships and preserve saved progress and links (PRD §5.8).
+
 Create reusable game components and mechanics.
 
 Do not create separate implementations of identical mechanics for different physics topics.
@@ -268,7 +278,9 @@ Include:
 
 Encourage experimentation rather than immediately revealing answers.
 
-Where possible, ask users to predict the outcome before running a simulation.
+Where possible, ask users to predict the outcome before running a simulation. In games the prediction is optional and made visually (tap a spot, pick a picture); in experiments it may be numeric.
+
+In games, formulas and explanations are optional to open and must not stand between the player and the action.
 
 ## 9. UI/UX Requirements
 
@@ -297,6 +309,15 @@ Design should feel like a modern scientific playground.
 
 Avoid overcrowded interfaces.
 
+### Game Experience
+
+- One tap to open, one more to play; instant retry.
+- Controls taught by doing, within thumb reach, with feedback within 100 ms.
+- Game feel: purposeful camera, animation, sound, vibration where supported, celebrations.
+- No advertisements, purchases, loot boxes or pressure timers.
+
+The full requirements are in PRD §5.4.
+
 ## 10. PWA Requirements
 
 The application must:
@@ -322,7 +343,9 @@ Requirements:
 - Avoid unnecessary React re-renders.
 - Keep animation calculations outside React rendering.
 - Use efficient Canvas rendering.
-- Avoid unnecessarily expensive 3D effects.
+- Avoid unnecessarily expensive 3D effects; offer automatic and manual graphics quality levels.
+- Dispose of Three.js geometries, materials, textures and renderers when a game closes.
+- Keep the 3D engine out of the first-visit bundle and meet the budgets in PRD §5.9.
 - Optimize large simulation datasets.
 - Provide reduced-motion alternatives.
 - Limit simulation complexity on low-powered devices.
@@ -344,6 +367,9 @@ Every new feature must include appropriate tests.
 - Objectives.
 - Scoring.
 - Success/failure conditions.
+- Every level winnable and playable by keyboard alone.
+- No typed physics input or parameter sliders.
+- Frame rate, load time and download budgets.
 
 ### UI
 
@@ -390,6 +416,7 @@ A feature is complete when:
 - Its physics is scientifically justified.
 - Its calculations are tested.
 - Its UI works on mobile and desktop.
+- A game also meets the user experience and quality bar in PRD §5.4 and §5.9, checked on a real phone.
 - Its controls work.
 - It handles errors.
 - It follows the project architecture.

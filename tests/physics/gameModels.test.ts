@@ -197,7 +197,8 @@ describe("mini golf surfaces", () => {
         { surface: "sand", x0: 0, y0: 0, x1: 2, y1: 2 },
         { surface: "water", x0: 1, y0: 1, x1: 3, y1: 3 },
       ],
-      slopes: [],
+      terrain: [],
+      obstacles: [],
       hole: { x: 5, y: 5 },
       gravity: STANDARD_GRAVITY,
     };
