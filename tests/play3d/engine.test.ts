@@ -7,7 +7,9 @@ import { QUALITY, createAutoQuality } from "../../src/game-engine/play3d/quality
 import { MAX_REPLAY_FRAMES, createReplayRecorder } from "../../src/game-engine/play3d/replay";
 import { DEFAULT_PLAY3D_SETTINGS, readPlay3DSettings, vibrate, writePlay3DSettings } from "../../src/game-engine/play3d/settings";
 import { miniGolf } from "../../src/features/games3d/mini-golf/game";
-import { REPLACED_GAMES, summarizeArcadeGame, upgradeResult } from "../../src/game-engine/progression/arcadeProgress";
+import { summarizeArcadeGame } from "../../src/game-engine/progression/arcadeProgress";
+import { REPLACED_GAMES } from "../../src/game-engine/progression/mergedGames";
+import { upgradeResult } from "../../src/game-engine/progression/migration";
 import { findArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { isStickerEarned } from "../../src/game-engine/progression/arcadeProgress";
 import { SimulationEngine, type SimulationScheduler } from "../../src/simulation/engine";

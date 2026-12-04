@@ -6,9 +6,10 @@ import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
 import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { StickerAlbum } from "../../src/features/arcade/StickerAlbum";
 import { RETIRED_STICKER_PAGES } from "../../src/features/arcade/retiredStickers";
-import { summarizeArcadeGame, upgradeResults } from "../../src/game-engine/progression/arcadeProgress";
+import { summarizeArcadeGame } from "../../src/game-engine/progression/arcadeProgress";
 import { isChallengeComplete } from "../../src/game-engine/progression/challenges";
-import { MERGED_GAMES, MERGED_WORLD_LINKS } from "../../src/game-engine/progression/mergedGames";
+import { MERGED_GAMES } from "../../src/game-engine/progression/mergedGames";
+import { retiredWorldLinks, upgradeResults } from "../../src/game-engine/progression/migration";
 import { useProgressStore } from "../../src/store/progressStore";
 import type { GameResult } from "../../src/types/progress";
 
@@ -37,8 +38,8 @@ describe("games merged into the Phase 13 flagships (ROADMAP task 278)", () => {
   it("keep titles and old addresses working", () => {
     expect(findCatalogEntry("moon-landing")).toMatchObject({ title: "Moon Landing", path: "/games/rocket-builder" });
     expect(findCatalogEntry("magnetic-maze")?.path).toBe("/games/magnetic-pull");
-    expect(MERGED_WORLD_LINKS).toContainEqual(["worlds/astronomy/moon-landing/live", "rocket-builder"]);
-    expect(MERGED_WORLD_LINKS).toContainEqual(["worlds/astronomy/asteroid-mission", "space-duel"]);
+    expect(retiredWorldLinks()).toContainEqual(["worlds/astronomy/moon-landing/live", "/games/rocket-builder"]);
+    expect(retiredWorldLinks()).toContainEqual(["worlds/astronomy/asteroid-mission", "/games/space-duel"]);
   });
 
   it("let the soft-landing challenge be met in Rocket Builder or by an old Moon Landing result", () => {

@@ -14,6 +14,8 @@ export interface GameResult {
   readonly stars?: number;
   /** Most stars the game can award. */
   readonly maxStars?: number;
+  /** Set on copies made while reading a merged game's result as its replacement's; never stored. */
+  readonly carriedOver?: boolean;
 }
 
 export interface UserProgress {

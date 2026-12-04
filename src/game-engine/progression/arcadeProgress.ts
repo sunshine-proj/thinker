@@ -1,5 +1,4 @@
 import type { GameResult } from "../../types/progress";
-import { MERGED_GAMES } from "./mergedGames";
 
 /**
  * Progress in the Games arcade (ROADMAP task 174), derived from stored game results.
@@ -27,30 +26,6 @@ export function levelResultId(gameId: string, levelIndex: number): string {
 export function parseLevelResultId(id: string): { readonly gameId: string; readonly levelIndex: number } | null {
   const match = /^([^@]+)@([1-9]\d*)$/.exec(id);
   return match ? { gameId: match[1] as string, levelIndex: Number(match[2]) - 1 } : null;
-}
-
-/** Games replaced by a rebuilt version with the same first levels (PRD §5.8): old id → new id. */
-export const REPLACED_GAMES: Readonly<Record<string, string>> = Object.freeze({ "mini-golf-planet": "mini-golf" });
-
-/**
- * Reads a stored result of a replaced game as a result of its replacement. Stored records are left as they are (they
- * are immutable and synced), so this is applied each time they are loaded.
- */
-export function upgradeResult(result: GameResult): GameResult {
-  const [gameId = "", ...level] = result.gameId.split(SEPARATOR);
-  const replacement = REPLACED_GAMES[gameId];
-  return replacement ? { ...result, gameId: [replacement, ...level].join(SEPARATOR) } : result;
-}
-
-/** Everything stored, as the app reads it: renamed games renamed, and merged games' levels also counted in the new game. */
-export function upgradeResults(results: readonly GameResult[]): GameResult[] {
-  const upgraded = results.map(upgradeResult);
-  const copies = upgraded.flatMap((result) => {
-    const parsed = parseLevelResultId(result.gameId);
-    const merged = parsed ? MERGED_GAMES[parsed.gameId] : undefined;
-    return parsed && merged?.level ? [{ ...result, gameId: levelResultId(merged.to, merged.level(parsed.levelIndex)) }] : [];
-  });
-  return [...upgraded, ...copies];
 }
 
 export const isLevelResult = (result: Pick<GameResult, "gameId">): boolean => parseLevelResultId(result.gameId) !== null;

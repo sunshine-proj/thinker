@@ -1,7 +1,7 @@
 /**
- * Games merged into a Version 2 game (PRD §5.8, ROADMAP task 278). Stored results are never rewritten: they are
- * immutable and synced. When progress is loaded, a won or skipped level of a merged game is also read as a level of
- * the game that replaced it, and the original stays, so totals and stickers already earned stay earned.
+ * The ids of games that have been replaced (PRD §5.8, ROADMAP task 278): the shipped half of the migration table. The
+ * rules that apply it are in `migration.ts`; entries still waiting for their replacement are in `pendingMigrations.ts`,
+ * which the app does not import. This file is part of the first visit, so it holds data only.
  */
 export interface MergedGame {
   readonly title: string;
@@ -9,41 +9,37 @@ export interface MergedGame {
   readonly to: string;
   /** Zero-based level of the new game that stands for old level `index`; absent when the old game stored no levels. */
   readonly level?: (index: number) => number;
+  /** The Physics World that listed the old game, when its old addresses there must forward. */
+  readonly world?: string;
+  /** The old game also had a real-time page at `<address>/live`. */
+  readonly live?: true;
 }
+
+/** Games replaced by a rebuilt version with the same first levels: old id → new id. */
+export const REPLACED_GAMES: Readonly<Record<string, string>> = Object.freeze({ "mini-golf-planet": "mini-golf" });
 
 /** The first half of an old game's levels counts as one new level, the rest as another. */
 const halves = (first: number, second: number, split = 5) => (index: number) => (index < split ? first : second);
 const same = (index: number) => index;
 
 export const MERGED_GAMES: Readonly<Record<string, MergedGame>> = Object.freeze({
-  "parachute-designer": { title: "Parachute Designer", to: "rocket-builder" },
-  "space-mission": { title: "Space Mission", to: "rocket-builder" },
-  "escape-velocity": { title: "Escape Velocity", to: "rocket-builder" },
-  "moon-landing": { title: "Moon Landing", to: "rocket-builder" },
+  "parachute-designer": { title: "Parachute Designer", to: "rocket-builder", world: "mechanics" },
+  "space-mission": { title: "Space Mission", to: "rocket-builder", world: "mechanics" },
+  "escape-velocity": { title: "Escape Velocity", to: "rocket-builder", world: "astronomy" },
+  "moon-landing": { title: "Moon Landing", to: "rocket-builder", world: "astronomy", live: true },
   "moon-landing-live": { title: "Moon Landing Live", to: "rocket-builder" },
   "moon-landing-arcade": { title: "Moon Landing", to: "rocket-builder", level: halves(6, 9) },
   "rocket-delivery": { title: "Rocket Delivery", to: "rocket-builder", level: halves(7, 12) },
   "water-rocket-club": { title: "Water Rocket Club", to: "rocket-builder", level: halves(1, 5) },
-  "electromagnetic-crane": { title: "Electromagnetic Crane", to: "magnetic-pull" },
-  "magnetic-maze": { title: "Magnetic Maze", to: "magnetic-pull" },
+  "electromagnetic-crane": { title: "Electromagnetic Crane", to: "magnetic-pull", world: "electromagnetism" },
+  "magnetic-maze": { title: "Magnetic Maze", to: "magnetic-pull", world: "electromagnetism", live: true },
   "magnetic-maze-live": { title: "Magnetic Maze Live", to: "magnetic-pull" },
   "magnetic-maze-arcade": { title: "Magnetic Maze", to: "magnetic-pull", level: same },
   "maglev-dash": { title: "Maglev Dash", to: "magnetic-pull", level: halves(5, 9, 4) },
   "magnet-fishing": { title: "Magnet Fishing", to: "magnetic-pull", level: halves(6, 10) },
-  "asteroid-mission": { title: "Asteroid Mission", to: "space-duel" },
+  "asteroid-mission": { title: "Asteroid Mission", to: "space-duel", world: "astronomy" },
   "slingshot-probe": { title: "Slingshot Space Probe", to: "space-duel", level: halves(2, 3) },
 });
-
-/** Old Physics Worlds addresses of merged games, with the game that replaced each. */
-export const MERGED_WORLD_LINKS: readonly (readonly [string, string])[] = Object.freeze(
-  (
-    [
-      ["mechanics", ["parachute-designer", "space-mission"]],
-      ["electromagnetism", ["electromagnetic-crane", "magnetic-maze"]],
-      ["astronomy", ["escape-velocity", "moon-landing", "asteroid-mission"]],
-    ] as const
-  ).flatMap(([world, ids]) => ids.flatMap((id) => [id, ...(id === "moon-landing" || id === "magnetic-maze" ? [`${id}/live`] : [])].map((tail) => [`worlds/${world}/${tail}`, MERGED_GAMES[id]!.to] as const))),
-);
 
 /**
  * Calculation-centred games that became Experiment Lab experiments (ROADMAP task 279), where precise numbers are

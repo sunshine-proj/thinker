@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { getPlayableGameIds } from "../data/games/gameCatalog";
 import { findNewlyUnlocked } from "../game-engine/progression/achievements";
-import { isLevelResult, upgradeResults } from "../game-engine/progression/arcadeProgress";
+import { isLevelResult } from "../game-engine/progression/arcadeProgress";
+import { resumableSessions, upgradeResults } from "../game-engine/progression/migration";
 import { summarizeProgress, validateGameResult } from "../game-engine/progression/progress";
 import {
   createProgressRepository,
@@ -41,7 +42,7 @@ export interface ProgressState {
   /** Records (or replaces) a prediction made before a thought experiment or lab run. */
   recordPrediction(prediction: Omit<RecordedPrediction, "id" | "recordedAt">): Promise<RecordedPrediction>;
   loadSession(gameId: string): Promise<GameSession | null>;
-  /** Every in-progress game this device can resume. */
+  /** Every in-progress game this device can resume; sessions of replaced games are left out. */
   listSessions(): Promise<GameSession[]>;
   saveSession(gameId: string, data: unknown): Promise<void>;
   deleteSession(gameId: string): Promise<void>;
@@ -240,7 +241,7 @@ export function createProgressStore(
 
       async listSessions() {
         try {
-          return await repository.listSessions();
+          return resumableSessions(await repository.listSessions());
         } catch (error) {
           set({ persistenceError: describeError(error, "loaded") });
           return [];

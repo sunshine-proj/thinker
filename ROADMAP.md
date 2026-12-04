@@ -187,23 +187,25 @@ Notes where the work differs from the plan:
 
 **Goal:** apply the approved inventory (task 235) so that every game meets PRD §5 and no game asks for typed physics values.
 
-### Status (2026-12-03)
+### Status (2026-12-04)
 
-Started, far from complete. The request to implement this phase was taken as approval to apply the proposed inventory, which retires nothing; the formal approval (235) stays open. Applied so far:
+Started, far from complete. The shared work (14.1) is done; the game-by-game rework is not. The request to implement this phase was taken as approval to apply the proposed inventory, which retires nothing; the formal approval (235) stays open. Applied so far:
 
 - **Convert (all 20 entries, 279):** each is now an Experiment Lab experiment (18 new definitions in `src/features/experiments/labs/converted`; Lens Designer and Wave Interference lead to the existing labs). Old names and Physics Worlds links lead to the experiment, stored results are kept, and the two challenges set in converted games can be met in the experiments.
 - **Merge (14 of 60 entries):** those whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel (done with Phase 13).
 
 - **Rebuild (10 of 74 entries, 2026-12-04):** Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball, Mass Magic Market and Pendulum Wave Show are now 3D scenes (`src/features/games3d/<id>`). Their rules, physics, level order, ids and saved progress are unchanged; the rules still work on a flat stage, which `stageRules.ts` and `three/plane.ts` show as an upright or flat 3D scene with a fixed camera. Spinning Top Arena, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball and Mass Magic Market gained two levels each, at the end, to reach ten. All ten levels of each are won headlessly by keyboard; load time and offline play are checked with `tools/measure-3d.mjs`, and the scenes were looked at in headless Chromium at desktop and phone sizes. Not checked: a real phone or real players. On an upright phone the wide stage is drawn small, as the 2D stage was, so these scenes need layout work before they meet PRD §5.4.
 
-Open: the other 46 merge entries and 64 rebuild entries (25 more games with stage-style rules that can take the same route; the playground, live and round-based games need new controls designed first), so 277, 278, 280–319 (282 is applied but waits for the phone check), 320 and 321 stay unticked.
+Open: the other 46 merge entries and 64 rebuild entries (25 more games with stage-style rules that can take the same route; the playground, live and round-based games need new controls designed first), so 280–319 (282 is applied but waits for the phone check), 320 and 321 stay unticked.
 
-- **278:** the mapping exists for the entries applied so far (`src/game-engine/progression/mergedGames.ts`); it has to grow with each remaining entry. Converted games' results are kept but add no progress to the experiments.
+- **277:** the grouping is in [docs/GAME_INVENTORY.md](./docs/GAME_INVENTORY.md). Games whose rules work on a flat stage use the existing stage route; launch, steer, build, circuit, light path, sorting and mystery are modules in `src/game-engine/play3d/mechanics`, with their pictures in `play3d/three/mechanics.ts` and the circuit board model in `src/physics/electromagnetism/circuitBoard.ts`. Tests drive each one by keyboard or pointer, and the pictures were looked at once in headless Chromium. No game uses them yet, so touch feel, phone layout and download size are checked with the first game built on each; expect the modules to be adjusted then.
+- **278:** `src/game-engine/progression/migration.ts` reads old results, stars, sessions and links; sync is unchanged because stored records are never rewritten. Shipped entries are in `mergedGames.ts`; the rest of the inventory is ready in `pendingMigrations.ts` and takes effect when an entry is moved across. Achievement and sticker ids do not change. When applying a pending entry: add the sticker page of a merged arcade game to `retiredStickers.ts`, give achievements and challenges that name the old game a new way to be earned (tests fail until then), and check that the new game's first levels match the old order. Converted games' results are kept but add no progress to the experiments.
+- Fixed on the way: a merged arcade level counted twice in "win levels in the arcade" challenges, and Home offered to continue saved games of replaced games.
 
 ### 14.1 Shared work
 
-- [ ] 277. **Reusable mechanics.** Group inventory entries by mechanic (launch, steer, build, circuit, light path, sorting, mystery) and build each as a shared 3D module before the games that use it.
-- [ ] 278. **Progress migration.** One tested mapping from old result, session, star, achievement and sticker ids to new ones, covering local storage and sync, with redirects for old links.
+- [x] 277. **Reusable mechanics.** Group inventory entries by mechanic (launch, steer, build, circuit, light path, sorting, mystery) and build each as a shared 3D module before the games that use it.
+- [x] 278. **Progress migration.** One tested mapping from old result, session, star, achievement and sticker ids to new ones, covering local storage and sync, with redirects for old links.
 - [x] 279. **Experiment conversion.** A path for converted games to become Experiment Lab definitions (`src/features/experiments/labs`) with numeric controls, predictions and saved runs.
 
 ### 14.2 Mechanics

@@ -3,7 +3,7 @@ import { createBrowserRouter, Navigate, Outlet, useParams, useSearchParams } fro
 import { AppShell } from "../components/layout/AppShell";
 import { HomePage } from "../features/home/HomePage";
 import { NotFoundPage } from "./NotFoundPage";
-import { CONVERTED_GAMES, MERGED_WORLD_LINKS } from "../game-engine/progression/mergedGames";
+import { retiredWorldLinks } from "../game-engine/progression/migration";
 
 const ExperimentsIndexPage = lazy(() => import("../features/experiments/ExperimentsIndexPage").then((module) => ({ default: module.ExperimentsIndexPage })));
 const PhysicsWorldsPage = lazy(() => import("../features/physics-worlds/PhysicsWorldsPage").then((module) => ({ default: module.PhysicsWorldsPage })));
@@ -299,10 +299,8 @@ export const router = createBrowserRouter([
         path: "worlds/nuclear/reactor-operator",
         element: <ReactorOperatorPage />,
       },
-      // Games merged into a Version 2 game (ROADMAP task 278): old links lead to the replacement.
-      ...MERGED_WORLD_LINKS.map(([path, to]) => ({ path, element: <Navigate replace to={`/games/${to}`} /> })),
-      // Games that became experiments (ROADMAP task 279).
-      ...Object.entries(CONVERTED_GAMES).map(([id, game]) => ({ path: `worlds/${game.world}/${id}`, element: <Navigate replace to={`/experiments/${game.lab}`} /> })),
+      // Games merged into another game or turned into experiments (ROADMAP tasks 278, 279): old links lead on.
+      ...retiredWorldLinks().map(([path, to]) => ({ path, element: <Navigate replace to={to} /> })),
       { path: "worlds/:worldId/:gameId/live", element: <LiveGameRoute /> },
       // Phase 9 playground games moved into the arcade (ROADMAP task 213); old links forward to /games/<id>.
       { path: "worlds/:worldId/:gameId", element: <MovedGame /> },

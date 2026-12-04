@@ -5,7 +5,7 @@ formal sign-off (task 235) is still open. Applied: both "Done" entries, all 20 "
 whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel. Applied on 2026-12-04: 10 "Rebuild" entries
 (Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball, Mass Magic Market and Pendulum Wave Show). Not yet applied: 46 "Merge" and 64 "Rebuild"
 entries. The tables below record the plan and the original links; applied ids are listed in
-`src/game-engine/progression/mergedGames.ts`.
+`src/game-engine/progression/mergedGames.ts`; the rest of the migration table is ready in `pendingMigrations.ts`.
 
 Outcomes follow PRD §5.8: **Rebuild** (its own 3D game), **Merge** (its mechanic and levels move into the target
 game), **Convert** (becomes an Experiment Lab experiment, keeping numeric input) and **Retire**. **No game is proposed
@@ -15,6 +15,24 @@ Saved results: whole games are stored under the game id, arcade levels as `<id>@
 target (`REPLACED_GAMES` in `src/game-engine/progression/arcadeProgress.ts` shows the pattern).
 
 Topics must stay taught by at least one game or experiment. Topics of a merged or converted game move with it.
+
+## Mechanic groups (ROADMAP task 277)
+
+Every entry still to be rebuilt or merged, grouped by the shared 3D mechanic it uses. **Stage** is the existing route for
+games whose arcade rules work on a flat stage; the others are modules in `src/game-engine/play3d`, drawn by
+`three/mechanics.ts`. A merged entry is listed under the mechanic of the levels it brings. The same lists are in
+`mechanics/groups.ts`.
+
+| Mechanic | Module | Entries (result ids) |
+|---|---|---|
+| Stage | `stageRules.ts` | `spark-soccer`, `kingfisher-dive`, `stage-light-show`, `star-spotter`, `kaleidoscope-studio`, `popcorn-party`, `ice-palace-keeper`, `molecule-mosh-pit`, `satellite-juggler`, `eclipse-chaser`, `star-garden`, `black-hole-courier`, `opera-glass-smash`, `monster-hush`, `whale-post`, `ghost-hide-and-seek`, `double-slit-paintball`, `particle-zoo`, `splash-fountain-park`, `kite-festival`, `potion-racers`, `radiation-goalie`, `egg-crash-buddies`, `sensor-spy-robot`, `treehouse-bridges`, `temperature-control`, `temperature-control-arcade`, `entropy-shuffle`, `black-hole-explorer`, `orbit-simulator`, `resonance-swing`, `resonance-swing-arcade`, `wave-or-particle`, `water-pressure`, `honey-drop-race`, `car-safety-engineer` |
+| Launch | `mechanics/launch.ts` | `basketball-challenge`, `basketball-challenge-arcade`, `tennis-physics`, `water-balloon-fight`, `paper-plane-contest`, `projectile-master`, `projectile-master-arcade`, `cart-collider` |
+| Steer | `mechanics/steer.ts` | `space-hockey`, `flight-simulator`, `submarine-explorer`, `hot-air-balloon-race`, `skate-park`, `bike-downhill`, `surf-the-wave`, `doppler-chase`, `bat-night-hunt`, `ghost-particle-maze`, `reactor-operator`, `reactor-operator-arcade`, `balloon-static-party`, `ice-puck-pilot`, `sled-slope`, `bicycle-physics`, `power-plant` |
+| Build | `mechanics/build.ts` | `roller-coaster`, `rolling-race`, `domino-rally`, `solar-system-builder`, `penguin-igloo`, `ice-cream-rescue`, `pirate-cargo-ship`, `pipe-puzzle`, `atom-builder`, `atom-builder-arcade`, `planet-bakery`, `solar-power-plant`, `star-furnace`, `bottle-band`, `balance-challenge`, `bridge-builder`, `microscope-builder`, `solar-cooker`, `ice-melting`, `planet-designer`, `virtual-guitar`, `ship-designer`, `ship-designer-arcade`, `fusion-simulator`, `nuclear-puzzle`, `amusement-park-physics` |
+| Circuit | `mechanics/circuit.ts` | `circuit-builder`, `light-up-the-city` |
+| Light path | `mechanics/lightPath.ts` | `laser-heist`, `rainbow-painter`, `shadow-puppets`, `mirror-illusions`, `rainbow-creator`, `laser-maze`, `laser-maze-arcade` |
+| Sorting | `mechanics/sorting.ts` | `isotope-puzzle`, `atom-disco`, `star-classifier`, `particle-detective`, `floating-challenge`, `isotope-explorer` |
+| Mystery | `mechanics/mystery.ts` | `electric-detective`, `material-detective`, `fossil-detective`, `echo-explorer`, `quantum-puzzle`, `energy-detective`, `half-life-challenge`, `smartphone-detective` |
 
 ## Mechanics
 

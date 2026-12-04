@@ -43,6 +43,9 @@ export interface ChallengeContext {
 const wonLevels = (context: ChallengeContext) =>
   (context.levelResults ?? []).filter((result) => result.completionStatus === "completed");
 
+/** Wins as they were played: a merged game's level, also read as its replacement's, counts once. */
+const playedLevels = (context: ChallengeContext) => wonLevels(context).filter((result) => !result.carriedOver);
+
 function meetsMeasurement(
   experiment: SavedExperiment,
   requirement: Extract<ChallengeRequirement, { kind: "experiment-measurement" }>,
@@ -108,7 +111,7 @@ export function isChallengeComplete(
     case "thought-experiments":
       return finishedThoughtExperiments(context.predictions).size >= requirement.count;
     case "arcade-levels":
-      return wonLevels(context).length >= requirement.count;
+      return playedLevels(context).length >= requirement.count;
     case "game-level":
       return (
         wonLevels(context).some((result) => result.gameId === `${requirement.gameId}@${requirement.level}`) ||
@@ -155,7 +158,7 @@ export function isChallengeCompleteOnDay(
         requirement.count
       );
     case "arcade-levels":
-      return wonLevels(context).filter((result) => isOnDay(result.completedAt, dateKey)).length >= requirement.count;
+      return playedLevels(context).filter((result) => isOnDay(result.completedAt, dateKey)).length >= requirement.count;
     case "game-level":
       return wonLevels(context).some((result) => result.gameId === `${requirement.gameId}@${requirement.level}` && isOnDay(result.completedAt, dateKey));
   }
