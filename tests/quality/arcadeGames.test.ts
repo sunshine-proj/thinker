@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES, LIVE_ARCADE_SOURCES, liveArcadeId } from "../../src/data/games/arcadeCatalog";
@@ -183,7 +183,9 @@ describe("the physics behind every game", () => {
     expect(gameFiles).toHaveLength(ARCADE_GAMES.length);
     const untested: string[] = [];
     for (const file of gameFiles) {
-      const source = readFileSync(join(ROOT, file), "utf8");
+      // A 3D game made from stage rules keeps its physics in rules.ts beside game.ts.
+      const rules = join(ROOT, file.replace(/game\.ts$/, "rules.ts"));
+      const source = readFileSync(join(ROOT, file), "utf8") + (file.endsWith("game.ts") && existsSync(rules) ? readFileSync(rules, "utf8") : "");
       const names = [...source.matchAll(/import\s*\{([^}]*)\}\s*from\s*"(?:\.\.\/)+physics\/[^"]*"/g)].flatMap((match) =>
         match[1]!
           .split(",")

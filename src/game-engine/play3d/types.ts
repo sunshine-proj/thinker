@@ -1,7 +1,7 @@
 import type { CastId } from "../../data/games/arcadeCatalog";
 import type { MusicMood, SoundEffect } from "../../services/audio/arcadeAudio";
 import type { AssetFile } from "./assets";
-import type { ArcadeAction, ArcadeHud, ArcadeLevel, ArcadeScienceItem, ArcadeVerdict } from "../arcade/arcadeTypes";
+import type { ArcadeAction, ArcadeHud, ArcadeTone, ArcadeLevel, ArcadeScienceItem, ArcadeVerdict } from "../arcade/arcadeTypes";
 import type { CameraPose } from "./camera";
 import type { Gesture } from "./gestures";
 import type { QualityLevel } from "./quality";
@@ -99,6 +99,8 @@ export interface Framing {
   /** Fixed viewing direction and height angle, for scenes that must be seen from one side. */
   readonly heading?: number;
   readonly pitch?: number;
+  /** A rectangle facing the camera that must stay in view whatever the screen shape (half sizes, m). */
+  readonly fit?: { readonly halfWidth: number; readonly halfHeight: number };
 }
 
 export interface GuessSpec<State> {
@@ -119,7 +121,7 @@ export interface GameDefinition3D<State> {
   readonly levels: readonly ArcadeLevel[];
   /** Keys Q, E, Z, X, C, P and Escape belong to the shell (camera and pause). */
   readonly actions: readonly ArcadeAction[];
-  readonly timing: { readonly fixedTimeStepSeconds: number };
+  readonly timing: { readonly fixedTimeStepSeconds: number; readonly timeScale?: number };
   create(level: number, match?: MatchSetup): State;
   /** Set for duel games: they can also be played as a match against the computer or a second player. */
   readonly match?: { readonly summary: string; readonly arenas: readonly string[] };
@@ -133,7 +135,7 @@ export interface GameDefinition3D<State> {
   actionLabel?(state: State, action: string): string | null;
   pad?(state: State): SpotPad | null;
   /** Short facts shown in the HUD, such as the score and whose turn it is. */
-  pills?(state: State): readonly string[];
+  pills?(state: State, level: number): readonly string[];
   /** What the whole-playing-area camera button says. */
   readonly overviewLabel?: string;
   step(state: State, input: Input3D, dt: number, level: number): State;
@@ -143,6 +145,10 @@ export interface GameDefinition3D<State> {
   /** The scene in words, for screen readers. */
   describe(state: State, level: number): string;
   sounds?(state: State): readonly Sound3D[];
+  /** Musical tones to play, with rising ids like `sounds` (for games about pitch). */
+  tones?(state: State): readonly ArcadeTone[];
+  /** True for scenes always shown whole: there is no "whole course" button. */
+  readonly fixedCamera?: boolean;
   /** True when a press at this ground point starts aiming; other drags turn the camera. */
   claimsPointer(state: State, ground: PlanPoint): boolean;
   focus(state: State, level: number): CameraFocus;

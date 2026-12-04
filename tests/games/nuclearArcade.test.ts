@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, POINTER_UP, type ArcadeGameDefinition } from "../../src/game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeGameDefinition, type ArcadeRules } from "../../src/game-engine/arcade/arcadeTypes";
 import { NUCLEAR_REACTIONS, calculateQValueMeV, type NuclearReaction, type Particle } from "../../src/physics/nuclear";
-import { CORE, MELTDOWN, REACTOR_LEVELS, chainReactionPinball, createReactor, meterY, powerOf, stepReactor, untouched, type ReactorState } from "../../src/features/arcade-games/chainReactionPinball";
+import { CORE, MELTDOWN, REACTOR_LEVELS, chainReactionPinball, createReactor, meterY, powerOf, stepReactor, untouched, type ReactorState } from "../../src/features/games3d/chain-reaction-pinball/rules";
 import {
   GREENHOUSES,
   SHIELDS,
@@ -19,7 +19,7 @@ import {
   stepGoalie,
   stockLeft,
 } from "../../src/features/arcade-games/radiationGoalie";
-import { PANS, SHELF, STALLS, afterIsHeavier, cardX, createMarket, massMagicMarket, shelfCards, stepMarket, type MarketState } from "../../src/features/arcade-games/massMagicMarket";
+import { PANS, SHELF, STALLS, afterIsHeavier, cardX, createMarket, massMagicMarket, shelfCards, stepMarket, type MarketState } from "../../src/features/games3d/mass-magic-market/rules";
 
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");
 const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(), guess: null };
@@ -271,13 +271,14 @@ describe("drawing the nuclear games", () => {
     }) as unknown as CanvasRenderingContext2D;
   }
 
-  function playAndDraw<State>(definition: ArcadeGameDefinition<State>, presses: readonly string[], held: readonly string[] = []) {
+  /** Games on a 3D stage have rules only; their pictures are checked with the other 3D games. */
+  function playAndDraw<State>(definition: ArcadeRules<State> & { readonly draw?: ArcadeGameDefinition<State>["draw"] }, presses: readonly string[], held: readonly string[] = []) {
     for (let level = 0; level < definition.levels.length; level += 1) {
       let state = definition.create(level);
       for (let i = 0; i < 300; i += 1) {
         const input = { ...idle, held: new Set(i % 90 < 45 ? held : []), pressed: new Set(i % 20 === 0 ? [presses[(i / 20) % presses.length]!] : []) };
         state = definition.step(state, input, definition.timing.fixedTimeStepSeconds, level);
-        if (i % 25 === 0) for (const reducedMotion of [false, true]) expect(() => definition.draw(fakeContext(), state, input, { time: i / 60, reducedMotion }, level)).not.toThrow();
+        if (i % 25 === 0) for (const reducedMotion of [false, true]) expect(() => definition.draw?.(fakeContext(), state, input, { time: i / 60, reducedMotion }, level)).not.toThrow();
       }
       expect(definition.describe(state, idle, level).length).toBeGreaterThan(20);
       expect(definition.science.explain(state, level).length).toBeGreaterThan(0);

@@ -1,12 +1,8 @@
-import { drawLabel, drawParticles } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { crateArt } from "../../game-engine/arcade/art/sprites";
-import { STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import { characterPicture } from "../../game-engine/arcade/cast";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { STANDARD_GRAVITY } from "../../physics/core";
-import { calculateLiftSpeed, calculatePulleyEffort, calculatePulleyWork } from "../../physics/mechanics";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { STANDARD_GRAVITY } from "../../../physics/core";
+import { calculateLiftSpeed, calculatePulleyEffort, calculatePulleyWork } from "../../../physics/mechanics";
 
 /**
  * Pulley Pals (ROADMAP task 179). Help Pip lift crates onto shelves before the battery runs
@@ -40,6 +36,8 @@ export const JOBS: readonly Job[] = Object.freeze([
   { id: "low-battery", title: "Low battery", goal: "Hardly any battery left. No wasted pulleys!", crates: [{ mass: 25, height: 2 }, { mass: 40, height: 2 }, { mass: 15, height: 2 }], slack: 1.03 },
   { id: "big-order", title: "Big order", goal: "Five crates for the shop.", crates: [{ mass: 10, height: 2 }, { mass: 22, height: 3 }, { mass: 45, height: 2 }, { mass: 18, height: 3 }, { mass: 30, height: 2 }], slack: 1.04 },
   { id: "moving-day", title: "Moving day", goal: "Everything must go up. The final job!", crates: [{ mass: 50, height: 3 }, { mass: 16, height: 3.5 }, { mass: 38, height: 2.5 }, { mass: 26, height: 3.5 }], slack: 1.03 },
+  { id: "tall-order", title: "Tall order", goal: "Heavy and light, high and low.", crates: [{ mass: 42, height: 3.5 }, { mass: 14, height: 2 }, { mass: 57, height: 2 }], slack: 1.03 },
+  { id: "last-delivery", title: "Last delivery", goal: "Five crates and almost no spare battery.", crates: [{ mass: 21, height: 2.5 }, { mass: 33, height: 3 }, { mass: 13, height: 3.5 }, { mass: 48, height: 2 }, { mass: 27, height: 3 }], slack: 1.025 },
 ]);
 
 /** The fewest rope segments with which Pip can lift this mass. */
@@ -162,117 +160,7 @@ function verdict(state: PulleyState, level: number) {
   return { status: "playing" as const, message: state.message };
 }
 
-// ---------- drawing ----------
-
-const FLOOR_Y = 470;
-const PX_PER_M = 60;
-const RIG_X = 600;
-
-function drawWarehouse(context: CanvasRenderingContext2D, state: PulleyState, input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const job = jobOf(level);
-  const wall = context.createLinearGradient(0, 0, 0, FLOOR_Y);
-  wall.addColorStop(0, "#2a2b66");
-  wall.addColorStop(1, "#4a3f8a");
-  context.fillStyle = wall;
-  context.fillRect(0, 0, STAGE_WIDTH, FLOOR_Y);
-  context.strokeStyle = "rgb(255 255 255 / 6%)";
-  context.lineWidth = 2;
-  for (let y = 20; y < FLOOR_Y; y += 30) {
-    context.beginPath();
-    context.moveTo(0, y);
-    context.lineTo(STAGE_WIDTH, y);
-    context.stroke();
-  }
-  // Hanging lamps.
-  for (const x of [160, 480, 820]) {
-    context.fillStyle = "rgb(255 242 179 / 18%)";
-    context.beginPath();
-    context.moveTo(x - 12, 40);
-    context.lineTo(x + 12, 40);
-    context.lineTo(x + 90, FLOOR_Y);
-    context.lineTo(x - 90, FLOOR_Y);
-    context.closePath();
-    context.fill();
-    context.fillStyle = "#fff2b3";
-    context.beginPath();
-    context.arc(x, 40, 10, 0, 2 * Math.PI);
-    context.fill();
-  }
-  context.fillStyle = "#6b5a4a";
-  context.fillRect(0, FLOOR_Y, STAGE_WIDTH, STAGE_HEIGHT - FLOOR_Y);
-
-  // Shelves at each crate's height, with the crates already up there.
-  const heights = [...new Set(job.crates.map((crate) => crate.height))];
-  for (const height of heights) {
-    const y = FLOOR_Y - height * PX_PER_M;
-    context.fillStyle = "#8b5a2b";
-    context.fillRect(690, y, 250, 10);
-    drawLabel(context, `${height} m shelf`, 900, y - 16, "night");
-  }
-  job.crates.forEach((crate, index) => {
-    if (index >= state.crate) return;
-    const shelfY = FLOOR_Y - crate.height * PX_PER_M;
-    drawArt(context, crateArt(), 720 + (index % 4) * 54, shelfY - 24, 48);
-  });
-
-  // The rope rig: n segments between the ceiling block and the block on the crate.
-  const crate = job.crates[state.crate];
-  const crateTop = FLOOR_Y - state.lift * PX_PER_M - 60;
-  const ceiling = 70;
-  context.fillStyle = "#4a5578";
-  context.fillRect(RIG_X - 70, ceiling - 14, 140, 14);
-  if (crate) {
-    const n = state.segments;
-    const spacing = 16;
-    context.strokeStyle = "#e8c48a";
-    context.lineWidth = 3;
-    for (let i = 0; i < n; i += 1) {
-      const x = RIG_X - ((n - 1) * spacing) / 2 + i * spacing;
-      context.beginPath();
-      context.moveTo(x, ceiling);
-      context.lineTo(x, crateTop - 8);
-      context.stroke();
-    }
-    // Pulley wheels: one on the ceiling block per segment pair, one on the moving block.
-    context.fillStyle = "#ffb347";
-    for (let i = 0; i < Math.ceil(n / 2); i += 1) {
-      context.beginPath();
-      context.arc(RIG_X - ((n - 1) * spacing) / 2 + i * spacing * 2 + spacing / 2, ceiling + 6, 10, 0, 2 * Math.PI);
-      context.fill();
-    }
-    if (n > 1) {
-      context.beginPath();
-      context.arc(RIG_X, crateTop - 10, 10, 0, 2 * Math.PI);
-      context.fill();
-    }
-    // The free end goes over the ceiling to Pip.
-    context.strokeStyle = "#e8c48a";
-    context.beginPath();
-    context.moveTo(RIG_X - ((n - 1) * spacing) / 2 - 8, ceiling);
-    context.lineTo(250, ceiling);
-    context.lineTo(250, 330);
-    context.stroke();
-    drawArt(context, crateArt(), RIG_X, crateTop + 30, 60);
-    drawLabel(context, `${crate.mass} kg`, RIG_X, crateTop + 30, "night");
-    drawLabel(context, `Needs ${calculatePulleyEffort(crate.mass, n, PULLEY_EFFICIENCY).toFixed(0)} N`, RIG_X, crateTop - 34, "night");
-  }
-
-  // Pip pulls the rope down.
-  const pulling = (input.held.has("pull") || input.pointer?.down === true) && !state.straining;
-  const bob = pulling && !frame.reducedMotion ? Math.sin(frame.time * 10) * 4 : 0;
-  drawArt(context, characterPicture("pip", state.straining ? "surprised" : state.slide > 0 ? "happy" : "idle"), 250, 380 + bob, 120);
-  drawLabel(context, `Pip pulls up to ${PIP_MAX_PULL} N`, 250, 448, "night");
-  drawLabel(context, `Rope pulled ${state.ropePulled.toFixed(1)} m`, 250, 30, "night");
-
-  // Waiting crates on the floor.
-  job.crates.forEach((_, index) => {
-    if (index <= state.crate) return;
-    drawArt(context, crateArt(), 400 + (index - state.crate - 1) * 50, FLOOR_Y - 22, 44);
-  });
-  drawParticles(context, state.sparkles);
-}
-
-export const pulleyPals: ArcadeGameDefinition<PulleyState> = {
+export const pulleyPals: ArcadeRules<PulleyState> = {
   id: "pulley-pals",
   title: "Pulley Pals",
   worldId: "mechanics",
@@ -299,7 +187,6 @@ export const pulleyPals: ArcadeGameDefinition<PulleyState> = {
       meter: { label: "Battery", value: state.battery / full, text: `${Math.round((state.battery / full) * 100)}%` },
     };
   },
-  draw: drawWarehouse,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const job = jobOf(level);

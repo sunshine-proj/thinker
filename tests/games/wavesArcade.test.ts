@@ -14,7 +14,7 @@ import {
 } from "../../src/features/arcade-games/operaGlassSmash";
 import { HUSH_LEVELS, PANEL, QUIET, createHush, crestPoint, monsterHush, soundAtCradle, stepHush, totalRoar, upcomingRoar } from "../../src/features/arcade-games/monsterHush";
 import { DELIVERIES, MEDIUM_BUTTONS, SLIDER as WHALE_SLIDER, SONGS, goodPitches, sliderX as whaleSliderX, songProblem, whalePost } from "../../src/features/arcade-games/whalePost";
-import { BAR_Y, SHOW_LEVELS, SHOWS, ballX, bobY, createShow, hintsFor, lengthOf, pendulumWaveShow, stepShow, workingSwings } from "../../src/features/arcade-games/pendulumWaveShow";
+import { BAR_Y, SHOW_LEVELS, SHOWS, ballX, bobY, createShow, hintsFor, lengthOf, pendulumWaveShow, stepShow, workingSwings } from "../../src/features/games3d/pendulum-wave-show/rules";
 import { addPhasors } from "../../src/physics/waves";
 
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");

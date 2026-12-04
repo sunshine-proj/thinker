@@ -5,11 +5,11 @@ import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
 import type { ArcadeGameDefinition, ArcadeInput } from "../../src/game-engine/arcade/arcadeTypes";
 import { ARCADE_GAME_LOADERS } from "../../src/features/arcade-games/loaders";
-import { FIELDS, PIN_MAX, PIN_MIN, TREBUCHET_BASE, pumpkinLauncher, throwOutcome, toStage as fieldToStage } from "../../src/features/arcade-games/pumpkinLauncher";
-import { BOUTS, CORD_LENGTH, RIMS, SIZES, bestStandingTime, fullPullStandingTime, myStandingTime, rivalStandingTime, spinningTopArena } from "../../src/features/arcade-games/spinningTopArena";
-import { BASE_X, SITES, predictDrop, skyCraneStacker } from "../../src/features/arcade-games/skyCraneStacker";
-import { STALLS, createStall, slingToss, stepStall, toStage as stallToStage, topReleaseLanding } from "../../src/features/arcade-games/slingToss";
-import { JOBS, PULLEY_EFFICIENCY, batteryFor, fewestSegments, pulleyPals } from "../../src/features/arcade-games/pulleyPals";
+import { FIELDS, PIN_MAX, PIN_MIN, TREBUCHET_BASE, pumpkinLauncher, throwOutcome, toStage as fieldToStage } from "../../src/features/games3d/pumpkin-launcher/rules";
+import { BOUTS, CORD_LENGTH, RIMS, SIZES, bestStandingTime, fullPullStandingTime, myStandingTime, rivalStandingTime, spinningTopArena } from "../../src/features/games3d/spinning-top-arena/rules";
+import { BASE_X, SITES, predictDrop, skyCraneStacker } from "../../src/features/games3d/sky-crane-stacker/rules";
+import { STALLS, createStall, slingToss, stepStall, toStage as stallToStage, topReleaseLanding } from "../../src/features/games3d/sling-toss/rules";
+import { JOBS, PULLEY_EFFICIENCY, batteryFor, fewestSegments, pulleyPals } from "../../src/features/games3d/pulley-pals/rules";
 
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");
 const NO_INPUT: ArcadeInput = { pointer: null, held: new Set(), pressed: new Set(), guess: null };
@@ -35,7 +35,7 @@ describe("arcade catalog for the mechanics games", () => {
     // Tank Duel and the three Phase 13 flagships have world catalog entries, so their titles live there.
     const inWorldCatalog = ["tank-duel", "rocket-builder", "magnetic-pull", "space-duel"];
     expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !isLiveArcadeGame(game.id) && !inWorldCatalog.includes(game.id)).map((game) => game.id).sort());
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !isLiveArcadeGame(game.id) && !game.engine).map((game) => game.id).sort()).toEqual(["pulley-pals", "pumpkin-launcher", "sky-crane-stacker", "sling-toss", "spinning-top-arena"]);
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !isLiveArcadeGame(game.id) && !game.engine).map((game) => game.id)).toEqual([]);
   });
 });
 

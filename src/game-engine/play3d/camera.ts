@@ -49,6 +49,12 @@ function around(target: Point3, heading: number, pitch: number, distance: number
  * ground stays in view. `time` (s) only moves the replay and celebration shots.
  */
 export function cameraShot(mode: CameraMode, focus: CameraFocus, framing: Framing, orbit: Orbit, aspect: number, time = 0): CameraPose {
+  // A flat stage is only ever seen whole and from the front: no following, replay or celebration turns.
+  if (framing.fit) {
+    const stage = { x: framing.center.x, y: framing.center.height, z: framing.center.y };
+    const distance = (Math.max(framing.fit.halfHeight, framing.fit.halfWidth / Math.max(0.1, aspect)) * orbit.zoom) / Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
+    return around(stage, (framing.heading ?? -Math.PI / 2) + orbit.yaw, clamp((framing.pitch ?? 0.1) + orbit.pitch, 0.02, 1.45), distance);
+  }
   const narrow = aspect < 1.3 ? clamp(1.3 / Math.max(0.3, aspect), 1, 2.4) : 1;
   const subject = { x: focus.target.x, y: focus.target.height, z: focus.target.y };
   if (mode === "overview") {
@@ -56,7 +62,8 @@ export function cameraShot(mode: CameraMode, focus: CameraFocus, framing: Framin
     // Look along the course's short side on wide screens and along its long side on tall ones, unless the scene
     // has one side it must be seen from.
     const heading = (framing.heading ?? (aspect >= 1 ? Math.PI / -2 : 0)) + orbit.yaw;
-    const fit = framing.radius / Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
+    const half = Math.tan((FIELD_OF_VIEW * Math.PI) / 360);
+    const fit = framing.radius / half;
     const pitch = framing.pitch === undefined ? clamp(1.05 + orbit.pitch, 0.5, 1.45) : clamp(framing.pitch + orbit.pitch, 0.02, 1.45);
     const stretch = framing.heading === undefined ? Math.max(1, 1 / aspect) : narrow;
     return around(center, heading, pitch, fit * stretch * 0.95 * orbit.zoom);

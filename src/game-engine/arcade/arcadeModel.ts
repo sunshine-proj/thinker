@@ -1,5 +1,5 @@
 import type { SimulationModel } from "../../simulation/engine";
-import type { ArcadeEngineState, ArcadeGameDefinition, ArcadeInput, ArcadeParameters, ArcadePoint } from "./arcadeTypes";
+import type { ArcadeEngineState, ArcadeRules, ArcadeInput, ArcadeParameters, ArcadePoint } from "./arcadeTypes";
 import { POINTER_DOWN, POINTER_UP } from "./arcadeTypes";
 
 export function initialArcadeParameters(level: number, guess: ArcadePoint | null = null): ArcadeParameters {
@@ -11,12 +11,12 @@ export function arcadeInput(parameters: ArcadeParameters, pressed: ReadonlySet<s
 }
 
 /** One-shot ids the model passes on: the game's own and the two pointer events. */
-function oneShotIds<State>(definition: ArcadeGameDefinition<State>): string[] {
+function oneShotIds<State>(definition: ArcadeRules<State>): string[] {
   return [...definition.actions.filter((action) => !action.hold).map((action) => action.id), POINTER_DOWN, POINTER_UP];
 }
 
 /** Wraps an arcade game as a SimulationEngine model, turning press counts into one-shot inputs. */
-export function createArcadeModel<State>(definition: ArcadeGameDefinition<State>): SimulationModel<ArcadeEngineState<State>, ArcadeParameters> {
+export function createArcadeModel<State>(definition: ArcadeRules<State>): SimulationModel<ArcadeEngineState<State>, ArcadeParameters> {
   const oneShots = oneShotIds(definition);
   return {
     createInitialState: (parameters) => {
@@ -33,7 +33,7 @@ export function createArcadeModel<State>(definition: ArcadeGameDefinition<State>
 }
 
 /** True when the prediction marker is within the game's tolerance of the answer. */
-export function isGoodGuess<State>(definition: ArcadeGameDefinition<State>, state: State, level: number, guess: ArcadePoint | null): boolean {
+export function isGoodGuess<State>(definition: ArcadeRules<State>, state: State, level: number, guess: ArcadePoint | null): boolean {
   if (!definition.guess || !guess) {
     return false;
   }
@@ -52,12 +52,12 @@ export interface ArcadePlanStep {
  * the game's fixed time step until the level ends or the time runs out.
  */
 export function runArcadeLevel<State>(
-  definition: ArcadeGameDefinition<State>,
+  definition: ArcadeRules<State>,
   level: number,
   plan: (time: number, state: State) => ArcadePlanStep,
   maximumSimulatedSeconds: number,
   guess: ArcadePoint | null = null,
-): { readonly state: State; readonly verdict: ReturnType<ArcadeGameDefinition<State>["verdict"]>; readonly time: number; readonly stars: 0 | 1 | 2 | 3 } {
+): { readonly state: State; readonly verdict: ReturnType<ArcadeRules<State>["verdict"]>; readonly time: number; readonly stars: 0 | 1 | 2 | 3 } {
   const model = createArcadeModel(definition);
   let parameters = initialArcadeParameters(level, guess);
   let state = model.createInitialState(parameters);

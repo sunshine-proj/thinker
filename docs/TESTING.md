@@ -36,7 +36,7 @@ npm run test:e2e            # Playwright: builds, serves and tests in Chromium (
 | Offline | The Games hub, both game shells and every game's own chunk are precached; Playwright opens the hub and wins a level of an arcade game offline. | `npm run verify:pwa`, `e2e/pwa.e2e.ts` |
 | Live games | Every level of every real-time game is won by a scripted, physically sensible strategy (and the failure modes trigger), so no level is impossible. | `tests/games/liveGames.test.tsx` |
 | Content coverage | Every PRD §4.2 topic is taught by at least one game and has a Knowledge Base entry with units for every symbol. | `tests/games/phaseEightGames.test.tsx`, `tests/features/knowledgeBase.test.tsx` |
-| 3D games | Every Mini Golf hole, snooker drill and trick, tank battlefield, rocket mission, magnet course and space arena is won by keyboard, and each game can be lost; snooker rules, billiard and artillery physics, and both computer opponents are tested; the shell runs with a stand-in view (jsdom has no WebGL) for flow, pause on hidden, fallback without 3D, axe and no typed or slider input; Three.js stays out of rules and other pages. | `tests/play3d`, `tests/quality/games3d.test.ts` |
+| 3D games | Every Mini Golf hole, snooker drill and trick, tank battlefield, rocket mission, magnet course and space arena is won by keyboard, and each game can be lost; snooker rules, billiard and artillery physics, and both computer opponents are tested; the shell runs with a stand-in view (jsdom has no WebGL) for flow, pause on hidden, fallback without 3D, axe and no typed or slider input; Three.js stays out of rules and other pages. Games rebuilt on a 3D stage keep their per-world rule tests in `tests/games`; `stageGames.test.ts` checks the stage mapping and the fixed camera. | `tests/play3d`, `tests/quality/games3d.test.ts`, `tests/games` |
 | Browser compatibility | The build targets Vite's `baseline-widely-available` set (Chrome and Edge 107+, Firefox 104+, Safari 16+). | `vite.config.ts` default |
 
 ## 3D load time and offline play
@@ -52,6 +52,7 @@ These have **not** been run by the automated suite. Before a release, check at l
   - Magnetic Pull: hold, tap and drag are told apart reliably; field lines stay readable; later courses stay smooth with lines on.
   - Space Duel: pull-back aiming is comfortable in portrait and landscape; the fading path is visible in sunlight; both ships stay in view.
   - All three: sound, vibration, cosmetics, interruption (switch apps mid-level), airplane mode, and no heat or battery problem after 20 minutes.
+- [ ] **Rebuilt arcade games on real phones** (ROADMAP Phase 14): play each upright and sideways. Check that labels can be read, that stage taps (shelf cards, top parts, pendulum balls) can be hit with a finger, and that the touch buttons do not cover anything needed.
 - [ ] **3D games on real phones:** frame rate, load time over mobile data, touch aiming, heat and battery (docs/PLAYTEST.md, Mini Golf). jsdom cannot draw 3D; after changing a scene or the 3D shell, look at it in a real browser, desktop and a 390 px phone.
 - [ ] **Screen reader:** NVDA with Firefox or Chrome on Windows, VoiceOver with Safari on macOS and iOS, TalkBack on Android. Play one round of a
       game and run one experiment; check that sliders announce their value and unit, that measurements are announced when they change

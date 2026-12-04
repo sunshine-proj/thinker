@@ -1,18 +1,8 @@
-import { drawBackdrop, drawLabel, drawParticles } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { pumpkinArt, scarecrowArt } from "../../game-engine/arcade/art/sprites";
-import { POINTER_DOWN, STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { STANDARD_GRAVITY } from "../../physics/core";
-import {
-  advanceProjectile,
-  calculateTrebuchetRelease,
-  stepTrebuchet,
-  type ProjectileState,
-  type TrebuchetArm,
-  type TrebuchetSpecification,
-} from "../../physics/mechanics";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { POINTER_DOWN, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { STANDARD_GRAVITY } from "../../../physics/core";
+import { advanceProjectile, calculateTrebuchetRelease, stepTrebuchet, type ProjectileState, type TrebuchetArm, type TrebuchetSpecification } from "../../../physics/mechanics";
 
 /**
  * Pumpkin Launcher (ROADMAP task 175). Build a trebuchet shot: pick the counterweight and set
@@ -26,8 +16,8 @@ import {
 const PX_PER_M = 20;
 const ORIGIN_X = 150;
 const GROUND_Y = 470;
-const PUMPKIN_RADIUS = 0.35;
-const START_ANGLE = (210 * Math.PI) / 180;
+export const PUMPKIN_RADIUS = 0.35;
+export const START_ANGLE = (210 * Math.PI) / 180;
 /** If the pin is never reached, the pumpkin slips out here (the end of the swing). */
 const SLIP_ANGLE = (20 * Math.PI) / 180;
 export const PIN_MIN = (60 * Math.PI) / 180;
@@ -261,134 +251,7 @@ function verdict(state: PumpkinState, level: number) {
   return { status: "playing" as const, message: state.last?.message ?? "Choose a counterweight, drag the release pin, then fire!" };
 }
 
-// ---------- drawing ----------
-
-function drawField(context: CanvasRenderingContext2D, state: PumpkinState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const field = fieldOf(level);
-  drawBackdrop(context, "day", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: GROUND_Y, time: frame.time, reducedMotion: frame.reducedMotion });
-  const ground = context.createLinearGradient(0, GROUND_Y, 0, STAGE_HEIGHT);
-  ground.addColorStop(0, "#6cc27a");
-  ground.addColorStop(1, "#3f9c4f");
-  context.fillStyle = ground;
-  context.fillRect(0, GROUND_Y, STAGE_WIDTH, STAGE_HEIGHT - GROUND_Y);
-  // Distance marks every 5 m, so throws can be compared.
-  context.fillStyle = "#1d2440";
-  context.font = "700 12px 'DM Sans', sans-serif";
-  context.textAlign = "center";
-  for (let metres = 5; metres <= 35; metres += 5) {
-    const mark = toStage(metres, 0);
-    context.fillRect(mark.x - 1, GROUND_Y, 2, 8);
-    context.fillText(`${metres} m`, mark.x, GROUND_Y + 22);
-  }
-
-  for (const wall of field.walls) {
-    const left = toStage(wall.x - wall.width / 2, wall.height);
-    context.fillStyle = "#2f7a3a";
-    context.beginPath();
-    context.roundRect(left.x, left.y, wall.width * PX_PER_M, wall.height * PX_PER_M, 8);
-    context.fill();
-    context.fillStyle = "#3f9c4f";
-    for (let y = left.y + 8; y < GROUND_Y; y += 14) {
-      context.beginPath();
-      context.arc(left.x + (y % 2) * 6 + 6, y, 5, 0, 2 * Math.PI);
-      context.fill();
-    }
-  }
-
-  field.forts.forEach((fort, index) => {
-    const left = toStage(fort.x - fort.width / 2, fort.height);
-    const width = fort.width * PX_PER_M;
-    const height = fort.height * PX_PER_M;
-    context.fillStyle = state.knocked[index] ? "#8b6a3a" : "#c98a3c";
-    context.fillRect(left.x, left.y, width, height);
-    context.strokeStyle = "#7a4a1a";
-    context.lineWidth = 3;
-    context.strokeRect(left.x, left.y, width, height);
-    for (let x = left.x + 10; x < left.x + width; x += 12) {
-      context.beginPath();
-      context.moveTo(x, left.y);
-      context.lineTo(x, GROUND_Y);
-      context.stroke();
-    }
-    const top = toStage(fort.x, fort.height);
-    drawArt(context, scarecrowArt(), top.x + (state.knocked[index] ? 26 : 0), top.y - (state.knocked[index] ? 8 : 26), 54, { rotation: state.knocked[index] ? Math.PI / 2 : 0 });
-  });
-
-  // The trebuchet: frame, arm, counterweight and the release pin.
-  const spec = specFor(field, state.weightIndex);
-  const pivot = toStage(0, spec.pivotHeight);
-  context.strokeStyle = "#7a4a1a";
-  context.lineWidth = 8;
-  context.lineCap = "round";
-  context.beginPath();
-  context.moveTo(pivot.x - 34, GROUND_Y);
-  context.lineTo(pivot.x, pivot.y);
-  context.lineTo(pivot.x + 34, GROUND_Y);
-  context.stroke();
-  const arm = state.phase === "swinging" || state.phase === "flying" || state.phase === "settling" ? state.arm : { angle: START_ANGLE, angularVelocity: 0 };
-  const tip = toStage(spec.longArm * Math.cos(arm.angle), spec.pivotHeight + spec.longArm * Math.sin(arm.angle));
-  const back = toStage(-spec.shortArm * Math.cos(arm.angle), spec.pivotHeight - spec.shortArm * Math.sin(arm.angle));
-  context.strokeStyle = "#8b5a2b";
-  context.lineWidth = 7;
-  context.beginPath();
-  context.moveTo(back.x, back.y);
-  context.lineTo(tip.x, tip.y);
-  context.stroke();
-  const size = 18 + (spec.counterweightMass / 600) * 26;
-  context.fillStyle = "#4a5578";
-  context.fillRect(back.x - size / 2, back.y, size, size);
-  context.fillStyle = "#ffffff";
-  context.font = "800 11px 'DM Sans', sans-serif";
-  context.textAlign = "center";
-  context.fillText(`${spec.counterweightMass} kg`, back.x, back.y + size / 2 + 4);
-  context.fillStyle = "#1d2440";
-  context.beginPath();
-  context.arc(pivot.x, pivot.y, 6, 0, 2 * Math.PI);
-  context.fill();
-
-  if (state.phase === "ready") {
-    context.setLineDash([3, 7]);
-    context.strokeStyle = "rgb(29 36 64 / 55%)";
-    context.lineWidth = 2;
-    context.beginPath();
-    context.arc(pivot.x, pivot.y, spec.longArm * PX_PER_M, -PIN_MAX, -PIN_MIN);
-    context.stroke();
-    context.setLineDash([]);
-    const flag = toStage(spec.longArm * Math.cos(state.pin), spec.pivotHeight + spec.longArm * Math.sin(state.pin));
-    context.fillStyle = "#c2410c";
-    context.beginPath();
-    context.arc(flag.x, flag.y, 9, 0, 2 * Math.PI);
-    context.fill();
-    // The direction the pumpkin will leave in: along the tangent, at right angles to the arm.
-    const launchAngle = state.pin - Math.PI / 2;
-    context.strokeStyle = "#c2410c";
-    context.lineWidth = 3;
-    context.beginPath();
-    context.moveTo(flag.x, flag.y);
-    context.lineTo(flag.x + 34 * Math.cos(launchAngle), flag.y - 34 * Math.sin(launchAngle));
-    context.stroke();
-    drawLabel(context, `Let go at ${Math.round((state.pin * 180) / Math.PI - 90)}° up`, flag.x + 40, flag.y - 24, "day", "left");
-  }
-
-  // Trail of the last throw.
-  context.fillStyle = "rgb(29 36 64 / 35%)";
-  state.trail.forEach((point, index) => {
-    if (index % 3 !== 0) return;
-    const p = toStage(point.x, point.y);
-    context.beginPath();
-    context.arc(p.x, p.y, 2.5, 0, 2 * Math.PI);
-    context.fill();
-  });
-  if (state.pumpkin) {
-    const p = toStage(state.pumpkin.x, state.pumpkin.y);
-    drawArt(context, pumpkinArt(), p.x, p.y, PUMPKIN_RADIUS * 2 * PX_PER_M + 6, { rotation: frame.reducedMotion ? 0 : state.spin });
-  } else if (state.phase === "ready" || state.phase === "swinging") {
-    drawArt(context, pumpkinArt(), tip.x, tip.y, PUMPKIN_RADIUS * 2 * PX_PER_M + 6);
-  }
-  drawParticles(context, state.splats);
-}
-
-export const pumpkinLauncher: ArcadeGameDefinition<PumpkinState> = {
+export const pumpkinLauncher: ArcadeRules<PumpkinState> = {
   id: "pumpkin-launcher",
   title: "Pumpkin Launcher",
   worldId: "mechanics",
@@ -426,7 +289,6 @@ export const pumpkinLauncher: ArcadeGameDefinition<PumpkinState> = {
       maxLives: field.pumpkins,
     };
   },
-  draw: drawField,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const field = fieldOf(level);

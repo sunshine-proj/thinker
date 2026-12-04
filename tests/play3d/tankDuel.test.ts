@@ -158,7 +158,7 @@ describe("Tank Duel matches", () => {
     state = until(fire(state, 45, 18), (s) => s.phase === "aim");
     expect(state.turn).toBe(1);
     expect(tankDuel.available!(state, "fire")).toBe(true);
-    expect(tankDuel.pills!(state)[1]).toMatch(/Player 2's turn/);
+    expect(tankDuel.pills!(state, 0)[1]).toMatch(/Player 2's turn/);
     expect(restoreTanks(JSON.parse(JSON.stringify(state)))).toMatchObject({ turn: 1, shots: 1 });
     expect(restoreTanks({ ...state, ground: null })).toBeNull();
     expect(restoreTanks(createTanks(0))).toBeNull();

@@ -291,7 +291,7 @@ describe("a snooker match", () => {
     expect(snooker.available!(state, "play-again")).toBe(false);
     const computerShot = until(state, (s) => s.phase === "rolling");
     expect(computerShot.shots).toBe(state.shots + 1);
-    expect(snooker.pills!(state)[0]).toMatch(/You 0 · Computer \d+/);
+    expect(snooker.pills!(state, 0)[0]).toMatch(/You 0 · Computer \d+/);
   });
 
   it("the computer finds a pot when one is on", () => {
@@ -309,7 +309,7 @@ describe("a snooker match", () => {
     state = stepSnooker(state, press("strike"), FIXED_STEP, 0);
     state = stepSnooker({ ...state, angle: Math.PI, speed: 0.3 }, press("strike"), FIXED_STEP, 0);
     state = until(state, (s) => s.phase !== "rolling");
-    expect(snooker.pills!(state)[1]).toMatch(/Player 2's turn/);
+    expect(snooker.pills!(state, 0)[1]).toMatch(/Player 2's turn/);
     expect(snooker.available!(state, "play-again")).toBe(true);
     expect(restoreSnooker(JSON.parse(JSON.stringify(state)))).toMatchObject({ phase: state.phase, shots: 1 });
     expect(restoreSnooker({ ...state, balls: "no" })).toBeNull();

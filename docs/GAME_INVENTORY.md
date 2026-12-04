@@ -2,7 +2,8 @@
 
 **Status: partly applied (2026-12-03).** The request to implement Phase 14 was taken as approval to apply this proposal;
 formal sign-off (task 235) is still open. Applied: both "Done" entries, all 20 "Convert" entries, and the 14 "Merge" entries
-whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel. Not yet applied: 46 "Merge" and all 74 "Rebuild"
+whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel. Applied on 2026-12-04: 10 "Rebuild" entries
+(Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball, Mass Magic Market and Pendulum Wave Show). Not yet applied: 46 "Merge" and 64 "Rebuild"
 entries. The tables below record the plan and the original links; applied ids are listed in
 `src/game-engine/progression/mergedGames.ts`.
 

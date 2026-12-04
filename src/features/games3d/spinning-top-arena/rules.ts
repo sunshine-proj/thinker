@@ -1,19 +1,7 @@
-import { drawBackdrop, drawLabel, drawParticles } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { topArt } from "../../game-engine/arcade/art/sprites";
-import { POINTER_DOWN, STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import {
-  calculateCordAngularAcceleration,
-  calculateSleepingSpin,
-  calculateSpinFromCord,
-  calculateSpinInertia,
-  calculateStandingTime,
-  spinDown,
-  topMass,
-  type TopDesign,
-} from "../../physics/mechanics";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { POINTER_DOWN, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { calculateCordAngularAcceleration, calculateSleepingSpin, calculateSpinFromCord, calculateSpinInertia, calculateStandingTime, spinDown, topMass, type TopDesign } from "../../../physics/mechanics";
 
 /**
  * Spinning Top Arena (ROADMAP task 176). Design a top (rim weight and size), pull the cord,
@@ -74,6 +62,8 @@ export const BOUTS: readonly Bout[] = Object.freeze([
   { id: "steel-tray", title: "Steel tray", goal: "A shiny tray and a tough rival.", surface: STEEL, force: 3, rival: { name: "Titan", rim: 2, size: 2, force: 2.6 } },
   { id: "champion", title: "Champion", goal: "Beat the arena champion!", surface: WOOD, force: 3, rival: { name: "Whirlwind", rim: 2, size: 2, force: 2.5 } },
   { id: "grand-final", title: "Grand final", goal: "On ice, against the best. Only the perfect top wins.", surface: ICE, force: 3, rival: { name: "Nova Star", rim: 2, size: 2, force: 2.6 } },
+  { id: "thin-cord", title: "Thin carpet pull", goal: "A weak pull on carpet. Only one top lasts long enough.", surface: CARPET, force: 2, rival: { name: "Moss", rim: 2, size: 2, force: 2 } },
+  { id: "silver-cup", title: "Silver cup", goal: "A weak pull on the steel tray. Is the best carpet top still best?", surface: STEEL, force: 1.6, rival: { name: "Sterling", rim: 1, size: 2, force: 1.6 } },
 ]);
 
 interface Spinner {
@@ -138,8 +128,8 @@ function addEvent(state: ArenaState, effect: SoundEffect): ArenaState["events"] 
 
 /** Option chips on the stage in design mode: [rims..., sizes...] as stage rectangles. */
 export const CHIPS = Object.freeze([
-  ...RIMS.map((rim, index) => ({ kind: "rim" as const, index, label: `${rim.name} rim`, x: 40 + index * 150, y: 380, width: 140, height: 48 })),
-  ...SIZES.map((size, index) => ({ kind: "size" as const, index, label: `${size.name}`, x: 40 + index * 150, y: 446, width: 140, height: 48 })),
+  ...RIMS.map((rim, index) => ({ kind: "rim" as const, index, label: `${rim.name} rim`, x: 40 + index * 150, y: 346, width: 140, height: 48 })),
+  ...SIZES.map((size, index) => ({ kind: "size" as const, index, label: `${size.name}`, x: 40 + index * 150, y: 404, width: 140, height: 48 })),
 ]);
 
 function spinOn(spinner: Spinner, top: TopDesign, friction: number, dt: number): Spinner {
@@ -236,90 +226,7 @@ function verdict(state: ArenaState, level: number) {
   };
 }
 
-// ---------- drawing ----------
-
-function drawTop(context: CanvasRenderingContext2D, x: number, y: number, design: TopDesign, colour: string, spinner: Spinner, frame: { time: number; reducedMotion: boolean }, wide: number, name: string): void {
-  const limit = calculateSleepingSpin(design);
-  let tilt = 0;
-  if (!spinner.standing && spinner.spin >= 0 && spinner.time > 0) {
-    tilt = 1.35;
-  } else if (spinner.spin > 0 && spinner.spin < 1.8 * limit) {
-    const wobble = 1 - (spinner.spin - limit) / (0.8 * limit);
-    tilt = (frame.reducedMotion ? 0.2 : 0.35 * wobble * Math.sin(frame.time * 9)) ;
-  }
-  const size = 120 + wide * 70;
-  context.fillStyle = "rgb(0 0 0 / 22%)";
-  context.beginPath();
-  context.ellipse(x, y + size * 0.42, size * 0.45, 8, 0, 0, 2 * Math.PI);
-  context.fill();
-  drawArt(context, topArt(colour, wide), x, y, size, { rotation: tilt });
-  if (spinner.standing && spinner.spin > 0 && !frame.reducedMotion) {
-    // Motion stripes that turn with the rim.
-    context.strokeStyle = "rgb(255 255 255 / 70%)";
-    context.lineWidth = 3;
-    for (let i = 0; i < 3; i += 1) {
-      const offset = Math.sin(spinner.phase / 6 + (i * 2 * Math.PI) / 3) * size * 0.32;
-      context.beginPath();
-      context.moveTo(x + offset, y - size * 0.06);
-      context.lineTo(x + offset, y + size * 0.06);
-      context.stroke();
-    }
-  }
-  drawLabel(context, `${name}: ${spinner.standing ? `${Math.round(rpm(spinner.spin))} rpm` : spinner.time > 0 ? "fallen" : "ready"}`, x, y - size * 0.62, "night");
-}
-
-function drawArena(context: CanvasRenderingContext2D, state: ArenaState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const bout = boutOf(level);
-  drawBackdrop(context, "night", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: 250, time: frame.time, reducedMotion: frame.reducedMotion });
-  context.fillStyle = "#151638";
-  context.fillRect(0, 250, STAGE_WIDTH, STAGE_HEIGHT - 250);
-  // The arena bowl, coloured by its surface.
-  context.fillStyle = "#3b2f74";
-  context.beginPath();
-  context.ellipse(480, 330, 400, 92, 0, 0, 2 * Math.PI);
-  context.fill();
-  context.fillStyle = bout.surface.colour;
-  context.beginPath();
-  context.ellipse(480, 322, 380, 80, 0, 0, 2 * Math.PI);
-  context.fill();
-  drawLabel(context, `Arena: ${bout.surface.name}`, 480, 140, "night");
-
-  const mineDesign = designTop(state.rim, state.size);
-  const rival = bout.rival;
-  const rivalDesign = designTop(rival.rim, rival.size);
-  drawTop(context, 330, 262, mineDesign, (RIMS[state.rim] ?? RIMS[1]).colour, state.mine, frame, state.size / 2, "You");
-  drawTop(context, 640, 262, rivalDesign, (RIMS[rival.rim] ?? RIMS[1]).colour, state.phase === "design" || state.phase === "pulling" ? { spin: 0, phase: 0, standing: true, time: 0 } : state.rival, frame, rival.size / 2, rival.name);
-  drawParticles(context, state.sparks);
-
-  if (state.phase === "design" || state.phase === "pulling") {
-    for (const chip of CHIPS) {
-      const chosen = chip.kind === "rim" ? chip.index === state.rim : chip.index === state.size;
-      context.fillStyle = chosen ? "#fff2b3" : "#2a2b66";
-      context.strokeStyle = chosen ? "#c2410c" : "#7b5cff";
-      context.lineWidth = chosen ? 4 : 2;
-      context.beginPath();
-      context.roundRect(chip.x, chip.y, chip.width, chip.height, 14);
-      context.fill();
-      context.stroke();
-      context.fillStyle = chosen ? "#1d2440" : "#ffffff";
-      context.font = "800 16px 'DM Sans', sans-serif";
-      context.textAlign = "center";
-      context.textBaseline = "middle";
-      context.fillText(`${chosen ? "✓ " : ""}${chip.label}`, chip.x + chip.width / 2, chip.y + chip.height / 2);
-    }
-    // The cord: how much is still wound on.
-    const left = 290;
-    context.fillStyle = "#2a2b66";
-    context.fillRect(left, 66, 380, 18);
-    context.fillStyle = "#ffd23f";
-    context.fillRect(left, 66, 380 * (state.pulled / CORD_LENGTH), 18);
-    drawLabel(context, `Cord pulled ${(state.pulled * 100).toFixed(0)} of ${CORD_LENGTH * 100} cm · your top ${(topMass(mineDesign) * 1000).toFixed(0)} g, rim ${(mineDesign.rimRadius * 100).toFixed(1)} cm`, left + 190, 104, "night");
-  } else {
-    drawLabel(context, `Time runs ×${TIME_SCALE} faster`, 480, 104, "night");
-  }
-}
-
-export const spinningTopArena: ArcadeGameDefinition<ArenaState> = {
+export const spinningTopArena: ArcadeRules<ArenaState> = {
   id: "spinning-top-arena",
   title: "Spinning Top Arena",
   worldId: "mechanics",
@@ -357,7 +264,6 @@ export const spinningTopArena: ArcadeGameDefinition<ArenaState> = {
       },
     };
   },
-  draw: drawArena,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const bout = boutOf(level);

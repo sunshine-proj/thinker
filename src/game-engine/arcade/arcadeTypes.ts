@@ -146,6 +146,12 @@ export interface ArcadeGameDefinition<State> {
   };
 }
 
+/**
+ * A game's rules without any drawing: what the 3D rebuilds of arcade games keep (`play3d/stageRules.ts`). Coordinates
+ * are still those of the 960 × 540 stage, which the 3D scene maps into its world.
+ */
+export type ArcadeRules<State> = Omit<ArcadeGameDefinition<State>, "draw">;
+
 /** Engine parameters: everything the learner controls, as plain data. */
 export interface ArcadeParameters {
   readonly level: number;

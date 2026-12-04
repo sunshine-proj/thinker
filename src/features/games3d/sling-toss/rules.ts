@@ -1,12 +1,8 @@
-import { drawBackdrop, drawParticles } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { basketArt, beanbagArt } from "../../game-engine/arcade/art/sprites";
-import { STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import { characterPicture } from "../../game-engine/arcade/cast";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { STANDARD_GRAVITY } from "../../physics/core";
-import { advanceProjectile, calculateCentripetalForce, calculateTangentialVelocity, type ProjectileState } from "../../physics/mechanics";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { STANDARD_GRAVITY } from "../../../physics/core";
+import { advanceProjectile, calculateCentripetalForce, calculateTangentialVelocity, type ProjectileState } from "../../../physics/mechanics";
 
 /**
  * Sling Toss Festival (ROADMAP task 178). Hold to whirl a beanbag in a sling, let go to throw.
@@ -17,13 +13,13 @@ import { advanceProjectile, calculateCentripetalForce, calculateTangentialVeloci
  * World units: metres, the hand at (2, 1.6), ground at y = 0. Whirling is clockwise.
  */
 
-const PX_PER_M = 42;
+export const PX_PER_M = 42;
 const ORIGIN_X = 40;
-const GROUND_Y = 470;
+export const GROUND_Y = 470;
 export const HAND = Object.freeze({ x: 2, y: 1.6 });
 export const SLING_RADIUS = 0.9;
 export const BAG_MASS = 0.15;
-const RIM_HEIGHT = 0.6;
+export const RIM_HEIGHT = 0.6;
 /** How fast the whirl speeds up while held, rad/s². */
 const WHIRL_ACCELERATION = 9;
 const SETTLE_SECONDS = 1;
@@ -213,97 +209,7 @@ function verdict(state: SlingState, level: number) {
   return { status: "playing" as const, message: state.last?.message || "Hold to whirl the sling, let go to throw." };
 }
 
-// ---------- drawing ----------
-
-function drawStall(context: CanvasRenderingContext2D, state: SlingState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const stall = stallOf(level);
-  drawBackdrop(context, "day", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: GROUND_Y, time: frame.time, reducedMotion: frame.reducedMotion });
-  // Festival bunting.
-  context.strokeStyle = "#8b5a2b";
-  context.lineWidth = 2;
-  context.beginPath();
-  context.moveTo(0, 66);
-  context.quadraticCurveTo(480, 96, STAGE_WIDTH, 66);
-  context.stroke();
-  for (let i = 0; i < 16; i += 1) {
-    const x = 20 + i * 60;
-    const y = 66 + 30 * (1 - ((x + 20 - 480) / 480) ** 2);
-    context.fillStyle = ["#ff6b5a", "#ffd23f", "#3ed6a5", "#7b5cff"][i % 4] as string;
-    context.beginPath();
-    context.moveTo(x, y);
-    context.lineTo(x + 40, y);
-    context.lineTo(x + 20, y + 26);
-    context.closePath();
-    context.fill();
-  }
-  context.fillStyle = "#6cc27a";
-  context.fillRect(0, GROUND_Y, STAGE_WIDTH, STAGE_HEIGHT - GROUND_Y);
-  context.fillStyle = "#1d2440";
-  context.font = "700 12px 'DM Sans', sans-serif";
-  context.textAlign = "center";
-  for (let metres = 3; metres <= 22; metres += 1) {
-    const mark = toStage(metres, 0);
-    context.fillRect(mark.x - 1, GROUND_Y, 2, 6);
-    if (metres % 2 === 0) context.fillText(`${metres} m`, mark.x, GROUND_Y + 20);
-  }
-
-  stall.baskets.forEach((basket, index) => {
-    const x = basketX(basket, state.time);
-    const at = toStage(x, RIM_HEIGHT / 2);
-    if (basket.sway) {
-      context.fillStyle = "#7a4a1a";
-      context.fillRect(at.x - (basket.width * PX_PER_M) / 2, GROUND_Y - 8, basket.width * PX_PER_M, 8);
-    }
-    drawArt(context, basketArt(), at.x, at.y - 4, Math.max(basket.width * PX_PER_M, 30) * 1.15, { scaleY: (RIM_HEIGHT * PX_PER_M * 1.3) / (Math.max(basket.width * PX_PER_M, 30) * 1.15) });
-    if (state.filled[index]) drawArt(context, beanbagArt("#ff6b5a"), at.x, at.y - 10, 20);
-  });
-
-  // The thrower (Pip) and the sling.
-  const hand = toStage(HAND.x, HAND.y);
-  drawArt(context, characterPicture("pip", state.phase === "whirling" ? "surprised" : state.last?.message === "In the basket!" ? "happy" : "idle"), hand.x - 58, hand.y + 34, 110);
-  if (state.phase === "idle" || state.phase === "whirling" || state.phase === "settling") {
-    const bag = toStage(HAND.x + SLING_RADIUS * Math.cos(state.angle), HAND.y + SLING_RADIUS * Math.sin(state.angle));
-    context.strokeStyle = "#8b5a2b";
-    context.lineWidth = 3;
-    context.beginPath();
-    context.moveTo(hand.x, hand.y);
-    context.lineTo(bag.x, bag.y);
-    context.stroke();
-    if (state.phase === "whirling") {
-      context.setLineDash([4, 6]);
-      context.strokeStyle = "rgb(29 36 64 / 40%)";
-      context.beginPath();
-      context.arc(hand.x, hand.y, SLING_RADIUS * PX_PER_M, 0, 2 * Math.PI);
-      context.stroke();
-      context.setLineDash([]);
-      // Where the bag would go right now: along the tangent.
-      const velocity = calculateTangentialVelocity(SLING_RADIUS, Math.max(state.spin, 1e-3), state.angle);
-      const length = Math.hypot(velocity.vx, velocity.vy);
-      context.strokeStyle = "#c2410c";
-      context.lineWidth = 3;
-      context.beginPath();
-      context.moveTo(bag.x, bag.y);
-      context.lineTo(bag.x + (velocity.vx / length) * 36, bag.y - (velocity.vy / length) * 36);
-      context.stroke();
-    }
-    if (state.phase !== "settling") drawArt(context, beanbagArt(), bag.x, bag.y, 26);
-  }
-  context.fillStyle = "rgb(29 36 64 / 30%)";
-  state.trail.forEach((point, index) => {
-    if (index % 3 !== 0) return;
-    const p = toStage(point.x, point.y);
-    context.beginPath();
-    context.arc(p.x, p.y, 2.5, 0, 2 * Math.PI);
-    context.fill();
-  });
-  if (state.bag) {
-    const p = toStage(state.bag.x, state.bag.y);
-    drawArt(context, beanbagArt(), p.x, p.y, 26, { rotation: frame.reducedMotion ? 0 : state.time * 6 });
-  }
-  drawParticles(context, state.confetti);
-}
-
-export const slingToss: ArcadeGameDefinition<SlingState> = {
+export const slingToss: ArcadeRules<SlingState> = {
   id: "sling-toss",
   title: "Sling Toss Festival",
   worldId: "mechanics",
@@ -339,7 +245,6 @@ export const slingToss: ArcadeGameDefinition<SlingState> = {
       meter: { label: "Hand pull", value: state.phase === "whirling" ? pull / most : 0, text: `${state.phase === "whirling" ? pull.toFixed(1) : "0"} N` },
     };
   },
-  draw: drawStall,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const stall = stallOf(level);

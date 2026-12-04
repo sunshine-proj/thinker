@@ -1,10 +1,7 @@
-import { drawBackdrop, drawLabel, drawParticles, drawWrappedLabel } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import { characterPicture } from "../../game-engine/arcade/cast";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { MEAN_PROMPT_NEUTRONS, createSourceNeutrons, lostIn, stepCore, type Box, type CoreLayout, type Neutron } from "../../physics/nuclear";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { MEAN_PROMPT_NEUTRONS, createSourceNeutrons, lostIn, stepCore, type Box, type CoreLayout, type Neutron } from "../../../physics/nuclear";
 
 /**
  * Chain Reaction Pinball (ROADMAP task 206). Neutrons are the pinballs. When one hits a uranium bumper it may split
@@ -58,6 +55,8 @@ export const REACTOR_LEVELS: readonly ReactorLevel[] = Object.freeze([
   { id: "night-shift", title: "Night shift", goal: "The town needs a low, steady glow tonight.", fuel: grid([150, 320, 490], [140, 255, 370]), fissionChance: 0.45, gaps: [DRAIN], band: [3, 7], needed: 20, seconds: 70 },
   { id: "rush-hour", title: "Rush hour", goal: "Everyone's cooking dinner! Hold a high power without a meltdown.", fuel: grid([110, 230, 350, 470], [130, 230, 330, 420]), fissionChance: 0.3, gaps: [DRAIN], band: [14, 24], needed: 15, seconds: 60 },
   { id: "power-the-town", title: "Power the town", goal: "A whole evening of steady power. Show what you've learned!", fuel: grid([110, 230, 350, 470], [130, 230, 330, 420]), fissionChance: 0.3, gaps: [DRAIN, { side: "left", from: 180, to: 260 }], band: [8, 16], needed: 30, seconds: 90 },
+  { id: "narrow-glow", title: "Narrow glow", goal: "Thin fuel and a narrow band. Patience!", fuel: grid([200, 440], [180, 330]), fissionChance: 0.65, gaps: [DRAIN], band: [4, 8], needed: 20, seconds: 80 },
+  { id: "draughty-core", title: "Draughty core", goal: "Rich fuel, but neutrons leak from both sides. Keep the town lit for 20 seconds.", fuel: grid([110, 230, 350, 470], [130, 230, 330, 420]), fissionChance: 0.34, gaps: [DRAIN, { side: "left", from: 180, to: 280 }, { side: "right", from: 220, to: 320 }], band: [7, 15], needed: 20, seconds: 80 },
 ]);
 
 export const reactorLevelOf = (level: number): ReactorLevel => REACTOR_LEVELS[Math.min(REACTOR_LEVELS.length - 1, Math.max(0, level))] as ReactorLevel;
@@ -178,11 +177,9 @@ function verdict(state: ReactorState, level: number) {
   return { status: "playing" as const, message: state.time > POWER_WINDOW ? "Steady glow. The town has power!" : data.goal };
 }
 
-// ---------- drawing ----------
-
-const POWER_METER = Object.freeze({ x: 640, y0: 90, y1: 330 });
+export const POWER_METER = Object.freeze({ x: 640, y0: 90, y1: 330 });
 /** Highest power the meter shows. */
-const meterTop = (data: ReactorLevel) => data.band[1] * 2;
+export const meterTop = (data: ReactorLevel) => data.band[1] * 2;
 export const K_SPOTS = Object.freeze({ grows: { x: 840, y: 150 }, fades: { x: 840, y: 290 } });
 export const meterY = (data: ReactorLevel, power: number) => POWER_METER.y1 - (Math.min(meterTop(data), power) / meterTop(data)) * (POWER_METER.y1 - POWER_METER.y0);
 
@@ -194,106 +191,7 @@ export function untouched(level: number, seconds: number): ReactorState {
   return state;
 }
 
-function drawReactor(context: CanvasRenderingContext2D, state: ReactorState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const data = reactorLevelOf(level);
-  const layout = layoutOf(level);
-  drawBackdrop(context, "night", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: 500, time: frame.time, reducedMotion: frame.reducedMotion, hideSun: true });
-  context.fillStyle = "#2b2f45";
-  context.fillRect(0, 470, STAGE_WIDTH, STAGE_HEIGHT - 470);
-  const power = powerOf(state);
-  // The core: a pool glowing blue with the fission rate (Cherenkov-style glow).
-  const glow = Math.min(1, power / meterTop(data));
-  context.fillStyle = `rgb(${Math.round(20 + 40 * glow)} ${Math.round(40 + 120 * glow)} ${Math.round(90 + 160 * glow)})`;
-  context.beginPath();
-  context.roundRect(CORE.x0 - 8, CORE.y0 - 8, CORE.x1 - CORE.x0 + 16, CORE.y1 - CORE.y0 + 16, 20);
-  context.fill();
-  context.strokeStyle = "#c9d1e0";
-  context.lineWidth = 6;
-  context.stroke();
-  // Gaps where neutrons leak out.
-  context.strokeStyle = "#1d2440";
-  context.lineWidth = 8;
-  for (const gap of layout.gaps) {
-    context.beginPath();
-    if (gap.side === "bottom") {
-      context.moveTo(gap.from, CORE.y1 + 8);
-      context.lineTo(gap.to, CORE.y1 + 8);
-    } else if (gap.side === "top") {
-      context.moveTo(gap.from, CORE.y0 - 8);
-      context.lineTo(gap.to, CORE.y0 - 8);
-    } else {
-      const x = gap.side === "left" ? CORE.x0 - 8 : CORE.x1 + 8;
-      context.moveTo(x, gap.from);
-      context.lineTo(x, gap.to);
-    }
-    context.stroke();
-  }
-  drawLabel(context, "leak", (DRAIN.from + DRAIN.to) / 2, CORE.y1 + 30, "night");
-  // Uranium bumpers.
-  for (const fuel of layout.fuel) {
-    context.fillStyle = "#3ed65a";
-    context.beginPath();
-    context.arc(fuel.x, fuel.y, fuel.r, 0, 2 * Math.PI);
-    context.fill();
-    context.strokeStyle = "#1d6b2c";
-    context.lineWidth = 3;
-    context.stroke();
-    context.fillStyle = "#0f3018";
-    context.font = "800 11px 'DM Sans', 'Segoe UI', sans-serif";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText("U-235", fuel.x, fuel.y + 1);
-  }
-  // Control rods.
-  for (const bank of ["left", "right"] as const) {
-    const boxes = rodBoxes(bank, Math.max(0.04, state.depth[bank]));
-    for (const box of boxes) {
-      context.fillStyle = "#4a5578";
-      context.fillRect(box.x0, box.y0 - 30, box.x1 - box.x0, box.y1 - box.y0 + 30);
-      context.fillStyle = "#8fa3c8";
-      context.fillRect(box.x0 + 3, box.y0 - 30, 4, box.y1 - box.y0 + 30);
-    }
-    drawLabel(context, `${bank === "left" ? "Left" : "Right"} rods ${Math.round(state.depth[bank] * 100)} %`, bank === "left" ? 190 : 450, CORE.y1 + 30, "night");
-  }
-  // Neutrons.
-  context.fillStyle = "#ffffff";
-  for (const neutron of state.neutrons) {
-    context.beginPath();
-    context.arc(neutron.x, neutron.y, 5, 0, 2 * Math.PI);
-    context.fill();
-  }
-  drawParticles(context, state.fx);
-
-  // Power meter with the green band.
-  const yOf = (value: number) => meterY(data, value);
-  context.fillStyle = "rgb(255 255 255 / 20%)";
-  context.fillRect(POWER_METER.x - 16, POWER_METER.y0, 32, POWER_METER.y1 - POWER_METER.y0);
-  context.fillStyle = "rgb(62 214 165 / 55%)";
-  context.fillRect(POWER_METER.x - 16, yOf(data.band[1]), 32, yOf(data.band[0]) - yOf(data.band[1]));
-  context.fillStyle = power > data.band[1] ? "#ff6b5a" : power < data.band[0] ? "#8fa3c8" : "#3ed6a5";
-  context.fillRect(POWER_METER.x - 8, yOf(power), 16, POWER_METER.y1 - yOf(power));
-  drawLabel(context, `${power.toFixed(0)} fissions/s`, POWER_METER.x, POWER_METER.y1 + 24, "night");
-  // k reading and the grow/fade marks used by the guess.
-  const k = measuredK(state);
-  drawLabel(context, "k > 1: grows", K_SPOTS.grows.x, K_SPOTS.grows.y, "night");
-  drawLabel(context, "k < 1: fades", K_SPOTS.fades.x, K_SPOTS.fades.y, "night");
-  drawLabel(context, k === null ? "k = …" : `k ≈ ${k.toFixed(2)}`, K_SPOTS.grows.x, (K_SPOTS.grows.y + K_SPOTS.fades.y) / 2, "night");
-  drawLabel(context, `${state.neutrons.length} neutrons`, K_SPOTS.grows.x, K_SPOTS.grows.y - 50, "night");
-  // The town lights up as power is delivered.
-  const lit = Math.floor((state.powered / data.needed) * 8);
-  for (let i = 0; i < 8; i += 1) {
-    const x = 640 + i * 36;
-    context.fillStyle = "#2b2f45";
-    context.fillRect(x, 400 - (i % 3) * 14, 28, 60 + (i % 3) * 14);
-    context.fillStyle = i < lit ? "#ffd23f" : "#4a5578";
-    context.fillRect(x + 8, 414 - (i % 3) * 14, 12, 12);
-  }
-  drawLabel(context, `Town ${Math.round(Math.min(1, state.powered / data.needed) * 100)} % powered`, 780, 372, "night");
-  drawWrappedLabel(context, verdict(state, level).message, 320, 522, "night", 70);
-  drawArt(context, characterPicture("nova", state.ended ? "oops" : state.powered >= data.needed ? "happy" : power > data.band[1] ? "surprised" : "idle"), 700, 60, 70);
-}
-
-export const chainReactionPinball: ArcadeGameDefinition<ReactorState> = {
+export const chainReactionPinball: ArcadeRules<ReactorState> = {
   id: "chain-reaction-pinball",
   title: "Chain Reaction Pinball",
   worldId: "nuclear",
@@ -303,7 +201,7 @@ export const chainReactionPinball: ArcadeGameDefinition<ReactorState> = {
   howToPlay: "Like pinball flippers: hold the left or right half of the reactor (or the Left rods and Right rods buttons) to push that bank of control rods in. Let go and they spring back out. Keep the power in the green band. Keys: hold the Left and Right arrows.",
   levels: REACTOR_LEVELS.map((data) => ({ id: data.id, title: data.title, goal: data.goal })),
   actions: [
-    { id: "left-rods", label: "Left rods", keys: ["ArrowLeft", "a", "A", "z", "Z"], hold: true, touchButton: true },
+    { id: "left-rods", label: "Left rods", keys: ["ArrowLeft", "a", "A"], hold: true, touchButton: true },
     { id: "right-rods", label: "Right rods", keys: ["ArrowRight", "d", "D", "m", "M"], hold: true, touchButton: true },
   ],
   guess: {
@@ -324,7 +222,6 @@ export const chainReactionPinball: ArcadeGameDefinition<ReactorState> = {
       meter: { label: "Neutrons", value: Math.min(1, state.neutrons.length / MELTDOWN), text: `${state.neutrons.length} of ${MELTDOWN}` },
     };
   },
-  draw: drawReactor,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const data = reactorLevelOf(level);

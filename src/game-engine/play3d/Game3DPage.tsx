@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { findArcadeGame } from "../../data/games/arcadeCatalog";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
-import { createMusicPlayer, playSound } from "../../services/audio/arcadeAudio";
+import { createMusicPlayer, playSound, readAudioSettings } from "../../services/audio/arcadeAudio";
 import { stopSpeaking } from "../../services/audio/speech";
-import { subscribeMuted } from "../../services/audio/tonePlayer";
+import { playTone, subscribeMuted } from "../../services/audio/tonePlayer";
 import { useProgressStore } from "../../store/progressStore";
 import type { GameResult } from "../../types/progress";
 import { CastPortrait } from "../arcade/art/ArtSvg";
@@ -128,6 +128,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
   const touchesRef = useRef(new Map<number, { x: number; y: number }>());
   const gestureIdRef = useRef(0);
   const soundRef = useRef(0);
+  const toneRef = useRef(0);
   const fpsRef = useRef<HTMLElement>(null);
   const replayStartRef = useRef<number | null>(null);
   const recordedRef = useRef<string | null>(null);
@@ -292,6 +293,12 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
         if (sound.vibrate) vibrate(sound.vibrate, now3d.settings);
       }
 
+      for (const tone of definition.tones?.(current.state.current) ?? []) {
+        if (tone.id <= toneRef.current) continue;
+        toneRef.current = tone.id;
+        if (readAudioSettings().effects > 0) playTone({ frequency: tone.frequency, durationSeconds: tone.seconds, type: tone.type ?? "sine" });
+      }
+
       const hint = hintRef.current;
       if (hint) {
         const spec = running ? definition.controlHint?.(state, playingLevel) : null;
@@ -373,6 +380,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
     setMatch(null);
     setResultsAtStart(levelResults);
     soundRef.current = 0;
+    toneRef.current = 0;
     gestureIdRef.current = 0;
     orbitRef.current = NO_ORBIT;
     poseRef.current = null;
@@ -638,7 +646,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
             <div className="arcade-hud">
               <span className="arcade-hud__pill">{match ? "Match" : `Level ${level + 1} · ${currentLevel?.title}`}</span>
               {hud.goal && <span className="arcade-hud__pill">{hud.goal.label} {hud.goal.done} / {hud.goal.total}</span>}
-              {definition.pills?.(game).map((text) => <span className="arcade-hud__pill" key={text}>{text}</span>)}
+              {definition.pills?.(game, level).map((text) => <span className="arcade-hud__pill" key={text}>{text}</span>)}
               {hud.meter && (
                 <span className="arcade-hud__pill arcade-hud__meter">
                   {hud.meter.label}
@@ -646,7 +654,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
                   {hud.meter.text}
                 </span>
               )}
-              <button aria-pressed={overview} className="play3d-hud-button" onClick={() => setOverview((value) => !value)} type="button">{definition.overviewLabel ?? "Whole course"}</button>
+              {!definition.fixedCamera && <button aria-pressed={overview} className="play3d-hud-button" onClick={() => setOverview((value) => !value)} type="button">{definition.overviewLabel ?? "Whole course"}</button>}
               <button aria-pressed={settings.scienceView} className="play3d-hud-button" onClick={() => changeSettings({ scienceView: !settings.scienceView })} type="button">Science view</button>
               <button aria-label="Pause" className="arcade-hud__pause" onClick={() => (paused ? resume() : pause())} type="button">
                 <span aria-hidden="true">{paused ? "▶" : "❚❚"}</span>

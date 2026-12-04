@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
-import { APPLIANCES, PARTIES, WORKING_MAX, dynamoDisco, loadOf, voltageOf } from "../../src/features/arcade-games/dynamoDisco";
+import { APPLIANCES, PARTIES, WORKING_MAX, dynamoDisco, loadOf, voltageOf } from "../../src/features/games3d/dynamo-disco/rules";
 import { MATCHES, NO_CHARGE_RADIUS, createMatch, cycleCharge, sparkSoccer, type PlacedCharge } from "../../src/features/arcade-games/sparkSoccer";
-import { MAX_FIELD, STORMS, auroraGuardians, stormParticles } from "../../src/features/arcade-games/auroraGuardians";
+import { MAX_FIELD, STORMS, auroraGuardians, stormParticles } from "../../src/features/games3d/aurora-guardians/rules";
 import { calculateDynamoDecayRate } from "../../src/physics/electromagnetism";
-import { DYNAMO } from "../../src/features/arcade-games/dynamoDisco";
+import { DYNAMO } from "../../src/features/games3d/dynamo-disco/rules";
 
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");
 

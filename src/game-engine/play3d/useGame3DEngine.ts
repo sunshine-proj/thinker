@@ -20,7 +20,7 @@ export function useGame3DEngine<State>(definition: GameDefinition3D<State>) {
   });
 
   useEffect(() => {
-    const engine = new SimulationEngine(model, initialParameters3D(0), { fixedTimeStepSeconds: definition.timing.fixedTimeStepSeconds, maxFrameDeltaSeconds: 0.1, maxSubSteps: 12 });
+    const engine = new SimulationEngine(model, initialParameters3D(0), { fixedTimeStepSeconds: definition.timing.fixedTimeStepSeconds, timeScale: definition.timing.timeScale ?? 1, maxFrameDeltaSeconds: 0.1, maxSubSteps: 12 });
     engineRef.current = engine;
     let lastUpdate = 0;
     let lastStatus = "";

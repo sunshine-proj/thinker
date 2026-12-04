@@ -1,19 +1,7 @@
-import { drawBackdrop, drawLabel, drawParticles } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { POINTER_DOWN, STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import { characterPicture } from "../../game-engine/arcade/cast";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import {
-  calculateApplianceResistance,
-  calculateDynamoCurrent,
-  calculateDynamoDecayRate,
-  calculateDynamoVoltage,
-  calculateParallelLoad,
-  pedalStroke,
-  stepDynamo,
-  type DynamoSpecification,
-} from "../../physics/electromagnetism";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { POINTER_DOWN, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { calculateApplianceResistance, calculateDynamoCurrent, calculateDynamoDecayRate, calculateDynamoVoltage, calculateParallelLoad, pedalStroke, stepDynamo, type DynamoSpecification } from "../../../physics/electromagnetism";
 
 /**
  * Dynamo Disco (ROADMAP task 181). Pedal a bike dynamo to power a forest party. Spinning
@@ -59,6 +47,8 @@ export const PARTIES: readonly Party[] = Object.freeze([
   { id: "careful-now", title: "Careful now", goal: "Just the lights, for 15 seconds, and don't let them flicker.", needs: [0], seconds: 15, timeLimit: 50 },
   { id: "long-party", title: "Long party", goal: "Lights, disco ball and music for 20 seconds.", needs: [0, 1, 2], seconds: 20, timeLimit: 70 },
   { id: "big-finale", title: "Big finale", goal: "Everything for 15 seconds. The forest is watching!", needs: [0, 1, 2, 3], seconds: 15, timeLimit: 70 },
+  { id: "quiet-disco", title: "Quiet disco", goal: "Only the disco ball, for 18 seconds. A light load is easy to over-pedal!", needs: [1], seconds: 18, timeLimit: 55 },
+  { id: "smoke-show", title: "Smoke show", goal: "Fairy lights in the smoke for 18 seconds.", needs: [0, 3], seconds: 18, timeLimit: 70 },
 ]);
 
 export interface DiscoState {
@@ -173,128 +163,7 @@ function verdict(state: DiscoState, level: number) {
   return { status: "playing" as const, message };
 }
 
-// ---------- drawing ----------
-
-function drawParty(context: CanvasRenderingContext2D, state: DiscoState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const party = partyOf(level);
-  drawBackdrop(context, "night", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: 430, time: frame.time, reducedMotion: frame.reducedMotion });
-  context.fillStyle = "#151638";
-  context.fillRect(0, 430, STAGE_WIDTH, STAGE_HEIGHT - 430);
-  for (const [x, h] of [[40, 220], [130, 260], [900, 240], [960, 200]] as const) {
-    context.fillStyle = "#1f3a2a";
-    context.beginPath();
-    context.moveTo(x - 50, 430);
-    context.lineTo(x, 430 - h);
-    context.lineTo(x + 50, 430);
-    context.fill();
-  }
-  const voltage = voltageOf(state);
-  const working = (index: number) => state.on[index] === true && voltage >= WORKING_MIN && voltage <= WORKING_MAX;
-  const glow = (index: number) => (state.on[index] ? Math.min(1.3, (voltage / 12) ** 2) : 0);
-  const flicker = voltage > WORKING_MAX && !frame.reducedMotion ? 0.5 + 0.5 * Math.sin(frame.time * 60) : 1;
-
-  // Fairy lights strung between the trees.
-  context.strokeStyle = "#4a5578";
-  context.lineWidth = 2;
-  context.beginPath();
-  context.moveTo(120, 90);
-  context.quadraticCurveTo(480, 170, 880, 90);
-  context.stroke();
-  for (let i = 0; i < 18; i += 1) {
-    const t = i / 17;
-    const x = 120 + 760 * t;
-    const y = 90 + 160 * t * (1 - t) * 1.0;
-    const brightness = glow(0) * flicker;
-    context.fillStyle = brightness > 0.05 ? ["#ffd23f", "#ff8fb1", "#3ed6a5", "#7fd0ff"][i % 4] as string : "#3b3f66";
-    context.globalAlpha = 0.35 + 0.65 * Math.min(1, brightness);
-    context.beginPath();
-    context.arc(x, y + 8, 7, 0, 2 * Math.PI);
-    context.fill();
-    context.globalAlpha = 1;
-  }
-  // Disco ball.
-  context.strokeStyle = "#8fa3c8";
-  context.beginPath();
-  context.moveTo(700, 0);
-  context.lineTo(700, 120);
-  context.stroke();
-  context.fillStyle = working(1) ? "#e9f3ff" : "#8fa3c8";
-  context.beginPath();
-  context.arc(700, 150, 30, 0, 2 * Math.PI);
-  context.fill();
-  if (glow(1) > 0.3) {
-    for (let i = 0; i < 14; i += 1) {
-      const angle = i * 0.9 + (frame.reducedMotion ? 0 : state.wheel * 0.02);
-      context.fillStyle = `rgb(255 255 255 / ${Math.round(40 * Math.min(1, glow(1)) * flicker)}%)`;
-      context.beginPath();
-      context.arc(700 + Math.cos(angle) * (90 + i * 18), 300 + Math.sin(angle) * 60, 6, 0, 2 * Math.PI);
-      context.fill();
-    }
-  }
-  // Speakers and smoke machine.
-  const pulse = working(2) && !frame.reducedMotion ? 1 + 0.06 * Math.sin(frame.time * 14) : 1;
-  context.fillStyle = "#1d2440";
-  context.fillRect(810, 280, 64, 110);
-  context.fillStyle = state.on[2] ? "#7b5cff" : "#3b3f66";
-  context.beginPath();
-  context.arc(842, 315, 18 * pulse, 0, 2 * Math.PI);
-  context.arc(842, 362, 22 * pulse, 0, 2 * Math.PI);
-  context.fill();
-  context.fillStyle = state.on[3] ? "#5ab4ff" : "#3b3f66";
-  context.fillRect(600, 370, 80, 44);
-  context.fillStyle = "#1d2440";
-  context.fillRect(670, 380, 24, 14);
-  drawParticles(context, state.fx);
-
-  // Switch labels by each appliance.
-  APPLIANCES.forEach((appliance, index) => {
-    const spot = APPLIANCE_SPOTS[index] as { x: number; y: number };
-    const needed = party.needs.includes(index);
-    drawLabel(context, `${appliance.key} · ${appliance.name}: ${state.on[index] ? (working(index) ? "ON ✓" : "ON") : "off"}${needed ? " ★" : ""}`, spot.x, spot.y + (index === 0 ? -50 : 60), "night");
-  });
-
-  // Pip on the bike, with a dynamo on the back wheel.
-  const back = { x: 170, y: 390 };
-  const front = { x: 300, y: 390 };
-  for (const wheel of [back, front]) {
-    context.strokeStyle = "#e9f3ff";
-    context.lineWidth = 4;
-    context.beginPath();
-    context.arc(wheel.x, wheel.y, 38, 0, 2 * Math.PI);
-    context.stroke();
-    context.lineWidth = 2;
-    for (let s = 0; s < 6; s += 1) {
-      const angle = (frame.reducedMotion ? 0 : state.wheel) + (s * Math.PI) / 3;
-      context.beginPath();
-      context.moveTo(wheel.x, wheel.y);
-      context.lineTo(wheel.x + 36 * Math.cos(angle), wheel.y + 36 * Math.sin(angle));
-      context.stroke();
-    }
-  }
-  context.strokeStyle = "#ff6b5a";
-  context.lineWidth = 6;
-  context.beginPath();
-  context.moveTo(back.x, back.y);
-  context.lineTo(235, 340);
-  context.lineTo(front.x, front.y);
-  context.moveTo(235, 340);
-  context.lineTo(220, 390);
-  context.lineTo(back.x, back.y);
-  context.stroke();
-  context.fillStyle = "#ffd23f";
-  context.fillRect(back.x + 20, back.y - 52, 22, 16);
-  context.strokeStyle = "#ffd23f";
-  context.lineWidth = 2;
-  context.beginPath();
-  context.moveTo(back.x + 42, back.y - 44);
-  context.quadraticCurveTo(420, 200, 600, 392);
-  context.stroke();
-  const bob = state.sinceStroke < 0.2 && !frame.reducedMotion ? -4 : 0;
-  drawArt(context, characterPicture("pip", voltage > WORKING_MAX ? "surprised" : working(0) || working(3) ? "happy" : "idle"), 235, 290 + bob, 100);
-  drawLabel(context, `${voltage.toFixed(1)} V · ${calculateDynamoCurrent(DYNAMO, state.spin, loadOf(state.on)).toFixed(2)} A`, 235, 460, "night");
-}
-
-export const dynamoDisco: ArcadeGameDefinition<DiscoState> = {
+export const dynamoDisco: ArcadeRules<DiscoState> = {
   id: "dynamo-disco",
   title: "Dynamo Disco",
   worldId: "electromagnetism",
@@ -320,7 +189,6 @@ export const dynamoDisco: ArcadeGameDefinition<DiscoState> = {
       meter: { label: "Volts", value: voltage / 16, text: `${voltage.toFixed(1)} V${voltage > WORKING_MAX ? " too high" : voltage < WORKING_MIN ? " too low" : " ✓"}` },
     };
   },
-  draw: drawParty,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const party = partyOf(level);

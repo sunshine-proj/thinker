@@ -1,12 +1,9 @@
-import { drawBackdrop, drawLabel, drawParticles } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { POINTER_DOWN, POINTER_UP, STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import { characterPicture } from "../../game-engine/arcade/cast";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { STANDARD_GRAVITY } from "../../physics/core";
-import { calculatePendulumPeriod, stepPendulum, type PendulumState } from "../../physics/mechanics";
-import { calculateLengthForSwings, calculatePatternPosition } from "../../physics/waves";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { POINTER_DOWN, POINTER_UP, STAGE_HEIGHT, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { STANDARD_GRAVITY } from "../../../physics/core";
+import { calculatePendulumPeriod, stepPendulum, type PendulumState } from "../../../physics/mechanics";
+import { calculateLengthForSwings, calculatePatternPosition } from "../../../physics/waves";
 
 /**
  * Pendulum Wave Show (ROADMAP task 194). Set the string of each pendulum in a row, release them together, and
@@ -244,83 +241,7 @@ function verdict(state: PendulumShowState, _level: number) {
   return { status: "playing" as const, message: "Drag each ball up (shorter, faster) or down (longer, slower), then press Show!" };
 }
 
-// ---------- drawing ----------
-
-const BALL_COLOURS = ["#ff6b5a", "#ff9a1f", "#ffd23f", "#3ed6a5", "#5ab4ff", "#7b5cff", "#ff8fb1", "#e9f3ff"];
-
-function drawPendulums(context: CanvasRenderingContext2D, state: PendulumShowState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const entry = showLevelOf(level);
-  drawBackdrop(context, "night", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: 540, time: frame.time, reducedMotion: frame.reducedMotion });
-  // The view from above: where each ball is in its swing.
-  context.fillStyle = "rgb(11 16 48 / 75%)";
-  context.beginPath();
-  context.roundRect(60, PATTERN.y - PATTERN.swing - 20, 680, 2 * PATTERN.swing + 56, 16);
-  context.fill();
-  const showMoment = state.running && state.pause > 0 ? state.moment : state.running ? state.moment : 0;
-  const wanted = pictured(level, entry.moments[Math.min(showMoment, entry.moments.length - 1)] as number);
-  entry.design.forEach((_, ball) => {
-    const x = ballX(level, ball);
-    context.strokeStyle = "rgb(255 255 255 / 20%)";
-    context.lineWidth = 2;
-    context.beginPath();
-    context.moveTo(x, PATTERN.y - PATTERN.swing);
-    context.lineTo(x, PATTERN.y + PATTERN.swing);
-    context.stroke();
-    // The picture: dashed rings where the balls should be.
-    context.setLineDash([4, 4]);
-    context.strokeStyle = "#fff2b3";
-    context.beginPath();
-    context.arc(x, PATTERN.y - (wanted[ball] as number) * PATTERN.swing, 14, 0, 2 * Math.PI);
-    context.stroke();
-    context.setLineDash([]);
-    const angle = (state.bobs[ball] as PendulumState).angle / RELEASE_ANGLE;
-    context.fillStyle = BALL_COLOURS[ball % BALL_COLOURS.length] as string;
-    context.beginPath();
-    context.arc(x, PATTERN.y - angle * PATTERN.swing, 10, 0, 2 * Math.PI);
-    context.fill();
-    if (state.pause > 0 || (!state.running && state.shows > 0 && !state.won)) {
-      const ok = state.matched[ball];
-      drawLabel(context, ok ? "✓" : "✗", x, PATTERN.y + PATTERN.swing + 14, "night");
-    }
-  });
-  const momentText = entry.moments.map((value) => (value === 1 / 2 ? "½" : value === 1 / 4 ? "¼" : value === 1 / 3 ? "⅓" : "⅙")).join(", ");
-  drawLabel(context, "Seen from above", 850, 96, "night");
-  drawLabel(context, `Picture at ${momentText}`, 850, 132, "night");
-  drawLabel(context, `${Math.round(state.showTime)} of ${SHOW_SECONDS} s`, 850, 168, "night");
-
-  // The rig, from the side: strings of different lengths.
-  context.fillStyle = "#8fa3c8";
-  context.fillRect(ballX(level, 0) - 40, BAR_Y - 8, ballX(level, entry.design.length - 1) - ballX(level, 0) + 80, 10);
-  state.swings.forEach((swings, ball) => {
-    const x = ballX(level, ball);
-    const y = bobY(swings);
-    const sway = (state.bobs[ball] as PendulumState).angle / RELEASE_ANGLE;
-    context.strokeStyle = "#e9f3ff";
-    context.lineWidth = 2;
-    context.beginPath();
-    context.moveTo(x, BAR_Y);
-    context.lineTo(x, y);
-    context.stroke();
-    // Swinging towards and away from you: the ball looks a little bigger and smaller.
-    context.fillStyle = BALL_COLOURS[ball % BALL_COLOURS.length] as string;
-    context.beginPath();
-    context.arc(x, y, 12 + 3 * sway, 0, 2 * Math.PI);
-    context.fill();
-    if (ball === state.selected && !state.running) {
-      context.strokeStyle = "#fff2b3";
-      context.lineWidth = 3;
-      context.beginPath();
-      context.arc(x, y, 18, 0, 2 * Math.PI);
-      context.stroke();
-    }
-    const hint = state.hints?.[ball];
-    if (hint && hint !== "ok") drawLabel(context, hint === "shorter" ? "↑" : "↓", x, y + 30, "night");
-  });
-  drawParticles(context, state.fx);
-  drawArt(context, characterPicture("pip", state.won ? "happy" : state.hints ? "oops" : "idle"), 860, 300, 100);
-}
-
-export const pendulumWaveShow: ArcadeGameDefinition<PendulumShowState> = {
+export const pendulumWaveShow: ArcadeRules<PendulumShowState> = {
   id: "pendulum-wave-show",
   title: "Pendulum Wave Show",
   worldId: "waves",
@@ -352,7 +273,6 @@ export const pendulumWaveShow: ArcadeGameDefinition<PendulumShowState> = {
   verdict,
   stars: (state, _level, goodGuess) => Math.min(3, (state.shows === 1 ? 2 : 1) + (goodGuess ? 1 : 0)) as 1 | 2 | 3,
   hud: (state) => ({ lives: SHOWS - state.shows, maxLives: SHOWS }),
-  draw: drawPendulums,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const strings = state.swings.map((n, ball) => `ball ${ball + 1}: ${Math.round(lengthOf(n) * 100)} cm, ${n} swings`).join("; ");

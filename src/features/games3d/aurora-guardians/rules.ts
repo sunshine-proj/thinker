@@ -1,9 +1,8 @@
-import { drawBackdrop, drawLabel } from "../../game-engine/arcade/art/backdrop";
-import { createRandom } from "../../game-engine/arcade/art/motion";
-import { STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { Vector3 } from "../../physics/core";
-import { advanceChargedParticleBoris, calculateParallelSpeed } from "../../physics/electromagnetism";
+import { createRandom } from "../../../game-engine/arcade/art/motion";
+import { STAGE_HEIGHT, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { Vector3 } from "../../../physics/core";
+import { advanceChargedParticleBoris, calculateParallelSpeed } from "../../../physics/electromagnetism";
 
 /**
  * Aurora Guardians (ROADMAP task 183). Solar-wind particles stream towards a planet. Without
@@ -19,8 +18,8 @@ import { advanceChargedParticleBoris, calculateParallelSpeed } from "../../physi
  * game units (q/m = 1 for protons) chosen so the spirals are big enough to see.
  */
 
-const UNIT_PX = 40;
-const SCENE = Object.freeze({ width: 24, height: 13.5 });
+export const UNIT_PX = 40;
+export const SCENE = Object.freeze({ width: 24, height: 13.5 });
 export const MAX_FIELD = 8;
 const TURN_SPEED = 1;
 const STRENGTH_SPEED = 3;
@@ -66,6 +65,8 @@ export const STORMS: readonly Storm[] = Object.freeze([
   { id: "low-power", title: "Low power", goal: "Not much power today. Use just enough field.", particles: 14, interval: 0.6, speed: 4, entry: { from: 2, to: 4 }, dive: 40, sideways: 0.4, electrons: 0.3, aurora: { from: 6, to: 12 }, cities: [{ from: 14, to: 23 }], satellites: [], target: 9, allowedHits: 1, power: 4 },
   { id: "backwards", title: "Backwards", goal: "The polar sky is behind the storm this time!", particles: 14, interval: 0.6, speed: 4, entry: { from: 12, to: 14 }, dive: 70, sideways: 0.4, electrons: 0.3, aurora: { from: 2, to: 8 }, cities: [{ from: 14, to: 22 }], satellites: [], target: 9, allowedHits: 1, power: 18 },
   { id: "great-storm", title: "Great storm", goal: "The biggest storm of the year. Save the cities!", particles: 24, interval: 0.4, speed: 4.5, entry: { from: 2, to: 5 }, dive: 45, sideways: 0.6, electrons: 0.4, aurora: { from: 6, to: 11 }, cities: [{ from: 13, to: 21 }], satellites: [{ x: 9, y: 8 }], target: 15, allowedHits: 1, power: 14 },
+  { id: "electron-rain", title: "Electron rain", goal: "Mostly electrons today, and a satellite in the way.", particles: 18, interval: 0.5, speed: 4, entry: { from: 2, to: 4 }, dive: 45, sideways: 0.5, electrons: 0.8, aurora: { from: 6, to: 12 }, cities: [{ from: 14, to: 23 }], satellites: [{ x: 3.5, y: 4 }], target: 12, allowedHits: 1, power: 16 },
+  { id: "far-pole", title: "The far pole", goal: "The polar sky is behind a diving storm, and power is short.", particles: 18, interval: 0.5, speed: 4, entry: { from: 10, to: 12 }, dive: 65, sideways: 0.4, electrons: 0.3, aurora: { from: 2, to: 8 }, cities: [{ from: 13, to: 23 }], satellites: [], target: 11, allowedHits: 1, power: 14 },
 ]);
 
 interface Particle3 {
@@ -205,123 +206,7 @@ function verdict(state: AuroraState, level: number) {
   return { status: "playing" as const, message: state.message };
 }
 
-// ---------- drawing ----------
-
-const toStage = (x: number, y: number) => ({ x: x * UNIT_PX, y: STAGE_HEIGHT - y * UNIT_PX });
-
-function drawStorm(context: CanvasRenderingContext2D, state: AuroraState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const storm = stormOf(level);
-  // The night sky above the planet's pole (the planet is the ground at the bottom).
-  drawBackdrop(context, "night", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: STAGE_HEIGHT - 14, time: frame.time, reducedMotion: frame.reducedMotion });
-
-  // Aurora curtains where particles landed.
-  for (const glow of state.glows) {
-    const base = toStage(glow.x, 0);
-    const fade = Math.max(0, 1 - glow.age / 6);
-    const gradient = context.createLinearGradient(0, base.y - 220, 0, base.y);
-    gradient.addColorStop(0, "rgb(62 214 165 / 0%)");
-    gradient.addColorStop(0.6, glow.electron ? `rgb(123 92 255 / ${Math.round(40 * fade)}%)` : `rgb(62 214 165 / ${Math.round(45 * fade)}%)`);
-    gradient.addColorStop(1, `rgb(62 214 165 / ${Math.round(70 * fade)}%)`);
-    context.fillStyle = gradient;
-    const sway = frame.reducedMotion ? 0 : Math.sin(frame.time * 1.3 + glow.x) * 8;
-    context.beginPath();
-    context.moveTo(base.x - 14, base.y);
-    context.quadraticCurveTo(base.x - 20 + sway, base.y - 120, base.x - 6 + sway, base.y - 220);
-    context.lineTo(base.x + 10 + sway, base.y - 220);
-    context.quadraticCurveTo(base.x + 22 + sway, base.y - 120, base.x + 14, base.y);
-    context.fill();
-  }
-
-  // Field lines: parallel lines across the sky, brighter for a stronger field.
-  if (state.strength > 0.05) {
-    const ux = Math.cos(state.angle);
-    const uy = Math.sin(state.angle);
-    context.strokeStyle = `rgb(127 208 255 / ${Math.round(15 + 45 * (state.strength / MAX_FIELD))}%)`;
-    context.lineWidth = 1.5;
-    for (let offset = -30; offset <= 30; offset += 1.8) {
-      const cx = SCENE.width / 2 - uy * offset;
-      const cy = SCENE.height / 2 + ux * offset;
-      const a = toStage(cx - ux * 40, cy - uy * 40);
-      const b = toStage(cx + ux * 40, cy + uy * 40);
-      context.beginPath();
-      context.moveTo(a.x, a.y);
-      context.lineTo(b.x, b.y);
-      context.stroke();
-    }
-    // One arrow in the middle shows the direction.
-    const mid = toStage(SCENE.width / 2, SCENE.height / 2);
-    context.strokeStyle = "#7fd0ff";
-    context.lineWidth = 3;
-    context.beginPath();
-    context.moveTo(mid.x - ux * 30, mid.y + uy * 30);
-    context.lineTo(mid.x + ux * 30, mid.y - uy * 30);
-    context.lineTo(mid.x + ux * 18 - uy * 8, mid.y - uy * 18 - ux * 8);
-    context.moveTo(mid.x + ux * 30, mid.y - uy * 30);
-    context.lineTo(mid.x + ux * 18 + uy * 8, mid.y - uy * 18 + ux * 8);
-    context.stroke();
-  }
-
-  // The planet's surface: polar sky zone, cities and sea.
-  const ground = toStage(0, 0).y;
-  context.fillStyle = "#1f3a6a";
-  context.fillRect(0, ground - 14, STAGE_WIDTH, 14);
-  const zoneBar = (zone: Zone, colour: string) => {
-    context.fillStyle = colour;
-    context.fillRect(zone.from * UNIT_PX, ground - 14, (zone.to - zone.from) * UNIT_PX, 14);
-  };
-  zoneBar(storm.aurora, "#3ed6a5");
-  for (const city of storm.cities) {
-    zoneBar(city, "#5a6080");
-    for (let x = city.from + 0.3; x < city.to - 0.3; x += 0.8) {
-      const height = 14 + ((x * 37) % 22);
-      context.fillStyle = "#2a2b66";
-      context.fillRect(x * UNIT_PX, ground - 14 - height, 22, height);
-      context.fillStyle = "#fff2b3";
-      context.fillRect(x * UNIT_PX + 5, ground - 10 - height, 4, 4);
-      context.fillRect(x * UNIT_PX + 13, ground - 4 - height, 4, 4);
-    }
-  }
-  drawLabel(context, "Polar sky", ((storm.aurora.from + storm.aurora.to) / 2) * UNIT_PX, ground - 30, "space");
-
-  for (const satellite of storm.satellites) {
-    const at = toStage(satellite.x, satellite.y);
-    context.fillStyle = "#c9d1e0";
-    context.fillRect(at.x - 8, at.y - 8, 16, 16);
-    context.fillStyle = "#3f7fd1";
-    context.fillRect(at.x - 30, at.y - 5, 18, 10);
-    context.fillRect(at.x + 12, at.y - 5, 18, 10);
-  }
-
-  // Particles with their spiral trails (the trail is the helix seen from the side).
-  for (const particle of state.flying) {
-    const electron = particle.chargeToMass < 0;
-    context.strokeStyle = electron ? "rgb(127 208 255 / 60%)" : "rgb(255 107 90 / 60%)";
-    context.lineWidth = 2;
-    context.beginPath();
-    particle.trail.forEach((point, index) => {
-      const p = toStage(point.x, point.y);
-      if (index === 0) context.moveTo(p.x, p.y);
-      else context.lineTo(p.x, p.y);
-    });
-    context.stroke();
-    const p = toStage(particle.position.x, particle.position.y);
-    context.fillStyle = electron ? "#7fd0ff" : "#ff6b5a";
-    context.beginPath();
-    context.arc(p.x, p.y, electron ? 3 : 5, 0, 2 * Math.PI);
-    context.fill();
-  }
-  for (const flash of state.flashes) {
-    const p = toStage(flash.x, flash.y);
-    context.fillStyle = `rgb(255 107 90 / ${Math.round(60 * (1 - flash.age / 0.8))}%)`;
-    context.beginPath();
-    context.arc(p.x, p.y, 10 + flash.age * 40, 0, 2 * Math.PI);
-    context.fill();
-  }
-  // The sun's storm comes from the top.
-  drawLabel(context, "Solar wind ↘", ((storm.entry.from + storm.entry.to) / 2) * UNIT_PX, 84, "space");
-}
-
-export const auroraGuardians: ArcadeGameDefinition<AuroraState> = {
+export const auroraGuardians: ArcadeRules<AuroraState> = {
   id: "aurora-guardians",
   title: "Aurora Guardians",
   worldId: "electromagnetism",
@@ -354,7 +239,6 @@ export const auroraGuardians: ArcadeGameDefinition<AuroraState> = {
       meter: { label: "Power", value: 1 - state.powerUsed / storm.power, text: `${Math.round((1 - state.powerUsed / storm.power) * 100)}%` },
     };
   },
-  draw: drawStorm,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const storm = stormOf(level);

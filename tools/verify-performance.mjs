@@ -75,8 +75,6 @@ else report(`first-visit scripts (${[...startup].join(", ")})`, startupGzip, bud
 report(`largest page chunk ${largestPage.name}`, largestPage.gzip, budgets.largestPageChunkGzip);
 report(`heaviest game with its shell (${heaviestGame.name}, ${gameCosts.length} games)`, heaviestGame.gzip, budgets.largestPageChunkGzip);
 for (const game of gameCosts) if (game !== heaviestGame && game.gzip > budgets.largestPageChunkGzip) failures.push(`game ${game.name}: ${(game.gzip / KB).toFixed(1)} kB gzip`);
-// A guard against the search for game chunks silently finding nothing; merging games lowers the real number.
-if (gameCosts.length < 60) failures.push(`only ${gameCosts.length} games found`);
 
 // 3D games: the engine and shell together, then what each game adds to them.
 const engine = scripts.find((file) => isEngine(file.name));
@@ -88,6 +86,9 @@ const shellClosure = new Set([...(shell3d ? staticClosure(shell3d) : []), ...(en
 const sizeOf = (names) => [...names].filter((name) => !startup.has(name)).reduce((sum, name) => sum + gzipOf.get(name), 0);
 report("3D engine and game shell", sizeOf(shellClosure), budgets.engineAndShell3dGzip);
 const games3d = readdirSync(join(source, "games3d"), { withFileTypes: true }).filter((item) => item.isDirectory()).map((item) => item.name);
+// A guard against the search for game chunks silently finding nothing. Games move from 2D to 3D as they are
+// rebuilt, so the two are counted together.
+if (gameCosts.length + games3d.length < 65) failures.push(`only ${gameCosts.length} 2D and ${games3d.length} 3D games found`);
 for (const id of games3d) {
   const chunk = chunkOf(id);
   if (!chunk) {

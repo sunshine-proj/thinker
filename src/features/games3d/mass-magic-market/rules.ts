@@ -1,11 +1,8 @@
-import { drawBackdrop, drawLabel, drawParticles, drawWrappedLabel } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle as Spark } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { POINTER_DOWN, STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import { characterPicture } from "../../game-engine/arcade/cast";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { ATOMIC_MASS_UNIT_MEV } from "../../physics/core";
-import { calculateQValueMeV, calculateTotalMassU, findReaction, type NuclearReaction, type Particle } from "../../physics/nuclear";
+import { createRandom, emitParticles, stepParticles, type Particle as Spark } from "../../../game-engine/arcade/art/motion";
+import { POINTER_DOWN, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { ATOMIC_MASS_UNIT_MEV } from "../../../physics/core";
+import { calculateQValueMeV, calculateTotalMassU, findReaction, type NuclearReaction, type Particle } from "../../../physics/nuclear";
 
 /**
  * Mass Magic Market (ROADMAP task 208). Put nuclei on the "before" pan of a magic scale and zap them: they fuse or
@@ -38,6 +35,8 @@ export const STALLS: readonly Stall[] = Object.freeze<Stall[]>([
   { id: "star-kitchen", title: "Star kitchen", goal: "Cook like a star: make helium, then turn three heliums into carbon.", shelf: { "H-1": 1, "Li-7": 1, "He-4": 1, "O-16": 1 }, start: ["O-16"], target: 24, lanterns: 4, zaps: 2 },
   { id: "chain-market", title: "Chain market", goal: "Two uranium nuclei but only one neutron. Each split gives back neutrons…", shelf: { n: 1, "U-235": 2 }, start: ["n", "U-235"], target: 340, lanterns: 6, zaps: 2 },
   { id: "grand-market", title: "Grand market", goal: "The festival! Split, breed and fuse to light every lantern in four zaps.", shelf: { n: 1, "U-235": 1, "Li-6": 1, "H-2": 2, "He-3": 1 }, start: ["H-2", "H-2"], target: 210, lanterns: 7, zaps: 4 },
+  { id: "double-breed", title: "Double breeding", goal: "Make your own tritium twice, and use it.", shelf: { n: 2, "Li-6": 2, "H-2": 2 }, start: ["n", "Li-6"], target: 40, lanterns: 5, zaps: 4 },
+  { id: "clean-fuel", title: "Clean fuel", goal: "Helium-3 and deuterium: light the market with two zaps.", shelf: { "He-3": 2, "H-2": 2, "C-12": 1 }, start: ["C-12"], target: 30, lanterns: 6, zaps: 2 },
 ]);
 
 export const stallOf = (level: number): Stall => STALLS[Math.min(STALLS.length - 1, Math.max(0, level))] as Stall;
@@ -160,138 +159,13 @@ function verdict(state: MarketState, level: number) {
   return { status: "playing" as const, message: recipe ? `Recipe ready: ${recipe.name}. Press Zap!` : stall.goal };
 }
 
-// ---------- drawing ----------
-
-const COLOURS: Readonly<Record<string, string>> = Object.freeze({ n: "#c9d1e0", "H-1": "#ff6b5a", "H-2": "#ff8fb1", "H-3": "#ff4d6d", "He-3": "#ffd23f", "He-4": "#ffb02e", "Li-6": "#b9a7ff", "Li-7": "#7b5cff", "C-12": "#4a5578", "O-16": "#5ab4ff", "Kr-92": "#3ed6a5", "Ba-141": "#5cc461", "U-235": "#3ed65a" });
-
-function drawNucleus(context: CanvasRenderingContext2D, particle: Particle, x: number, y: number, size: number): void {
-  context.fillStyle = COLOURS[particle] ?? "#e9f3ff";
-  context.beginPath();
-  context.arc(x, y, size, 0, 2 * Math.PI);
-  context.fill();
-  context.strokeStyle = "#1d2440";
-  context.lineWidth = 2;
-  context.stroke();
-  context.fillStyle = particle === "C-12" ? "#ffffff" : "#1d2440";
-  context.font = `800 ${Math.max(9, Math.round(size * 0.55))}px 'DM Sans', 'Segoe UI', sans-serif`;
-  context.textAlign = "center";
-  context.textBaseline = "middle";
-  context.fillText(particle, x, y + 1);
-}
-
-function drawPanContents(context: CanvasRenderingContext2D, particles: readonly Particle[], x: number, y: number): void {
-  const size = particles.length > 4 ? 15 : 20;
-  particles.forEach((p, i) => {
-    const columns = Math.min(particles.length, 3);
-    const row = Math.floor(i / 3);
-    const col = i % 3;
-    drawNucleus(context, p, x - ((columns - 1) * size * 2.1) / 2 + col * size * 2.1, y - size - row * size * 2, size);
-  });
-}
-
-function drawMarket(context: CanvasRenderingContext2D, state: MarketState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const stall = stallOf(level);
-  drawBackdrop(context, "night", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: 420, time: frame.time, reducedMotion: frame.reducedMotion, hideSun: true });
-  context.fillStyle = "#3a2a4a";
-  context.fillRect(0, 420, STAGE_WIDTH, STAGE_HEIGHT - 420);
-  // Lanterns on a string.
-  const lit = Math.max(0, Math.floor((state.energy / stall.target) * stall.lanterns + 1e-9));
-  context.strokeStyle = "#8b6a3a";
-  context.lineWidth = 2;
-  context.beginPath();
-  context.moveTo(40, 30);
-  context.quadraticCurveTo(480, 90, 920, 30);
-  context.stroke();
-  for (let i = 0; i < stall.lanterns; i += 1) {
-    const t = (i + 0.5) / stall.lanterns;
-    const x = 40 + t * 880;
-    const y = 30 + 4 * t * (1 - t) * 30 + 22;
-    const on = i < lit;
-    if (on) {
-      context.fillStyle = "rgb(255 210 63 / 30%)";
-      context.beginPath();
-      context.arc(x, y, 26, 0, 2 * Math.PI);
-      context.fill();
-    }
-    context.fillStyle = on ? "#ffd23f" : "#4a5578";
-    context.beginPath();
-    context.roundRect(x - 12, y - 16, 24, 32, 10);
-    context.fill();
-  }
-  drawLabel(context, `${state.energy.toFixed(1)} of ${stall.target} MeV`, 480, 108, "night");
-
-  // The scale: tips towards the heavier pan (tilt exaggerated about a thousand times).
-  const after = state.last ? state.last.reaction.after : null;
-  const beforeMass = state.last ? calculateTotalMassU(state.last.reaction.before) : state.pan.length ? calculateTotalMassU(state.pan) : 0;
-  const afterMass = after ? calculateTotalMassU(after) : null;
-  const tilt = afterMass === null ? 0 : Math.max(-0.22, Math.min(0.22, (beforeMass - afterMass) * 8));
-  const swing = state.last && !frame.reducedMotion ? Math.exp(-(state.time - state.last.at) * 3) * Math.sin((state.time - state.last.at) * 14) * 0.08 : 0;
-  const angle = tilt + swing;
-  const { pivot } = PANS;
-  const arm = PANS.after.x - pivot.x;
-  const leftEnd = { x: pivot.x - arm * Math.cos(angle), y: pivot.y + arm * Math.sin(angle) };
-  const rightEnd = { x: pivot.x + arm * Math.cos(angle), y: pivot.y - arm * Math.sin(angle) };
-  context.fillStyle = "#c98a3c";
-  context.fillRect(pivot.x - 8, pivot.y, 16, 250);
-  context.strokeStyle = "#ffd23f";
-  context.lineWidth = 8;
-  context.beginPath();
-  context.moveTo(leftEnd.x, leftEnd.y);
-  context.lineTo(rightEnd.x, rightEnd.y);
-  context.stroke();
-  for (const [end, contents, name] of [[leftEnd, state.last ? state.last.reaction.before : state.pan, "Before"], [rightEnd, after ?? [], "After"]] as const) {
-    const panY = end.y + 110;
-    context.strokeStyle = "#ffd23f";
-    context.lineWidth = 2;
-    context.beginPath();
-    context.moveTo(end.x, end.y);
-    context.lineTo(end.x - 70, panY);
-    context.moveTo(end.x, end.y);
-    context.lineTo(end.x + 70, panY);
-    context.stroke();
-    context.fillStyle = "#ffd23f";
-    context.beginPath();
-    context.ellipse(end.x, panY, 80, 12, 0, 0, Math.PI);
-    context.fill();
-    drawPanContents(context, contents, end.x, panY - 4);
-    const mass = contents.length ? calculateTotalMassU(contents) : null;
-    drawLabel(context, `${name}: ${mass === null ? (name === "After" ? "?" : "empty") : `${mass.toFixed(4)} u`}`, end.x, panY + 34, "night");
-  }
-  if (state.last) {
-    const dm = (state.last.q / ATOMIC_MASS_UNIT_MEV).toFixed(4);
-    drawLabel(context, state.last.q > 0 ? `Missing ${dm} u → +${state.last.q.toFixed(1)} MeV` : `Extra ${dm.replace("-", "")} u ← ${state.last.q.toFixed(1)} MeV`, pivot.x, pivot.y - 30, "night");
-  }
-  drawParticles(context, state.fx);
-
-  // Shelf.
-  shelfCards(level, state).forEach((particle, i) => {
-    const x = cardX(i);
-    const count = state.shelf[particle] ?? 0;
-    context.fillStyle = i === state.selected ? "#ffd23f" : "rgb(255 255 255 / 85%)";
-    context.globalAlpha = count > 0 ? 1 : 0.45;
-    context.beginPath();
-    context.roundRect(x - 40, SHELF.y - 36, 80, 72, 12);
-    context.fill();
-    drawNucleus(context, particle, x, SHELF.y - 6, 20);
-    context.fillStyle = "#1d2440";
-    context.font = "700 13px 'DM Sans', 'Segoe UI', sans-serif";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(`× ${count}`, x, SHELF.y + 25);
-    context.globalAlpha = 1;
-  });
-  drawLabel(context, `Zaps left: ${Math.max(0, stall.zaps - state.zaps)}`, 800, 160, "night");
-  drawWrappedLabel(context, verdict(state, level).message, 450, 400, "night", 72);
-  drawArt(context, characterPicture("nova", state.energy >= stall.target ? "happy" : state.last && state.last.q < 0 ? "oops" : state.last ? "surprised" : "idle"), 860, 250, 80);
-}
-
 /** For the guess: is the "after" pan of the starting recipe heavier? */
 export function afterIsHeavier(level: number): boolean {
   const reaction = findReaction(stallOf(level).start);
   return reaction ? calculateQValueMeV(reaction.before, reaction.after) < 0 : false;
 }
 
-export const massMagicMarket: ArcadeGameDefinition<MarketState> = {
+export const massMagicMarket: ArcadeRules<MarketState> = {
   id: "mass-magic-market",
   title: "Mass Magic Market",
   worldId: "nuclear",
@@ -322,7 +196,6 @@ export const massMagicMarket: ArcadeGameDefinition<MarketState> = {
     const stall = stallOf(level);
     return { lives: Math.max(0, stall.zaps - state.zaps), maxLives: stall.zaps, meter: { label: "Lantern energy", value: Math.max(0, Math.min(1, state.energy / stall.target)), text: `${state.energy.toFixed(1)} MeV` } };
   },
-  draw: drawMarket,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const stall = stallOf(level);

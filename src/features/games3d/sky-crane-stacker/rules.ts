@@ -1,9 +1,8 @@
-import { drawBackdrop, drawLabel, drawParticles } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { POINTER_DOWN, STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { STANDARD_GRAVITY } from "../../physics/core";
-import { calculateCentreOfMass, calculatePendulumPeriod, findTippingSupport, stepPendulum, type PendulumState, type StackBlock } from "../../physics/mechanics";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { POINTER_DOWN, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { STANDARD_GRAVITY } from "../../../physics/core";
+import { calculateCentreOfMass, calculatePendulumPeriod, findTippingSupport, stepPendulum, type PendulumState, type StackBlock } from "../../../physics/mechanics";
 
 /**
  * Sky Crane Stacker (ROADMAP task 177). A crane hook swings like a pendulum
@@ -14,11 +13,11 @@ import { calculateCentreOfMass, calculatePendulumPeriod, findTippingSupport, ste
  * World units: metres, ground at y = 0, the site's base centred at x = 12. Blocks are 1 m tall.
  */
 
-const PX_PER_M = 40;
-const GROUND_Y = 500;
+export const PX_PER_M = 40;
+export const GROUND_Y = 500;
 export const BASE_X = 12;
-const BASE_WIDTH = 3;
-const BLOCK_HEIGHT = 1;
+export const BASE_WIDTH = 3;
+export const BLOCK_HEIGHT = 1;
 /** Gap between the bottom of the hanging block and the top of the tower, m. */
 const CLEARANCE = 1.2;
 const NEXT_BLOCK_SECONDS = 0.7;
@@ -97,7 +96,7 @@ export interface CraneState {
   readonly cameraY: number;
 }
 
-const COLOURS = ["#ff6b5a", "#3f7fd1", "#ffb02e", "#3ed6a5", "#7b5cff", "#ff8fb1", "#5ab4ff", "#f2b705"];
+export const COLOURS = ["#ff6b5a", "#3f7fd1", "#ffb02e", "#3ed6a5", "#7b5cff", "#ff8fb1", "#5ab4ff", "#f2b705"];
 
 const siteOf = (level: number): Site => SITES[Math.min(SITES.length - 1, Math.max(0, level))] as Site;
 export const towerTop = (tower: readonly PlacedBlock[]) => (tower.length === 0 ? 0 : (tower[tower.length - 1] as PlacedBlock).y + BLOCK_HEIGHT / 2);
@@ -268,106 +267,7 @@ function verdict(state: CraneState, level: number) {
   return { status: "playing" as const, message: state.message };
 }
 
-// ---------- drawing ----------
-
-function drawBlock(context: CanvasRenderingContext2D, block: { x: number; y: number; width: number; mass: number; colour: string; angle?: number }, cameraY: number): void {
-  const cx = block.x * PX_PER_M;
-  const cy = GROUND_Y - (block.y - cameraY) * PX_PER_M;
-  const w = block.width * PX_PER_M;
-  const h = BLOCK_HEIGHT * PX_PER_M;
-  context.save();
-  context.translate(cx, cy);
-  context.rotate(-(block.angle ?? 0));
-  context.fillStyle = block.colour;
-  context.strokeStyle = "#1d2440";
-  context.lineWidth = 2;
-  context.beginPath();
-  context.roundRect(-w / 2, -h / 2, w, h, 4);
-  context.fill();
-  context.stroke();
-  if (block.mass > 1) {
-    context.fillStyle = "#1d2440";
-    context.font = "800 15px 'DM Sans', sans-serif";
-    context.textAlign = "center";
-    context.textBaseline = "middle";
-    context.fillText(`${block.mass}× heavy`, 0, 1);
-  } else {
-    context.fillStyle = "rgb(255 255 255 / 75%)";
-    for (let x = -w / 2 + 8; x < w / 2 - 14; x += 18) {
-      context.fillRect(x, -h / 2 + 10, 10, 14);
-    }
-  }
-  context.restore();
-}
-
-function drawSite(context: CanvasRenderingContext2D, state: CraneState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const site = siteOf(level);
-  const camera = state.cameraY;
-  const toY = (y: number) => GROUND_Y - (y - camera) * PX_PER_M;
-  drawBackdrop(context, "day", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: Math.min(STAGE_HEIGHT, toY(0)), time: frame.time, reducedMotion: frame.reducedMotion, scroll: 0 });
-  if (toY(0) < STAGE_HEIGHT) {
-    context.fillStyle = "#c9a36a";
-    context.fillRect(0, toY(0), STAGE_WIDTH, STAGE_HEIGHT - toY(0));
-    context.fillStyle = "#9aa3b5";
-    context.fillRect((BASE_X - BASE_WIDTH / 2) * PX_PER_M, toY(0) - 6, BASE_WIDTH * PX_PER_M, 10);
-  }
-
-  // The crane: mast, jib out over the site, trolley at the pivot.
-  const px = pivotX(site) * PX_PER_M;
-  const py = toY(state.pivotY);
-  context.strokeStyle = "#f2b705";
-  context.lineWidth = 6;
-  context.beginPath();
-  context.moveTo(60, STAGE_HEIGHT);
-  context.lineTo(60, py - 30);
-  context.lineTo(px + 60, py - 30);
-  context.stroke();
-  context.lineWidth = 2;
-  for (let y = py - 30; y < STAGE_HEIGHT; y += 24) {
-    context.beginPath();
-    context.moveTo(48, y);
-    context.lineTo(72, y + 24);
-    context.stroke();
-  }
-  context.fillStyle = "#4a5578";
-  context.fillRect(px - 14, py - 34, 28, 14);
-
-  for (const block of state.tower) drawBlock(context, block, camera);
-
-  if (state.hooked !== null) {
-    const hook = hookMotion(state, level);
-    const hx = hook.x * PX_PER_M;
-    const hy = toY(hook.y);
-    context.strokeStyle = "#1d2440";
-    context.lineWidth = 2;
-    context.beginPath();
-    context.moveTo(px, py - 20);
-    context.lineTo(hx, hy - (BLOCK_HEIGHT / 2) * PX_PER_M);
-    context.stroke();
-    const block = site.blocks[state.hooked] as Site["blocks"][number];
-    drawBlock(context, { x: hook.x, y: hook.y, width: block.width, mass: block.mass, colour: block.mass > 1 ? "#8fa3c8" : (COLOURS[state.next % COLOURS.length] as string), angle: -state.swing.angle }, camera);
-  }
-  if (state.dropping) drawBlock(context, state.dropping, camera);
-  for (const piece of state.toppling) drawBlock(context, piece, camera);
-  drawParticles(context, state.dust);
-
-  // Centre of mass of the tower, shown as a plumb line.
-  if (state.tower.length > 0) {
-    const com = calculateCentreOfMass(state.tower) * PX_PER_M;
-    context.setLineDash([5, 5]);
-    context.strokeStyle = "#c2410c";
-    context.lineWidth = 2;
-    context.beginPath();
-    context.moveTo(com, toY(towerTop(state.tower)) - 10);
-    context.lineTo(com, toY(0));
-    context.stroke();
-    context.setLineDash([]);
-    drawLabel(context, "Centre of mass", com, Math.max(30, toY(towerTop(state.tower)) - 24), "day");
-  }
-  drawLabel(context, `Swing period ${calculatePendulumPeriod(site.rope, STANDARD_GRAVITY).toFixed(1)} s`, 820, 40, "day");
-}
-
-export const skyCraneStacker: ArcadeGameDefinition<CraneState> = {
+export const skyCraneStacker: ArcadeRules<CraneState> = {
   id: "sky-crane-stacker",
   title: "Sky Crane Stacker",
   worldId: "mechanics",
@@ -386,7 +286,6 @@ export const skyCraneStacker: ArcadeGameDefinition<CraneState> = {
     const site = siteOf(level);
     return { goal: { done: state.tower.length, total: site.blocks.length, label: "Tower" }, lives: site.lives - state.livesLost, maxLives: site.lives };
   },
-  draw: drawSite,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const site = siteOf(level);
@@ -416,3 +315,6 @@ export const skyCraneStacker: ArcadeGameDefinition<CraneState> = {
     assumptions: "The block moves with the hook as one point on a rope of fixed length, swinging without air resistance or friction. Once let go, it falls with no air resistance and stops dead where it lands (no sliding or bouncing). Blocks are rigid with even weight, and a tower is judged by its centres of mass. The crane climbs as the tower grows. 1 m is 40 px.",
   },
 };
+
+/** The time one full swing of this site's hook takes (small swings), s. */
+export const calculateSwingPeriod = (site: Site): number => calculatePendulumPeriod(site.rope, STANDARD_GRAVITY);

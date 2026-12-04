@@ -271,7 +271,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     topics: ["electromagnetic-induction", "voltage", "current"],
     ages: { min: 7, max: 12 },
     minutes: 6,
-    levelCount: 8,
+    levelCount: 10,
     host: "pip",
     theme: "night",
     sprite: "dynamo",
@@ -281,6 +281,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "power-pedaller", title: "Power Pedaller", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "no-flicker", title: "No Flicker", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "spark-soccer",
@@ -315,7 +316,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     topics: ["lorentz-force", "magnetic-fields"],
     ages: { min: 8, max: 12 },
     minutes: 6,
-    levelCount: 8,
+    levelCount: 10,
     host: "nova",
     theme: "space",
     sprite: "aurora",
@@ -325,6 +326,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "storm-guardian", title: "Storm Guardian", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "power-saver", title: "Power Saver", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "popcorn-party",
@@ -413,6 +415,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "pumpkin-king", title: "Pumpkin King", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "perfect-aim", title: "Perfect Aim", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "spinning-top-arena",
@@ -425,7 +428,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     topics: ["rotation", "momentum", "friction"],
     ages: { min: 8, max: 12 },
     minutes: 6,
-    levelCount: 8,
+    levelCount: 10,
     host: "pip",
     theme: "night",
     sprite: "top",
@@ -435,6 +438,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "arena-champion", title: "Arena Champion", hint: "Win every duel", rule: { kind: "all-levels" } },
       { id: "perfect-top", title: "Perfect Top", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "sky-crane-stacker",
@@ -457,6 +461,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "skyscraper", title: "Skyscraper", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "steady-hands", title: "Steady Hands", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "sling-toss",
@@ -479,6 +484,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "festival-star", title: "Festival Star", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "tangent-master", title: "Tangent Master", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "pulley-pals",
@@ -491,7 +497,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     topics: ["work-power", "forces"],
     ages: { min: 8, max: 12 },
     minutes: 6,
-    levelCount: 8,
+    levelCount: 10,
     host: "pip",
     theme: "night",
     sprite: "pulley",
@@ -501,6 +507,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "moving-master", title: "Moving Master", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "no-waste", title: "No Waste", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "kingfisher-dive",
@@ -677,6 +684,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "wave-master", title: "Wave Master", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "perfect-timing", title: "Perfect Timing", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "satellite-juggler",
@@ -909,7 +917,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     topics: ["nuclear-fission"],
     ages: { min: 8, max: 12 },
     minutes: 7,
-    levelCount: 8,
+    levelCount: 10,
     host: "nova",
     theme: "night",
     sprite: "pinball",
@@ -919,6 +927,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "town-power", title: "Town Power", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "steady-glow", title: "Steady Glow", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "radiation-goalie",
@@ -953,7 +962,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     topics: ["mass-energy", "nuclear-fusion", "nuclear-fission"],
     ages: { min: 8, max: 12 },
     minutes: 6,
-    levelCount: 8,
+    levelCount: 10,
     host: "nova",
     theme: "night",
     sprite: "scale",
@@ -963,6 +972,7 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "lantern-festival", title: "Lantern Festival", hint: "Win every level", rule: { kind: "all-levels" } },
       { id: "no-waste", title: "No Waste", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
     ],
+    engine: "3d",
   },
   {
     id: "mini-golf",
