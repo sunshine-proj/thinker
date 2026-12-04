@@ -151,7 +151,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
   const score = won && !match ? definition.scorecard?.(game, level) : undefined;
   /** The scorecard including the hole just finished; it is kept when the player moves on. */
   const scores = score ? { ...card, [level]: Math.min(score.used - score.par, card[level] ?? Infinity) } : card;
-  const replayable = won && definition.worthReplaying?.(game, level) === true;
+  const replayable = definition.worthReplaying?.(game, level) === true;
   const turn = definition.checkpoint?.(game) ?? null;
 
   /** Everything the render loop reads, refreshed after each React render. */
@@ -684,7 +684,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
                       : { onClick: () => press(action.id) })}
                     type="button"
                   >
-                    {action.label}
+                    {definition.actionLabel?.(game, action.id) ?? action.label}
                   </button>
                 ))}
               </div>

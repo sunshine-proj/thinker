@@ -59,17 +59,12 @@ test.describe("progress", () => {
 });
 
 test.describe("live game on a phone-sized screen", () => {
-  test("plays Moon Landing Live with touch controls and no sideways scrolling", async ({ page }) => {
-    await page.goto("/worlds/astronomy/moon-landing/live");
-    await expect(page.getByRole("heading", { level: 1, name: "Moon Landing Live" })).toBeVisible();
+  test("plays Projectile Master Live with touch controls and no sideways scrolling", async ({ page }) => {
+    await page.goto("/worlds/mechanics/projectile-master/live");
+    await expect(page.getByRole("heading", { level: 1, name: "Projectile Master Live" })).toBeVisible();
     await expect(page.locator("canvas.live-game__canvas")).toBeVisible();
-    const before = await page.getByText(/ALTITUDE/).locator("..").textContent();
     await page.getByRole("button", { name: "Start" }).click();
-    const thrust = page.getByRole("button", { name: /Thrust/ });
-    await thrust.dispatchEvent("pointerdown");
-    await page.waitForTimeout(800);
-    await thrust.dispatchEvent("pointerup");
-    await expect.poll(async () => page.getByText(/ALTITUDE/).locator("..").textContent()).not.toBe(before);
+    await page.getByRole("button", { name: /Launch/ }).click();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });

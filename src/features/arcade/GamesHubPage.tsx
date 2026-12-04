@@ -152,7 +152,7 @@ export function GamesHubPage() {
             <p>{gap.reason}</p>
             {gapGames.length > 0 && (
               <p>
-                {filtered.length > 0 ? "More in Physics Worlds:" : "Play it in Physics Worlds:"}{" "}
+                {gapGames.every((entry) => entry.kind === "experiment") ? "Try it in the Experiment Lab:" : filtered.length > 0 ? "More in Physics Worlds:" : "Play it in Physics Worlds:"}{" "}
                 {gapGames.map((entry, index) => (
                   <span key={entry.id}>
                     {index > 0 && (index === gapGames.length - 1 ? " or " : ", ")}

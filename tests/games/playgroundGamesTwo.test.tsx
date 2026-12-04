@@ -11,7 +11,6 @@ import { RALLIES, dominoRally, runRally } from "../../src/features/playground-ga
 import { CEILING, COURSES, MAX_ENVELOPE_KELVIN, hotAirBalloonRace, type BalloonRaceState } from "../../src/features/playground-games/hotAirBalloonRace";
 import { JOURNEYS, SOFT_CELSIUS, iceCreamRescue, iceCreamTemperature } from "../../src/features/playground-games/iceCreamRescue";
 import { VAULTS, fireLaser, laserHeist } from "../../src/features/playground-games/laserHeist";
-import { MAGNETIC, PONDS, currentToLift, magnetFishing, magnetReading, type FishingState } from "../../src/features/playground-games/magnetFishing";
 import { NIGHTS, iglooFacts, iglooTemperature, penguinIgloo } from "../../src/features/playground-games/penguinIgloo";
 import { PICTURES, colourOf, deviationFor, rainbowPainter, wavelengthAt, type PainterState } from "../../src/features/playground-games/rainbowPainter";
 import { SHOWS, shadowFor, shadowPuppets } from "../../src/features/playground-games/shadowPuppets";
@@ -25,7 +24,7 @@ import { calculateCrownGlassIndex, calculateLampDistanceForShadow, calculatePenu
 const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
 const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 const lost = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("lost");
-const NEW_GAMES = ["domino-rally", "space-hockey", "magnet-fishing", "balloon-static-party", "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo", "laser-heist", "rainbow-painter", "shadow-puppets"];
+const NEW_GAMES = ["domino-rally", "space-hockey", "balloon-static-party", "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo", "laser-heist", "rainbow-painter", "shadow-puppets"];
 
 describe("new playground physics", () => {
   it("prism: deviation is smallest for a symmetric ray, violet bends more, and steep rays are trapped", () => {
@@ -63,13 +62,6 @@ describe("new playground physics", () => {
     expect(solveHangingSeparation(q, -q, 0.003, 0.5)).toBe(0);
     expect(balloonGap(-4, -4)).toBeGreaterThan(balloonGap(-3, -3));
     expect(() => solveHangingSeparation(q, q, 0, 0.5)).toThrow(RangeError);
-  });
-
-  it("electromagnet: more turns give the same pull with less heat", () => {
-    const few = currentToLift(500, 2)!;
-    const many = currentToLift(1000, 2)!;
-    expect(magnetReading(500, few).pull).toBeCloseTo(magnetReading(1000, many).pull, 3);
-    expect(magnetReading(1000, many).watts).toBeLessThan(magnetReading(500, few).watts);
   });
 
   it("collisions pass momentum along a chain, losing a little each bump", () => {
@@ -176,21 +168,6 @@ describe("every new playground level can be won, and the failures happen", () =>
       expect(result.state.puffs).toBeGreaterThanOrEqual(0);
     }
     lost(runLiveGame(spaceHockey, 0, (t) => ({ press: t < 0.1 ? ["right"] : [] }), 150));
-  });
-
-  it("Magnet Fishing: just enough current catches the magnetic fish; too much burns out the coil", () => {
-    for (const level of ALL_LEVELS) {
-      const pond = PONDS[level]!;
-      const result = runLiveGame(magnetFishing, level, (_t, s: FishingState) => {
-        const spot = pond.items.findIndex((item, index) => MAGNETIC.has(item.material) && !s.caught[index]);
-        return { values: { spot: spot + 1, turns: 1000, amps: currentToLift(1000, pond.items[spot]!.massKg)! * 1.02 }, press: ["catch"] };
-      }, 10);
-      won(result);
-      expect(magnetFishing.stars(result.state, level)).toBe(3);
-    }
-    lost(runLiveGame(magnetFishing, 0, () => ({ values: { spot: 1, turns: 1000, amps: 5 }, press: ["catch"] }), 2));
-    const brass = runLiveGame(magnetFishing, 0, () => ({ values: { spot: 2, turns: 1000, amps: 2 }, press: ["catch"] }), 0.2);
-    expect(brass.verdict.message).toMatch(/brass/);
   });
 
   it("Balloon Static Party: like charges push apart, opposite charges stick, and over-rubbing loses", () => {

@@ -34,11 +34,11 @@ export { WORLD_LOOKS } from "./arcadeCatalog";
  */
 export const PLAYGROUND_GAME_IDS: readonly string[] = Object.freeze([
   "domino-rally", "space-hockey",
-  "light-up-the-city", "magnet-fishing", "balloon-static-party",
+  "light-up-the-city", "balloon-static-party",
   "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo",
   "laser-heist", "rainbow-painter", "shadow-puppets",
   "bottle-band", "bat-night-hunt", "surf-the-wave",
-  "slingshot-probe", "planet-bakery", "rocket-delivery",
+  "planet-bakery",
   "atom-disco", "ghost-particle-maze", "solar-power-plant",
   "pirate-cargo-ship", "submarine-explorer", "paper-plane-contest",
   "isotope-puzzle", "fossil-detective", "star-furnace",

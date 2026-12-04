@@ -7,7 +7,7 @@ This protocol is for a teacher or researcher running a playtest; it has **not be
 
 - 6–12 pupils aged about 11–16, in pairs or alone, 30–40 minutes each.
 - Consent from pupils and parents or guardians as your school requires. Record no names; use P1, P2, …
-- Games: one live game (Moon Landing Live or Projectile Master Live), one classic game from a world they have
+- Games: one live game (Projectile Master Live), one classic game from a world they have
   not studied (for example Rolling Race or Entropy Shuffle), and one thought experiment.
 
 ## Session
@@ -35,7 +35,7 @@ This protocol is for a teacher or researcher running a playtest; it has **not be
 
 # Games arcade playtest with children aged 7–12 (ROADMAP task 218)
 
-This part is for the arcade in **Games** (`/games`): 78 games, each with 8–12 levels. It has **not been carried
+This part is for the arcade in **Games** (`/games`): 69 games in 2D and 3D. It has **not been carried
 out yet**. It needs real children, consent and an adult running it, so the automated suite cannot do it.
 
 ## Who and what
@@ -129,3 +129,14 @@ two-player matches on one phone.
 | Smoothness | Stutter during the computer's turn or after big craters; heat and battery |
 
 Turn each problem seen with two or more players into a task and fix it.
+
+# Space and force games playtest (ROADMAP task 275)
+
+For Rocket Builder & Launcher, Magnetic Pull and Space Duel. It has **not been carried out yet**. Use the same consent
+and recording rules as above, on real phones where possible.
+
+- Give no instructions. Note whether each player finishes the first level of each game without help, and how long it takes.
+- Rocket Builder: do they manage to drag parts onto the pad? Do they understand why a rocket failed to lift off or tumbled?
+- Magnetic Pull: do they discover that holding switches a magnet on and tapping flips its pole?
+- Space Duel: do they find pull-back-to-fire, and do they notice that shells curve and ships keep drifting?
+- On the phone, note stutter, heat, mis-taps and buttons that hide the action.

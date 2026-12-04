@@ -5,8 +5,6 @@ import { COOKER_META, COOKER_ROUNDS, runCooker, type CookerRound } from "../../s
 import { SolarCookerPage } from "../../src/features/games/solar-cooker/SolarCookerPage";
 import { RAINBOW_META, RAINBOW_ROUNDS, deviationCurve, runRainbow, type RainbowRound } from "../../src/features/games/rainbow-creator/rainbowCreator";
 import { RainbowCreatorPage } from "../../src/features/games/rainbow-creator/RainbowCreatorPage";
-import { VISION_META, VISION_ROUNDS, runVision, type VisionRound } from "../../src/features/games/vision-simulator/visionSimulator";
-import { VisionSimulatorPage } from "../../src/features/games/vision-simulator/VisionSimulatorPage";
 import { MIRROR_META, MIRROR_ROUNDS, runMirror, type MirrorRound } from "../../src/features/games/mirror-illusions/mirrorIllusions";
 import { MirrorIllusionsPage } from "../../src/features/games/mirror-illusions/MirrorIllusionsPage";
 import { SPECIFIC_HEAT_WATER as CW } from "../../src/physics/core";
@@ -15,7 +13,6 @@ import { checkGuards, playThrough } from "../helpers/playthrough";
 const [alu, copper, iron] = DETECTIVE_ROUNDS as [DetectiveRound, DetectiveRound, DetectiveRound];
 const [boil, track, bake] = COOKER_ROUNDS as [CookerRound, CookerRound, CookerRound];
 const [minDev, colour, double] = RAINBOW_ROUNDS as [RainbowRound, RainbowRound, RainbowRound];
-const [myope, hyperope, bifocal] = VISION_ROUNDS as [VisionRound, VisionRound, VisionRound];
 const [plane, shaving, car] = MIRROR_ROUNDS as [MirrorRound, MirrorRound, MirrorRound];
 
 const detective = (round: DetectiveRound, estimate: number, extra: Record<string, number> = {}) => {
@@ -122,30 +119,6 @@ describe("Rainbow Creator (worked by hand)", () => {
   });
 });
 
-describe("Vision Simulator (worked by hand)", () => {
-  it("round 1: −2 D corrects the 2 D myope at 6 m and 0.4 m; no lens blurs the board", () => {
-    expect(runVision(myope, { distance: -2, add: 0 }).success).toBe(true);
-    const bare = runVision(myope, { distance: 0, add: 0 });
-    expect(bare.success).toBe(false);
-    expect(bare.farDefocus).toBeCloseTo(2 - 1 / 6, 8);
-    expect(bare.uncorrectedFarPoint).toBeCloseTo(0.5, 10);
-    expect(runVision(myope, { distance: -4.5, add: 0 }).feedback).toMatch(/0.4 m object is blurred/);
-  });
-
-  it("round 2: a +2.75 to +3.5 D reading lens works; too little or too much does not", () => {
-    for (const p of [2.75, 3, 3.5]) expect(runVision(hyperope, { distance: p, add: 0 }).success).toBe(true);
-    expect(runVision(hyperope, { distance: 1, add: 0 }).feedback).toMatch(/0.3 m object/);
-    expect(runVision(hyperope, { distance: 5, add: 0 }).feedback).toMatch(/1 m object/);
-    expect(runVision(hyperope, { distance: 3, add: 0 }).uncorrectedNearPoint).toBeCloseTo(2, 10);
-  });
-
-  it("round 3: needs both a distance lens and a reading addition", () => {
-    expect(runVision(bifocal, { distance: -1.5, add: 1.5 }).success).toBe(true);
-    expect(runVision(bifocal, { distance: -1.5, add: 0 }).feedback).toMatch(/0.4 m object/);
-    expect(runVision(bifocal, { distance: 0, add: 1.5 }).feedback).toMatch(/6 m object/);
-  });
-});
-
 describe("Mirror Illusions (worked by hand)", () => {
   it("round 1: the least mirror is 0.90 m from 0.85 m to 1.75 m, half the person's height", () => {
     const o = runMirror(plane, { bottom: 0.85, height: 0.9 });
@@ -206,16 +179,6 @@ describe("pages", () => {
       { sliders: { "Angle of incidence": 59.4 }, prediction: 137.9 },
       { sliders: { Wavelength: 440 }, prediction: 41 },
       { sliders: { Wavelength: 525, "Internal reflections": 2 }, prediction: 51.5 },
-    ]);
-  });
-  it("Vision Simulator guards", () => {
-    checkGuards(VisionSimulatorPage, VISION_META, { sliders: { "Lens power": 1 }, prediction: 0.5, feedback: /blurred/ });
-  });
-  it("Vision Simulator plays through", async () => {
-    await playThrough(VisionSimulatorPage, VISION_META, [
-      { sliders: { "Lens power": -2 }, prediction: 0.5 },
-      { sliders: { "Lens power": 3 }, prediction: 2 },
-      { sliders: { "Lens power (distance)": -1.5, "Reading addition": 1.5 }, prediction: 0.67 },
     ]);
   });
   it("Mirror Illusions guards", () => {

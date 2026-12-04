@@ -60,7 +60,8 @@ if (existsSync(join(dist, "sw.js"))) {
   check(worker.includes("game-assets"), "3D game files are not cached at run time");
   const flagshipFolder = join(dist, "game-assets", "mini-golf");
   if (existsSync(flagshipFolder)) for (const file of readdirSync(flagshipFolder)) check(precached.has(`game-assets/mini-golf/${file}`), `the flagship file ${file} is not precached`);
-  check(games.length + games3d.length >= 78, `expected 78 games, found ${games.length + games3d.length}`);
+  // A guard against the search finding nothing; merging games lowers the real number.
+  check(games.length + games3d.length >= 65, `expected at least 65 games, found ${games.length + games3d.length}`);
   console.log(`Precached: ${precached.size} files, including the Games hub, the arcade and live-game shells ${games.length} games and ${games3d.length} 3D game(s) with their engine.`);
 }
 

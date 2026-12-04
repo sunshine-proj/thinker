@@ -128,34 +128,55 @@ Notes where the work differs from the plan:
 
 **Goal:** deliver the remaining three flagship games.
 
+### Status (2026-12-03)
+
+Built: all three games and their migrations. Started while 235, 240 and 256 were still open. Open:
+
+- **258, 259, 261, 264, 266, 269, 272:** built and checked in headless Chromium (desktop and a phone-sized screen), but unticked until frame rate, touch feel and the rest of PRD §5.9 are confirmed on a real phone.
+- **274:** download budgets and the precache are checked automatically; frame rate and load time on a real phone are not measured.
+- **275:** needs real players; the protocol is in [docs/PLAYTEST.md](./docs/PLAYTEST.md).
+- **276:** the descriptions in `index.html`, the manifest and the README are updated; nothing has been released.
+
+Notes where the work differs from the plan:
+
+- **257:** flight is flat (two dimensions) around worlds much smaller than the real ones, so that orbit takes minutes. Limits are listed in `launch.ts` and the game's "How it works".
+- **259:** the flight camera follows the craft, "Wide view" shows the whole site, and the orbit is drawn as a map inset rather than a separate orbit camera.
+- **260:** 15 missions (launch, water rocket, parachute drop and landing).
+- **263, 264:** the force model uses two softened dipoles with much stronger magnets than real ones, and only one coil is on at a time. The course is one upright plane shown in 3D.
+- **266:** field arrows show whenever a magnet is on, and for the chosen magnet in the science view.
+- **268:** the multi-body model is in `spaceCombat.ts` rather than an extension of `nBody.ts`. Planets stand still and moons follow fixed orbits.
+- **262, 267 and the Space Duel migration:** old results are read under the new game when loaded and stored records are not rewritten; old links forward, and stickers already earned stay in the album.
+- **273:** every mission, course and arena is won by keyboard-only play in tests, and each can be lost.
+- **Measured:** 3D engine and shell 186.3 of 200 kB; Rocket Builder adds 18 kB, Magnetic Pull and Space Duel 11 kB each.
+
 ### 13.1 Rocket Builder & Launcher
 
-- [ ] 257. **Flight physics.** Thrust, changing mass, staging, altitude-dependent gravity and atmosphere, drag, stability from centre of mass and centre of pressure, and orbit.
+- [x] 257. **Flight physics.** Thrust, changing mass, staging, altitude-dependent gravity and atmosphere, drag, stability from centre of mass and centre of pressure, and orbit.
 - [ ] 258. **Hangar.** Drag-and-drop 3D assembly with visual cues for balance and thrust, no number entry.
 - [ ] 259. **Flight.** Throttle, steering and staging controls, launch, follow and orbit cameras.
-- [ ] 260. **Missions.** At least 10 missions (altitude, orbit, landing), part unlocks, informative failures with replay.
+- [x] 260. **Missions.** At least 10 missions (altitude, orbit, landing), part unlocks, informative failures with replay.
 - [ ] 261. **Polish.** Exhaust, smoke, atmosphere-to-space transition and sound.
-- [ ] 262. **Migration.** Move the games the inventory assigns here (candidates: Space Mission, Rocket Delivery).
+- [x] 262. **Migration.** Move the games the inventory assigns here (candidates: Space Mission, Rocket Delivery).
 
 ### 13.2 Magnetic Pull
 
-- [ ] 263. **Magnetic physics.** Attraction and repulsion with distance, switchable electromagnets, momentum, gravity and friction, with documented limits.
+- [x] 263. **Magnetic physics.** Attraction and repulsion with distance, switchable electromagnets, momentum, gravity and friction, with documented limits.
 - [ ] 264. **Controls.** Hold to energise, tap to switch polarity, drag to place magnets.
-- [ ] 265. **Courses.** At least 20 3D obstacle levels with swing, sling and catch mechanics.
+- [x] 265. **Courses.** At least 20 3D obstacle levels with swing, sling and catch mechanics.
 - [ ] 266. **Field view and polish.** Optional field lines, effects, sound and cosmetic unlocks.
-- [ ] 267. **Migration.** Move the games the inventory assigns here (candidates: Magnetic Maze, Magnet Fishing, Maglev Dash).
+- [x] 267. **Migration.** Move the games the inventory assigns here (candidates: Magnetic Maze, Magnet Fishing, Maglev Dash).
 
 ### 13.3 Space Duel
 
-- [ ] 268. **Gravity physics.** Ships and projectiles under several bodies, inertia, recoil and fuel, extending `nBody.ts`, with conservation tests.
+- [x] 268. **Gravity physics.** Ships and projectiles under several bodies, inertia, recoil and fuel, extending `nBody.ts`, with conservation tests.
 - [ ] 269. **Controls and camera.** Thrust, rotate and fire on touch and keyboard; camera that keeps both ships in view; fading predicted path.
-- [ ] 270. **Arenas.** At least 10 levels with planets, moons and slingshots, bloodless damage.
-- [ ] 271. **Opponents.** Computer opponent with skill levels, using the Phase 12 duel features, and two-player.
+- [x] 270. **Arenas.** At least 10 levels with planets, moons and slingshots, bloodless damage.
+- [x] 271. **Opponents.** Computer opponent with skill levels, using the Phase 12 duel features, and two-player.
 - [ ] 272. **Polish.** Effects, sound, ship cosmetics.
 
 ### 13.4 Phase checks
 
-- [ ] 273. **Level and failure tests.** Every level of all three games winnable by keyboard, every failure reachable.
+- [x] 273. **Level and failure tests.** Every level of all three games winnable by keyboard, every failure reachable.
 - [ ] 274. **Performance.** All six flagship games meet the frame-rate, load-time and download budgets and work offline.
 - [ ] 275. **Playtest.** Real players on all three games; fix repeated problems.
 - [ ] 276. **First version 2 release.** Release the six flagship games (PRD §14) with updated app description in `index.html`, the manifest and the README.
@@ -166,11 +187,22 @@ Notes where the work differs from the plan:
 
 **Goal:** apply the approved inventory (task 235) so that every game meets PRD §5 and no game asks for typed physics values.
 
+### Status (2026-12-03)
+
+Started, far from complete. The request to implement this phase was taken as approval to apply the proposed inventory, which retires nothing; the formal approval (235) stays open. Applied so far:
+
+- **Convert (all 20 entries, 279):** each is now an Experiment Lab experiment (18 new definitions in `src/features/experiments/labs/converted`; Lens Designer and Wave Interference lead to the existing labs). Old names and Physics Worlds links lead to the experiment, stored results are kept, and the two challenges set in converted games can be met in the experiments.
+- **Merge (14 of 60 entries):** those whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel (done with Phase 13).
+
+Open: the other 46 merge entries and all 74 rebuild entries, so 277, 278 and 280–321 stay unticked.
+
+- **278:** the mapping exists for the entries applied so far (`src/game-engine/progression/mergedGames.ts`); it has to grow with each remaining entry. Converted games' results are kept but add no progress to the experiments.
+
 ### 14.1 Shared work
 
 - [ ] 277. **Reusable mechanics.** Group inventory entries by mechanic (launch, steer, build, circuit, light path, sorting, mystery) and build each as a shared 3D module before the games that use it.
 - [ ] 278. **Progress migration.** One tested mapping from old result, session, star, achievement and sticker ids to new ones, covering local storage and sync, with redirects for old links.
-- [ ] 279. **Experiment conversion.** A path for converted games to become Experiment Lab definitions (`src/features/experiments/labs`) with numeric controls, predictions and saved runs.
+- [x] 279. **Experiment conversion.** A path for converted games to become Experiment Lab definitions (`src/features/experiments/labs`) with numeric controls, predictions and saved runs.
 
 ### 14.2 Mechanics
 

@@ -53,9 +53,10 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "lens-maker",
     title: "Lens maker",
-    description: "Score at least 240 in Lens Designer.",
-    requirement: { kind: "game-score", gameId: "lens-designer", minimumScore: 240 },
-    path: "/worlds/optics/lens-designer",
+    description: "Save a Lens Focal Length run with the sharp image 30 cm behind the lens.",
+    // A score earned in Lens Designer, which this experiment replaced, still counts.
+    requirement: { kind: "experiment-measurement", experimentId: "lens-focal-length", measurementId: "image", target: 30, tolerance: 1, before: { gameId: "lens-designer", minimumScore: 240 } },
+    path: "/experiments/lens-focal-length",
   },
   {
     id: "slush-expert",
@@ -81,9 +82,10 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "soft-landing",
     title: "Soft landing",
-    description: "Score at least 240 in Moon Landing.",
-    requirement: { kind: "game-score", gameId: "moon-landing", minimumScore: 240 },
-    path: "/worlds/astronomy/moon-landing",
+    description: "Land on the Moon in Rocket Builder & Launcher (mission 7).",
+    // A soft landing made in the game this replaced still counts.
+    requirement: { kind: "game-level", gameId: "rocket-builder", level: 7, before: { gameId: "moon-landing", minimumScore: 240 } },
+    path: "/games/rocket-builder",
   },
   {
     id: "lab-notes",
@@ -116,9 +118,9 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "photon-hunter",
     title: "Photon hunter",
-    description: "Score at least 240 in Photoelectric Lab.",
-    requirement: { kind: "game-score", gameId: "photoelectric-lab", minimumScore: 240 },
-    path: "/worlds/modern-physics/photoelectric-lab",
+    description: "Save a Photoelectric Effect run where electrons leave with 1 eV of energy.",
+    requirement: { kind: "experiment-measurement", experimentId: "photoelectric-effect-lab", measurementId: "kinetic", target: 1, tolerance: 0.1, before: { gameId: "photoelectric-lab", minimumScore: 240 } },
+    path: "/experiments/photoelectric",
   },
   {
     id: "cargo-captain",

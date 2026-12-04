@@ -10,20 +10,20 @@ import { LIVE_GAME_LOADERS } from "../../src/features/live-games/loaders";
 import { LIVE_GAMES } from "../../src/features/live-games";
 import { atomLive } from "../../src/features/live-games/atomLive";
 import { basketballLive } from "../../src/features/live-games/basketballLive";
-import { landerLive } from "../../src/features/live-games/landerLive";
 import { laserLive, traceLevel } from "../../src/features/live-games/laserLive";
-import { MAZE_LEVELS, magneticMazeLive } from "../../src/features/live-games/magneticMazeLive";
 import { TARGETS, projectileLive } from "../../src/features/live-games/projectileLive";
 import { reactorLive, reactivityFor } from "../../src/features/live-games/reactorLive";
 import { bargeCondition, shipLive } from "../../src/features/live-games/shipLive";
 import { SWING_LEVELS, fewestPushes, swingLive } from "../../src/features/live-games/swingLive";
 import { thermostatLive } from "../../src/features/live-games/thermostatLive";
-import { PROTON_MASS, ELEMENTARY_CHARGE, STANDARD_GRAVITY } from "../../src/physics/core";
+import { STANDARD_GRAVITY } from "../../src/physics/core";
 import { calculateTransitionWavelengthNm } from "../../src/physics/quantum";
 
 describe("live games registry", () => {
   it("has one flagship live game per physics world, each linked from its classic game", () => {
-    expect(new Set(LIVE_GAMES.map((game) => game.worldId))).toEqual(new Set(PHYSICS_WORLDS.map((world) => world.id)));
+    // Astronomy and electromagnetism lost theirs when Phase 13 rebuilt those games in 3D.
+    const rebuilt = new Set(["astronomy", "electromagnetism"]);
+    expect(new Set(LIVE_GAMES.map((game) => game.worldId))).toEqual(new Set(PHYSICS_WORLDS.map((world) => world.id).filter((id) => !rebuilt.has(id))));
     for (const game of LIVE_GAMES) {
       expect(game.relatedGameId).toBeTruthy();
       if (!game.relatedGameId) continue;
@@ -48,43 +48,6 @@ describe("every live level can be won by a sensible player", () => {
     });
     const miss = runLiveGame(projectileLive, 0, (_t, state) => ({ values: { angle: 45, speed: 10 }, press: state.ball ? [] : ["launch"] }), 60);
     expect(miss.verdict.status).toBe("lost");
-  });
-
-  it("Magnetic Maze Live: a fixed field for level 1, a steering controller for 2, a U-turn for 3", () => {
-    const radius = 0.567;
-    const field = -((PROTON_MASS * 1e5) / (ELEMENTARY_CHARGE * radius)) * 1000;
-    expectWin(runLiveGame(magneticMazeLive, 0, () => ({ values: { field } }), 1e-4));
-    expectWin(runLiveGame(magneticMazeLive, 1, (_t, s) => {
-      const heading = Math.atan2(s.velocity.y, s.velocity.x);
-      const desired = Math.atan2(0.1 - s.position.y, 0.08);
-      return { values: { field: Math.max(-10, Math.min(10, -20 * (desired - heading))) } };
-    }, 1e-4));
-    expectWin(runLiveGame(magneticMazeLive, 2, (_t, s) => ({ values: { field: s.position.x < 0.55 && s.velocity.x > 0 ? 0 : s.velocity.x < 0 && s.velocity.y <= 0 ? 0 : -9.49 } }), 1e-4));
-    expect(runLiveGame(magneticMazeLive, 0, () => ({ values: { field: 0 } }), 1e-4).verdict.status).toBe("lost");
-    // The other mazes: steer the heading towards a route of waypoints (the field turns the proton).
-    const routes: Record<number, readonly (readonly [number, number])[]> = {
-      3: [[0.4, 0.3], [0.5, -0.1]],
-      4: [[0.3, 0.52], [0.6, 0.52], [1.1, 0.45]],
-      5: [[0.6, 0.08], [1.1, 0.08]],
-      6: [[0.75, 0.3], [0.875, 0.7]],
-      7: [[0.2, 0.1], [0.45, 0.1], [0.55, 0.5], [0.8, 0.5], [1.1, 0.5]],
-      8: [[0.65, 0.35], [0.75, 0.15], [0.3, 0.07], [-0.1, 0.07]],
-      9: [[0.18, 0.12], [0.32, 0.12], [0.42, 0.47], [0.58, 0.47], [0.68, 0.12], [0.85, 0.12], [1.1, 0.12]],
-    };
-    for (const [levelText, route] of Object.entries(routes)) {
-      const level = Number(levelText);
-      let next = 0;
-      const result = runLiveGame(magneticMazeLive, level, (_t, s) => {
-        const [wx, wy] = route[next]!;
-        if (next < route.length - 1 && Math.hypot(wx - s.position.x, wy - s.position.y) < 0.05) next += 1;
-        const [tx, ty] = route[next]!;
-        const heading = Math.atan2(s.velocity.y, s.velocity.x);
-        let error = Math.atan2(ty - s.position.y, tx - s.position.x) - heading;
-        error = Math.atan2(Math.sin(error), Math.cos(error));
-        return { values: { field: Math.max(-10, Math.min(10, -20 * error)) } };
-      }, 3e-4);
-      expect(result.verdict.status, `${MAZE_LEVELS[level]!.title}: ${result.verdict.message}`).toBe("won");
-    }
   });
 
   it("Temperature Control Live: a proportional thermostat survives every night", () => {
@@ -121,15 +84,6 @@ describe("every live level can be won by a sensible player", () => {
       expect(swingLive.stars(result.state, level)).toBeGreaterThanOrEqual(2);
       expect(Math.abs(result.state.pushes - fewestPushes(level))).toBeLessThanOrEqual(2);
     }
-  });
-
-  it("Moon Landing Live: brake along v = √(5h) and land softly with fuel left", () => {
-    for (const level of ALL_LEVELS) {
-      const result = runLiveGame(landerLive, level, (_t, s) => ({ held: s.velocity < -(1 + Math.sqrt(5 * Math.max(0, s.altitude))) ? ["thrust"] : [] }), 200);
-      expectWin(result);
-      expect(result.state.touchdownSpeed!).toBeLessThan(3);
-    }
-    expect(runLiveGame(landerLive, 0, () => ({ held: [] }), 200).verdict.status).toBe("lost");
   });
 
   it("Atom Builder Live: hydrogen absorbs exactly the right lines and emits 656 nm on the way down", () => {
@@ -203,13 +157,12 @@ describe("live game page", () => {
       </MemoryRouter>,
     );
 
-  it("renders levels, controls, keyboard help and a link back to the classic game", async () => {
-    renderLive("/worlds/astronomy/moon-landing/live");
-    expect(await screen.findByRole("heading", { level: 1, name: "Moon Landing Live" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Thrust \(hold · Space\)/ })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /classic round-based version/ }).getAttribute("href")).toBe("/worlds/astronomy/moon-landing");
-    fireEvent.click(screen.getByRole("button", { name: /2\. Low fuel/ }));
-    expect(screen.getByRole("heading", { level: 2, name: "Low fuel" })).toBeTruthy();
+  it("renders levels, controls and a link back to the classic game", async () => {
+    renderLive("/worlds/mechanics/projectile-master/live");
+    expect(await screen.findByRole("heading", { level: 1, name: "Projectile Master Live" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Launch/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /classic round-based version/ }).getAttribute("href")).toBe("/worlds/mechanics/projectile-master");
+    fireEvent.click(screen.getByRole("button", { name: /^2\. / }));
     expect(screen.getByText(/Ready\. Press Start/)).toBeTruthy();
   });
 
@@ -223,7 +176,7 @@ describe("live game page", () => {
   it("shows not-found for a game without a live version or a wrong world", async () => {
     renderLive("/worlds/mechanics/bridge-builder/live");
     expect(screen.queryByRole("heading", { name: /Live/ })).toBeNull();
-    renderLive("/worlds/optics/moon-landing/live");
+    renderLive("/worlds/optics/projectile-master/live");
     expect(screen.queryByText("Loading the game…")).toBeNull();
   });
 

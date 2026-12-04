@@ -310,7 +310,7 @@ const featherVacuum: ThoughtExperiment = {
     ],
   },
   related: [
-    { title: "Parachute Designer", path: "/worlds/mechanics/parachute-designer" },
+    { title: "Rocket Builder & Launcher", path: "/games/rocket-builder" },
     { title: "Gravity Comparison lab", path: "/experiments/gravity-comparison" },
   ],
 };
@@ -399,7 +399,7 @@ const nearLightSpeed: ThoughtExperiment = {
   },
   related: [
     { title: "Black Hole Explorer", path: "/worlds/astronomy/black-hole-explorer" },
-    { title: "Particle Accelerator Laboratory", path: "/worlds/electromagnetism/particle-accelerator" },
+    { title: "Particle Accelerator", path: "/experiments/particle-accelerator" },
   ],
 };
 
@@ -594,8 +594,8 @@ const absoluteZero: ThoughtExperiment = {
     ],
   },
   related: [
-    { title: "Refrigerator Engineer", path: "/worlds/thermodynamics/refrigerator-engineer" },
-    { title: "Steam Engine", path: "/worlds/thermodynamics/steam-engine" },
+    { title: "Heat Pump and Refrigerator", path: "/experiments/heat-pump" },
+    { title: "Heat Engine", path: "/experiments/heat-engine" },
   ],
 };
 

@@ -2,6 +2,9 @@ import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { range, sweepForWin } from "./liveSweep";
+
+const SUN_MU = 1000;
+const EARTH_ORBIT = 10;
 import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runLiveGame } from "../../src/game-engine/live/liveModel";
 import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
@@ -14,8 +17,6 @@ import { GHOSTS_PER_RUN, MAZES, fireGhosts, ghostParticleMaze, passChance } from
 import { PUZZLES, isotopePuzzle, type IsotopeState } from "../../src/features/playground-games/isotopePuzzle";
 import { CONTESTS, glide, paperPlaneContest } from "../../src/features/playground-games/paperPlaneContest";
 import { RECIPES, judgePlanet, planetBakery } from "../../src/features/playground-games/planetBakery";
-import { DELIVERY_ROCKET, STOPS, rocketDelivery, type DeliveryState } from "../../src/features/playground-games/rocketDelivery";
-import { EARTH_ORBIT, MISSIONS, SUN_MU, flyMission, slingshotProbe } from "../../src/features/playground-games/slingshotProbe";
 import { ROBOTS, panelOutput, solarPowerPlant } from "../../src/features/playground-games/solarPowerPlant";
 import { CLASSICAL_KELVIN, STAR_ORDERS, fusionRate, starFurnace } from "../../src/features/playground-games/starFurnace";
 import { DIVES, NEUTRAL_BALLAST, submarineExplorer, type SubState } from "../../src/features/playground-games/submarineExplorer";
@@ -29,7 +30,7 @@ import { STABLE_LIGHT_NUCLEI, calculateCoulombBarrierMeV, calculateGamowEnergyKe
 const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
 const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 const lost = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("lost");
-const NEW_GAMES = ["bat-night-hunt", "surf-the-wave", "slingshot-probe", "planet-bakery", "rocket-delivery", "atom-disco", "ghost-particle-maze", "solar-power-plant", "submarine-explorer", "paper-plane-contest", "isotope-puzzle", "fossil-detective", "star-furnace", "bike-downhill", "water-balloon-fight"];
+const NEW_GAMES = ["bat-night-hunt", "surf-the-wave", "planet-bakery", "atom-disco", "ghost-particle-maze", "solar-power-plant", "submarine-explorer", "paper-plane-contest", "isotope-puzzle", "fossil-detective", "star-furnace", "bike-downhill", "water-balloon-fight"];
 
 describe("Phase 9 physics, part three", () => {
   it("gravity assist: energy is conserved around the star alone, and a flyby can raise it", () => {
@@ -43,7 +44,6 @@ describe("Phase 9 physics, part three", () => {
     expect(Math.hypot(circle.x - EARTH_ORBIT, circle.y)).toBeLessThan(0.05);
     const planet = { mu: 30, orbitRadius: 25, phase: 0 };
     expect(Math.hypot(planetPosition(planet, SUN_MU, 0).x, planetPosition(planet, SUN_MU, 0).y)).toBeCloseTo(25, 12);
-    expect(flyMission(1, 12, 92).energyGain).toBeGreaterThan(5);
   });
 
   it("Gamow tunnelling: 2 protons need ~490 keV, and the rate climbs steeply with temperature", () => {
@@ -116,15 +116,6 @@ function bikePlan(level: number) {
   };
 }
 
-function rocketPlan(level: number) {
-  const stop = STOPS[level]!;
-  return (_t: number, s: DeliveryState) => {
-    const net = DELIVERY_ROCKET.maximumThrustNewtons / (DELIVERY_ROCKET.dryMassKilograms + s.fuelKg) - stop.gravity;
-    const target = -Math.max(0.8, Math.sqrt(2 * 0.6 * net * s.altitude));
-    return { held: s.velocity < target ? ["thrust"] : [] };
-  };
-}
-
 function submarinePlan(level: number) {
   const dive = DIVES[level]!;
   return (_t: number, s: SubState) => {
@@ -152,7 +143,7 @@ function throwFor(level: number, target: number): { angle: number; speed: number
   throw new Error(`no throw for ${target}`);
 }
 
-describe("every level of the last fifteen games can be won, and failures happen", () => {
+describe("every level of the last playground games can be won, and failures happen", () => {
   it("Bat Night Hunt: d = v t / 2 catches every moth; three misses lose", () => {
     for (const level of ALL_LEVELS) {
       won(runLiveGame(batNightHunt, level, (_t, s) => ({ values: { distance: Math.round(CAVES[level]!.moths[s.caught]! * 10) / 10 }, press: s.heard ? ["pounce"] : ["click"] }), 5));
@@ -171,19 +162,6 @@ describe("every level of the last fifteen games can be won, and failures happen"
     expect(POOLS[2]!.swimmerPath).toBe(5);
   });
 
-  it("Slingshot Space Probe: each comet is reachable; Jupiter's boost is needed for the far ones", () => {
-    const solutions = [[11.1, 80], [12, 92], [12.1, 91], [9, 100], [11.5, 70], [13.6, 80], [13, 120], [12.3, 95], [12.1, 91], [12.1, 91]] as const;
-    for (const level of ALL_LEVELS) {
-      const [speed, direction] = solutions[level]!;
-      won(runLiveGame(slingshotProbe, level, () => ({ values: { speed, direction }, press: ["launch"] }), 120));
-    }
-    // Without a planet, the fastest launch cannot climb out to the far comets.
-    for (const level of [1, 2, 7, 8, 9]) {
-      const mission = MISSIONS[level]!;
-      expect(mission.maxSpeed ** 2 / 2 - SUN_MU / EARTH_ORBIT).toBeLessThan(-SUN_MU / Math.hypot(mission.comet.x, mission.comet.y));
-    }
-  });
-
   it("Planet Bakery: each recipe can be baked; Earth fails the bouncy recipe", () => {
     // A mass and radius (on the sliders' steps) that meet each recipe, found by searching.
     const recipes = RECIPES.map((_recipe, level) => {
@@ -196,12 +174,6 @@ describe("every level of the last fifteen games can be won, and failures happen"
     });
     expect(judgePlanet(0, 1, 1).problems[0]).toMatch(/too low/);
     expect(judgePlanet(1, 4, 2).problems.join()).toMatch(/fluffy/);
-  });
-
-  it("Rocket Delivery: a well-timed burn lands softly everywhere; no thrust crashes; too much on Vesta flies away", () => {
-    for (const level of ALL_LEVELS) won(runLiveGame(rocketDelivery, level, rocketPlan(level), 300));
-    lost(runLiveGame(rocketDelivery, 0, () => ({}), 300));
-    lost(runLiveGame(rocketDelivery, 2, () => ({ held: ["thrust"] }), 300));
   });
 
   it("Atom Disco: the exact line colours win; wrong colours just pass through", () => {
@@ -335,7 +307,7 @@ describe("every level of the last fifteen games can be won, and failures happen"
   });
 });
 
-describe("the last fifteen playground games are wired in", () => {
+describe("the last playground playground games are wired in", () => {
   it("each has a catalog entry in its world and three levels", () => {
     for (const id of NEW_GAMES) {
       const game = PLAYGROUND_GAMES.find((entry) => entry.id === id);
@@ -344,7 +316,7 @@ describe("the last fifteen playground games are wired in", () => {
       expect(game!.levels.length).toBeGreaterThanOrEqual(10);
     }
     // Tank Duel left the playground when it was rebuilt in 3D (ROADMAP task 254).
-    expect(PLAYGROUND_GAMES).toHaveLength(29);
+    expect(PLAYGROUND_GAMES).toHaveLength(26);
   });
 
   it("renders a game page", async () => {

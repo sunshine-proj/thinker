@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => ({
               name: "Physics Playground",
               short_name: "Physics",
               description:
-                "Learn physics by playing, experimenting, building, and discovering.",
+                "Learn physics by playing 3D games, building rockets, running experiments and discovering.",
               lang: "en",
               start_url: "/",
               scope: "/",

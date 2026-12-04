@@ -1,23 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, POINTER_UP, type ArcadeGameDefinition } from "../../src/game-engine/arcade/arcadeTypes";
-import { ATMOSPHERIC_PRESSURE } from "../../src/physics/core";
+import { POINTER_DOWN, type ArcadeGameDefinition } from "../../src/game-engine/arcade/arcadeTypes";
 import { DIAMOND_KITE, calculateKiteEquilibriumTension } from "../../src/physics/fluids";
-import {
-  FILL_MAX,
-  FILL_STEP,
-  ROCKET_FIELDS,
-  VALVE_GAUGE,
-  bestFill,
-  createRocketField,
-  launchOutcome,
-  pressureFor,
-  stepRocketField,
-  toStage as rocketStage,
-  waterRocketClub,
-  type RocketState,
-} from "../../src/features/arcade-games/waterRocketClub";
 import {
   PARKS,
   PIPE_ORDER,
@@ -41,14 +26,13 @@ import { POTIONS, RACES, RACE_TRIES, fallOf, judgeRace, potionOf, potionRacers, 
 const DEG = Math.PI / 180;
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");
 const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(), guess: null };
-const press = (...ids: string[]) => ({ ...idle, pressed: new Set(ids) });
 
-const FLUID_GAMES = [waterRocketClub, splashFountainPark, kiteFestival, potionRacers] as const;
+const FLUID_GAMES = [splashFountainPark, kiteFestival, potionRacers] as const;
 
 describe("arcade catalog for the fluid games", () => {
   it("lists the four fluid games with the right level counts and topics", () => {
     const entries = ARCADE_GAMES.filter((game) => game.worldId === "fluids" && !isLiveArcadeGame(game.id));
-    expect(entries.map((game) => game.id).sort()).toEqual(["kite-festival", "potion-racers", "splash-fountain-park", "water-rocket-club"]);
+    expect(entries.map((game) => game.id).sort()).toEqual(["kite-festival", "potion-racers", "splash-fountain-park"]);
     for (const definition of FLUID_GAMES) {
       const entry = entries.find((game) => game.id === definition.id);
       expect(entry?.levelCount, definition.id).toBe(definition.levels.length);
@@ -56,119 +40,6 @@ describe("arcade catalog for the fluid games", () => {
       expect(definition.levels.length).toBeGreaterThanOrEqual(8);
     }
     expect(entries.find((game) => game.id === "kite-festival")?.topics).toEqual(["aerodynamics", "bernoulli"]);
-  });
-});
-
-describe("Water Rocket Club", () => {
-  /** A winning setting for a pad, searched in the order a sensible player would try. */
-  function winningSetting(level: number, pad: number) {
-    const field = ROCKET_FIELDS[level]!;
-    const fills = [0.35, 0.3, 0.4, 0.25, 0.45, 0.2, 0.5, 0.15, 0.55, 0.6, 0.1, 0.65, 0.05];
-    for (const angle of [45, 40, 50, 55, 35, 60, 65, 70, 75, 80, 30, 25, 20]) {
-      for (const fill of fills) {
-        for (let strokes = field.maxStrokes; strokes >= 1; strokes -= 1) {
-          if (launchOutcome(level, fill, strokes, angle).pad === pad) return { fill, strokes, angle };
-        }
-      }
-    }
-    return null;
-  }
-
-  /** Presses keys until the rocket is set to each setting in turn, launching each time. */
-  const driver = (settings: readonly { fill: number; strokes: number; angle: number }[]) => (_t: number, state: RocketState): ArcadePlanStep => {
-    const want = settings[state.launched];
-    if (!want || state.phase !== "ready") return {};
-    if (state.fill < want.fill - 1e-9) return { press: ["more-water"] };
-    if (state.fill > want.fill + 1e-9) return { press: ["less-water"] };
-    if (state.strokes < want.strokes) return { press: ["pump-once"] };
-    if (state.angle < want.angle) return { press: ["steeper"] };
-    if (state.angle > want.angle) return { press: ["flatter"] };
-    return { press: ["launch"] };
-  };
-
-  it("every level can be won, one rocket per pad, with keys only", () => {
-    ROCKET_FIELDS.forEach((field, level) => {
-      const settings = field.pads.map((_, pad) => winningSetting(level, pad));
-      expect(settings.every(Boolean), field.id).toBe(true);
-      const result = runArcadeLevel(waterRocketClub, level, driver(settings as { fill: number; strokes: number; angle: number }[]), 60);
-      won(result, field.id);
-      expect(result.state.launched).toBe(field.pads.length);
-      expect(result.stars).toBe(2);
-    });
-  });
-
-  it("the best fill is about a third, and the nearly full bottle on 'Too much water?' can't reach the pad", () => {
-    const level = ROCKET_FIELDS.findIndex((field) => field.id === "too-much-water");
-    expect(bestFill(level)).toBeGreaterThanOrEqual(0.3);
-    expect(bestFill(level)).toBeLessThanOrEqual(0.45);
-    const start = ROCKET_FIELDS[level]!.startFill;
-    for (let strokes = 1; strokes <= ROCKET_FIELDS[level]!.maxStrokes; strokes += 1) {
-      for (let angle = 20; angle <= 80; angle += 5) expect(launchOutcome(level, start, strokes, angle).pad).toBe(-1);
-    }
-    // With only six strokes, more water means less air to fill, so the best fill rises.
-    expect(bestFill(ROCKET_FIELDS.findIndex((field) => field.id === "tired-arms"))).toBeGreaterThan(bestFill(level));
-  });
-
-  it("the safety valve caps the pressure, and the pump limit holds", () => {
-    expect(pressureFor(0.35, 16)).toBe(ATMOSPHERIC_PRESSURE + VALVE_GAUGE);
-    expect(pressureFor(0.35, 3)).toBeLessThan(ATMOSPHERIC_PRESSURE + VALVE_GAUGE);
-    let state = createRocketField(5);
-    for (let i = 0; i < 10; i += 1) state = stepRocketField(state, press("pump-once"), 1 / 60, 5);
-    expect(state.strokes).toBe(ROCKET_FIELDS[5]!.maxStrokes);
-    expect(state.message).toMatch(/tired/);
-  });
-
-  it("changing the water lets the air out; launching needs water and air", () => {
-    let state = stepRocketField(createRocketField(0), press("pump-once"), 1 / 60, 0);
-    expect(state.strokes).toBe(1);
-    state = stepRocketField(state, press("more-water"), 1 / 60, 0);
-    expect(state.strokes).toBe(0);
-    state = stepRocketField(state, press("launch"), 1 / 60, 0);
-    expect(state.phase).toBe("ready");
-    expect(state.launched).toBe(0);
-    expect(state.message).toMatch(/Pump first/);
-    for (let i = 0; i < 20; i += 1) state = stepRocketField(state, press("less-water"), 1 / 60, 0);
-    expect(state.fill).toBe(0);
-    state = stepRocketField(state, press("pump-once"), 1 / 60, 0);
-    state = stepRocketField(state, press("launch"), 1 / 60, 0);
-    expect(state.launched).toBe(0);
-    expect(state.message).toMatch(/No water/);
-  });
-
-  it("hold the pump to pump, drag the bottle to fill, and swipe from the launcher to aim and launch", () => {
-    let state = createRocketField(0);
-    for (let i = 0; i < 60; i += 1) state = stepRocketField(state, { ...idle, held: new Set(["pump"]) }, 1 / 60, 0);
-    expect(state.strokes).toBeGreaterThanOrEqual(4);
-    const launcher = rocketStage(0, 0);
-    const toward = { x: launcher.x + 100 * Math.cos(60 * DEG), y: launcher.y - 100 * Math.sin(60 * DEG) };
-    state = stepRocketField(state, { ...idle, pointer: { ...launcher, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 60, 0);
-    state = stepRocketField(state, { ...idle, pointer: { ...toward, down: true } }, 1 / 60, 0);
-    expect(state.angle).toBe(60);
-    state = stepRocketField(state, { ...idle, pointer: { ...toward, down: false }, pressed: new Set([POINTER_UP]) }, 1 / 60, 0);
-    expect(state.phase).toBe("flying");
-    expect(state.launched).toBe(1);
-    // Dragging the big bottle sets the water level (5 % steps).
-    let fresh = createRocketField(0);
-    fresh = stepRocketField(fresh, { ...idle, pointer: { x: 70, y: 155, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 60, 0);
-    expect(Math.round(fresh.fill / FILL_STEP) * FILL_STEP).toBeCloseTo(fresh.fill, 9);
-    expect(fresh.fill).toBeGreaterThan(0.4);
-    expect(fresh.fill).toBeLessThanOrEqual(FILL_MAX);
-  });
-
-  it("can hit a tree and can run out of rockets", () => {
-    const oak = ROCKET_FIELDS.findIndex((field) => field.id === "over-the-oak");
-    expect(launchOutcome(oak, 0.35, 16, 30).tree).toBe(true);
-    const flat = { fill: 0.35, strokes: 16, angle: 30 };
-    const result = runArcadeLevel(waterRocketClub, oak, driver([flat, flat, flat]), 60);
-    expect(result.verdict.status).toBe("lost");
-    expect(result.verdict.message).toMatch(/Out of rockets.*tree/);
-  });
-
-  it("a good guess on the bottle earns the third star", () => {
-    const setting = winningSetting(0, 0)!;
-    const answer = waterRocketClub.guess!.answer(createRocketField(0), 0);
-    const result = runArcadeLevel(waterRocketClub, 0, driver([setting]), 60, answer);
-    expect(result.stars).toBe(3);
   });
 });
 
@@ -443,7 +314,6 @@ describe("drawing the fluid games", () => {
   }
 
   it("draws, describes and explains every level while playing", () => {
-    playAndDraw(waterRocketClub, ["pump-once", "pump-once", "launch", "more-water"]);
     playAndDraw(splashFountainPark, ["raise", "cycle", "open", "next"]);
     playAndDraw(kiteFestival, ["more-angle", "less-angle"]);
     playAndDraw(potionRacers, ["cycle", "drop", "next"]);

@@ -1,4 +1,5 @@
 import type { GameResult } from "../../types/progress";
+import { MERGED_GAMES } from "./mergedGames";
 
 /**
  * Progress in the Games arcade (ROADMAP task 174), derived from stored game results.
@@ -39,6 +40,17 @@ export function upgradeResult(result: GameResult): GameResult {
   const [gameId = "", ...level] = result.gameId.split(SEPARATOR);
   const replacement = REPLACED_GAMES[gameId];
   return replacement ? { ...result, gameId: [replacement, ...level].join(SEPARATOR) } : result;
+}
+
+/** Everything stored, as the app reads it: renamed games renamed, and merged games' levels also counted in the new game. */
+export function upgradeResults(results: readonly GameResult[]): GameResult[] {
+  const upgraded = results.map(upgradeResult);
+  const copies = upgraded.flatMap((result) => {
+    const parsed = parseLevelResultId(result.gameId);
+    const merged = parsed ? MERGED_GAMES[parsed.gameId] : undefined;
+    return parsed && merged?.level ? [{ ...result, gameId: levelResultId(merged.to, merged.level(parsed.levelIndex)) }] : [];
+  });
+  return [...upgraded, ...copies];
 }
 
 export const isLevelResult = (result: Pick<GameResult, "gameId">): boolean => parseLevelResultId(result.gameId) !== null;

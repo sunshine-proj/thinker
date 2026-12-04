@@ -75,7 +75,8 @@ else report(`first-visit scripts (${[...startup].join(", ")})`, startupGzip, bud
 report(`largest page chunk ${largestPage.name}`, largestPage.gzip, budgets.largestPageChunkGzip);
 report(`heaviest game with its shell (${heaviestGame.name}, ${gameCosts.length} games)`, heaviestGame.gzip, budgets.largestPageChunkGzip);
 for (const game of gameCosts) if (game !== heaviestGame && game.gzip > budgets.largestPageChunkGzip) failures.push(`game ${game.name}: ${(game.gzip / KB).toFixed(1)} kB gzip`);
-if (gameCosts.length < 70) failures.push(`only ${gameCosts.length} games found`);
+// A guard against the search for game chunks silently finding nothing; merging games lowers the real number.
+if (gameCosts.length < 60) failures.push(`only ${gameCosts.length} games found`);
 
 // 3D games: the engine and shell together, then what each game adds to them.
 const engine = scripts.find((file) => isEngine(file.name));

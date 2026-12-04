@@ -8,7 +8,6 @@ import { bottleBand, jarFrequency } from "../../src/features/playground-games/bo
 import { lightUpTheCity } from "../../src/features/playground-games/lightUpTheCity";
 import { waterBalloonFight } from "../../src/features/playground-games/waterBalloonFight";
 import { projectileLive } from "../../src/features/live-games/projectileLive";
-import { landerLive } from "../../src/features/live-games/landerLive";
 
 const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(), guess: null };
 const profile = { id: "light-up-the-city", title: "Light Up the City", host: "pip" as const, theme: "night" as const, music: "night" as const };
@@ -64,8 +63,6 @@ describe("live games in the arcade shell", () => {
     const result = runArcadeLevel(arcade as ArcadeGameDefinition<LiveArcadeState<unknown>>, 0, (time) => (time < 0.5 ? { held: ["lever-0-down"] } : { press: ["switch"] }), 5);
     expect(result.verdict.status).toBe("won");
     expect(result.stars).toBeGreaterThan(0);
-    const held = runArcadeLevel(arcadeFromLive(landerLive, { ...profile, id: "moon-landing-arcade", title: "Moon Landing" }), 0, () => ({}), 200);
-    expect(held.verdict.status).toBe("lost");
   });
 
   it("Bottle Band's Listen plays each jar and its target note through the arcade", () => {
@@ -79,8 +76,8 @@ describe("live games in the arcade shell", () => {
     expect(tones[1]!.frequency).toBeCloseTo(523.25, 2);
   });
 
-  it("all 39 games load with ten levels, match their catalog entry, and draw every level", async () => {
-    expect(Object.keys(LIVE_ARCADE_LOADERS)).toHaveLength(39);
+  it("all 34 games load with ten levels, match their catalog entry, and draw every level", async () => {
+    expect(Object.keys(LIVE_ARCADE_LOADERS)).toHaveLength(34);
     const target: Record<string, unknown> = {};
     const context = new Proxy(target, {
       get: (object, key) => (key in object ? object[key as string] : key === "measureText" ? (text: string) => ({ width: text.length * 7 }) : key === "createLinearGradient" || key === "createRadialGradient" ? () => ({ addColorStop: () => undefined }) : () => undefined),

@@ -127,8 +127,8 @@ describe("Orbital Motion lab", () => {
 });
 
 describe("all labs", () => {
-  it("are eight in total, registered and persistable", () => {
-    expect(LABS).toHaveLength(8);
+  it("are the eight original labs and the eighteen converted games, registered and persistable", () => {
+    expect(LABS).toHaveLength(26);
     for (const lab of LABS) {
       expect(findCatalogEntry(lab.id)?.kind).toBe("experiment");
       const values = defaultLabValues(lab);

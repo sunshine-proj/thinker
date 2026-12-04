@@ -3,8 +3,6 @@ import { BasketballChallengePage } from "../../src/features/games/basketball-cha
 import { SHOT_META, SHOT_ROUNDS, runShot, type ShotRound } from "../../src/features/games/basketball-challenge/basketballChallenge";
 import { TennisPhysicsPage } from "../../src/features/games/tennis-physics/TennisPhysicsPage";
 import { SERVE_SPEED_ANSWER, TENNIS_META, TENNIS_ROUNDS, runTennis, type TennisRound } from "../../src/features/games/tennis-physics/tennisPhysics";
-import { KitchenScientistPage } from "../../src/features/games/kitchen-scientist/KitchenScientistPage";
-import { KITCHEN_META, KITCHEN_ROUNDS, runKitchen, type KitchenRound } from "../../src/features/games/kitchen-scientist/kitchenScientist";
 import { CarSafetyEngineerPage } from "../../src/features/games/car-safety-engineer/CarSafetyEngineerPage";
 import { CRASH_META, CRASH_ROUNDS, runCrash, type CrashRound } from "../../src/features/games/car-safety-engineer/carSafetyEngineer";
 import { SmartphoneDetectivePage } from "../../src/features/games/smartphone-detective/SmartphoneDetectivePage";
@@ -16,7 +14,6 @@ import { checkGuards, playThrough } from "../helpers/playthrough";
 
 const [speedShot, angleShot, bounce] = SHOT_ROUNDS as [ShotRound, ShotRound, ShotRound];
 const [serve, regulation, terminal] = TENNIS_ROUNDS as [TennisRound, TennisRound, TennisRound];
-const [boil, ice, pot] = KITCHEN_ROUNDS as [KitchenRound, KitchenRound, KitchenRound];
 const [crumple, airbag, headOn] = CRASH_ROUNDS as [CrashRound, CrashRound, CrashRound];
 const [tilt, gyro, light] = SENSOR_ROUNDS as [SensorRound, SensorRound, SensorRound];
 const [carousel, tower, rotor] = RIDE_ROUNDS as [RideRound, RideRound, RideRound];
@@ -85,40 +82,6 @@ describe("Tennis Physics (worked by hand)", () => {
       { sliders: { "Serve speed": 56.7 }, prediction: 56.7 },
       { sliders: { "Coefficient of restitution e": 0.74 }, prediction: 0.745 },
       { sliders: { "Terminal speed": 21.7 }, prediction: 21.7 },
-    ]);
-  });
-});
-
-describe("Kitchen Scientist (worked by hand)", () => {
-  it("round 1: 2 kg from 20 to 100 °C takes 7 minutes", () => {
-    expect(runKitchen(boil, { minutes: 7 }).headline).toBeCloseTo(6.98, 2);
-    expect(runKitchen(boil, { minutes: 7 }).success).toBe(true);
-    expect(runKitchen(boil, { minutes: 3 }).feedback).toMatch(/shorter/);
-  });
-  it("round 2: two cubes cool 250 g of juice from 25 to 10.5 °C; six leave ice", () => {
-    const o = runKitchen(ice, { start: 25, cubes: 2 });
-    expect(o.headline).toBeCloseTo(10.55, 1);
-    expect(o.success).toBe(true);
-    expect(runKitchen(ice, { start: 25, cubes: 0 }).feedback).toMatch(/too warm/);
-    expect(runKitchen(ice, { start: 25, cubes: 3 }).headline).toBeLessThan(5);
-    expect(runKitchen(ice, { start: 25, cubes: 8 }).feedback).toMatch(/ice is left unmelted/);
-  });
-  it("round 3: a 9.9 mm aluminium base drops 2 K at 1500 W", () => {
-    const o = runKitchen(pot, { power: 1500, thickness: 9.9 });
-    expect(o.headline).toBeCloseTo(2, 1);
-    expect(o.detail!).toBeGreaterThan(1400);
-    expect(o.success).toBe(true);
-    expect(runKitchen(pot, { power: 1500, thickness: 20 }).feedback).toMatch(/make it thinner/);
-    expect(runKitchen(pot, { power: 1500, thickness: 3 }).feedback).toMatch(/make it thicker/);
-  });
-  it("guards the controls", () => {
-    checkGuards(KitchenScientistPage, KITCHEN_META, { sliders: { "Heating time": 3 }, prediction: 7, feedback: /shorter/ });
-  });
-  it("plays through", async () => {
-    await playThrough(KitchenScientistPage, KITCHEN_META, [
-      { sliders: { "Heating time": 7 }, prediction: 6.98 },
-      { sliders: { "Ice cubes": 2 }, prediction: 2.1 },
-      { sliders: { "Base thickness": 9.9 }, prediction: 9.9 },
     ]);
   });
 });
@@ -225,8 +188,8 @@ describe("Amusement Park Physics (worked by hand)", () => {
 });
 
 describe("catalog", () => {
-  it("lists the six new games and the four labs, and the Everyday world has nothing left to come", () => {
-    for (const id of ["basketball-challenge", "tennis-physics", "kitchen-scientist", "car-safety-engineer", "smartphone-detective", "amusement-park-physics"]) {
+  it("lists the round-based games of this batch and the four labs, and the Everyday world has nothing left to come", () => {
+    for (const id of ["basketball-challenge", "tennis-physics", "car-safety-engineer", "smartphone-detective", "amusement-park-physics"]) {
       expect(findCatalogEntry(id)?.kind).toBe("game");
     }
     for (const id of ["gravity-comparison", "friction-surfaces", "projectile-motion-lab", "magnetic-field-strength"]) {

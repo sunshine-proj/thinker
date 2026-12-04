@@ -15,4 +15,7 @@ export const GAMES_3D: Readonly<Record<string, Game3DInfo>> = Object.freeze({
   "mini-golf": { flagship: true, assets: [] },
   snooker: { flagship: true, assets: [] },
   "tank-duel": { flagship: true, assets: [] },
+  "rocket-builder": { flagship: true, assets: [] },
+  "magnetic-pull": { flagship: true, assets: [] },
+  "space-duel": { flagship: true, assets: [] },
 });

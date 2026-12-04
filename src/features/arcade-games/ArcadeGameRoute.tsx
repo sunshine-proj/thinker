@@ -3,6 +3,7 @@ import { Navigate, useParams } from "react-router-dom";
 import { NotFoundPage } from "../../app/NotFoundPage";
 import { ArcadeGamePage } from "../../game-engine/arcade/ArcadeGamePage";
 import { REPLACED_GAMES } from "../../game-engine/progression/arcadeProgress";
+import { MERGED_GAMES } from "../../game-engine/progression/mergedGames";
 import { GAME_3D_LOADERS } from "../games3d/loaders";
 import { ARCADE_GAME_LOADERS } from "./loaders";
 
@@ -24,7 +25,7 @@ const PAGES: ReadonlyMap<string, ReactElement> = new Map([
 export function ArcadeGameRoute({ gameId }: { readonly gameId?: string }) {
   const params = useParams();
   const id = gameId ?? params.gameId ?? "";
-  const replacement = REPLACED_GAMES[id];
+  const replacement = REPLACED_GAMES[id] ?? MERGED_GAMES[id]?.to;
   if (replacement) return <Navigate replace to={`/games/${replacement}`} />;
   const page = PAGES.get(id);
   if (!page) return <NotFoundPage />;

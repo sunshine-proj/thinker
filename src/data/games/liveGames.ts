@@ -4,11 +4,9 @@
  */
 export const LIVE_VERSIONS: Readonly<Record<string, { readonly id: string; readonly title: string }>> = Object.freeze({
   "projectile-master": { id: "projectile-master-live", title: "Projectile Master Live" },
-  "magnetic-maze": { id: "magnetic-maze-live", title: "Magnetic Maze Live" },
   "temperature-control": { id: "temperature-control-live", title: "Temperature Control Live" },
   "laser-maze": { id: "laser-maze-live", title: "Laser Maze Live" },
   "resonance-swing": { id: "resonance-swing-live", title: "Resonance Swing Live" },
-  "moon-landing": { id: "moon-landing-live", title: "Moon Landing Live" },
   "atom-builder": { id: "atom-builder-live", title: "Atom Builder Live" },
   "ship-designer": { id: "ship-designer-live", title: "Ship Designer Live" },
   "reactor-operator": { id: "reactor-operator-live", title: "Reactor Operator Live" },

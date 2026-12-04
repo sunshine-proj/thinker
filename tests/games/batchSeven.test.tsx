@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { MISSION_META, MISSION_ROUNDS, REQUIRED_LEAD_DEGREES, runMission, type MissionRound } from "../../src/features/games/asteroid-mission/asteroidMission";
-import { AsteroidMissionPage } from "../../src/features/games/asteroid-mission/AsteroidMissionPage";
 import { HOLE_META, HOLE_ROUNDS, runHole, type HoleRound } from "../../src/features/games/black-hole-explorer/blackHoleExplorer";
 import { BlackHoleExplorerPage } from "../../src/features/games/black-hole-explorer/BlackHoleExplorerPage";
 import { ATOM_META, ATOM_ROUNDS, runAtom, type AtomRound } from "../../src/features/games/atom-builder/atomBuilder";
@@ -11,10 +9,6 @@ import { MATTER_META, MATTER_ROUNDS, runMatter, type MatterRound } from "../../s
 import { WaveOrParticlePage } from "../../src/features/games/wave-or-particle/WaveOrParticlePage";
 import { PUZZLE_META, PUZZLE_ROUNDS, runPuzzle, type PuzzleRound } from "../../src/features/games/quantum-puzzle/quantumPuzzle";
 import { QuantumPuzzlePage } from "../../src/features/games/quantum-puzzle/QuantumPuzzlePage";
-import { DECAY_META, DECAY_ROUNDS, runDecay, type DecayRound } from "../../src/features/games/radioactive-countdown/radioactiveCountdown";
-import { RadioactiveCountdownPage } from "../../src/features/games/radioactive-countdown/RadioactiveCountdownPage";
-import { LAB_META, LAB_ROUNDS, runLab, type LabRound } from "../../src/features/games/photoelectric-lab/photoelectricLab";
-import { PhotoelectricLabPage } from "../../src/features/games/photoelectric-lab/PhotoelectricLabPage";
 import { SHIP_META, SHIP_ROUNDS, runShip, type ShipRound } from "../../src/features/games/ship-designer/shipDesigner";
 import { ShipDesignerPage } from "../../src/features/games/ship-designer/ShipDesignerPage";
 import { PRESSURE_META, PRESSURE_ROUNDS, runPressure, type PressureRound } from "../../src/features/games/water-pressure/waterPressure";
@@ -22,50 +16,13 @@ import { WaterPressurePage } from "../../src/features/games/water-pressure/Water
 import { PHYSICS_WORLDS, findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { checkGuards, playThrough } from "../helpers/playthrough";
 
-const [shape, burn, window_] = MISSION_ROUNDS as [MissionRound, MissionRound, MissionRound];
 const [horizon, clocks, station] = HOLE_ROUNDS as [HoleRound, HoleRound, HoleRound];
 const [red, binding, line] = ATOM_ROUNDS as [AtomRound, AtomRound, AtomRound];
 const [light, nucleus, fast] = TRACK_ROUNDS as [TrackRound, TrackRound, TrackRound];
 const [voltage, fringes, neutron] = MATTER_ROUNDS as [MatterRound, MatterRound, MatterRound];
 const [superposition, interferometer, polarizers] = PUZZLE_ROUNDS as [PuzzleRound, PuzzleRound, PuzzleRound];
-const [time, count, activity] = DECAY_ROUNDS as [DecayRound, DecayRound, DecayRound];
-const [wavelength, stopping, metal] = LAB_ROUNDS as [LabRound, LabRound, LabRound];
 const [river, sea, upright] = SHIP_ROUNDS as [ShipRound, ShipRound, ShipRound];
 const [diver, submarine, tower] = PRESSURE_ROUNDS as [PressureRound, PressureRound, PressureRound];
-
-describe("Asteroid Mission (worked by hand)", () => {
-  it("round 1: a far point of 1.5 AU takes 255 days; short or long misses the asteroid", () => {
-    const o = runMission(shape, { apoapsis: 1.5 });
-    expect(o.transferDays).toBeCloseTo(255.2, 0);
-    expect(o.success).toBe(true);
-    expect(runMission(shape, { apoapsis: 1.2 }).feedback).toMatch(/short of/);
-    expect(runMission(shape, { apoapsis: 2.5 }).feedback).toMatch(/past/);
-  });
-  it("round 2: adding 2.84 km/s to Earth's 29.78 km/s reaches 1.5 AU; too much escapes", () => {
-    const o = runMission(burn, { burn: 2.84 });
-    expect(o.apoapsisAu).toBeCloseTo(1.5, 1);
-    expect(o.success).toBe(true);
-    expect(runMission(burn, { burn: 1 }).feedback).toMatch(/short of/);
-    expect(runMission(burn, { burn: 13 }).feedback).toMatch(/escape/);
-  });
-  it("round 3: the asteroid must lead by 43° for the 255-day coast", () => {
-    expect(REQUIRED_LEAD_DEGREES).toBeCloseTo(43.06, 1);
-    expect(runMission(window_, { apoapsis: 1.5, lead: 43 }).success).toBe(true);
-    const wrong = runMission(window_, { apoapsis: 1.5, lead: 90 });
-    expect(wrong.success).toBe(false);
-    expect(wrong.feedback).toMatch(/ahead of/);
-  });
-  it("plays through", async () => {
-    checkGuards(AsteroidMissionPage, MISSION_META, { sliders: { "Far point of the transfer orbit": 1.2 }, prediction: 255, feedback: /short of/ });
-  });
-  it("completes", async () => {
-    await playThrough(AsteroidMissionPage, MISSION_META, [
-      { sliders: { "Far point of the transfer orbit": 1.5 }, prediction: 255 },
-      { sliders: { "Departure burn": 2.84 }, prediction: 2.84 },
-      { sliders: { "Asteroid's lead angle at launch": 43 }, prediction: 43 },
-    ]);
-  });
-});
 
 describe("Black Hole Explorer (worked by hand)", () => {
   it("round 1: 10.16 solar masses have a 30 km horizon", () => {
@@ -239,75 +196,6 @@ describe("Quantum Puzzle (worked by hand)", () => {
   });
 });
 
-describe("Radioactive Countdown (worked by hand)", () => {
-  it("round 1: three half-lives is 24.06 days and 12.5 %", () => {
-    const o = runDecay(time, { halfLife: 8.02, days: 24.1 });
-    expect(o.fraction).toBeCloseTo(0.125, 3);
-    expect(o.success).toBe(true);
-    expect(runDecay(time, { halfLife: 8.02, days: 10 }).feedback).toMatch(/wait longer/);
-    expect(runDecay(time, { halfLife: 8.02, days: 40 }).feedback).toMatch(/less than needed/);
-  });
-  it("round 2: 177 ± 24 remain after 2.5 half-lives, and the simulated sample is repeatable", () => {
-    const o = runDecay(count, { halfLife: 10, estimate: 177 });
-    expect(o.expected).toBeCloseTo(176.8, 1);
-    expect(o.success).toBe(true);
-    expect(Math.abs(o.simulated! - 176.8)).toBeLessThan(40);
-    expect(runDecay(count, { halfLife: 10, estimate: 177 }).simulated).toBe(o.simulated);
-    expect(runDecay(count, { halfLife: 10, estimate: 250 }).success).toBe(false);
-    expect(runDecay(count, { halfLife: 10, estimate: 160 }).success).toBe(true);
-    expect(runDecay(count, { halfLife: 10, estimate: 500 }).feedback).toMatch(/more than 2σ/);
-  });
-  it("round 3: 1 µg of americium-241 emits 127 kBq", () => {
-    const o = runDecay(activity, { halfLife: 432.2, activity: 127 });
-    expect(o.activityKilobecquerels).toBeCloseTo(127, 0);
-    expect(o.success).toBe(true);
-    expect(runDecay(activity, { halfLife: 432.2, activity: 50 }).feedback).toMatch(/too low/);
-  });
-  it("guards and completes", async () => {
-    checkGuards(RadioactiveCountdownPage, DECAY_META, { sliders: { "Storage time": 10 }, prediction: 24, feedback: /wait longer/ });
-  });
-  it("plays through", async () => {
-    await playThrough(RadioactiveCountdownPage, DECAY_META, [
-      { sliders: { "Storage time": 24.1 }, prediction: 24.06 },
-      { sliders: { "Nuclei remaining": 177 }, prediction: 177 },
-      { sliders: { Activity: 127 }, prediction: 127 },
-    ]);
-  });
-});
-
-describe("Photoelectric Lab (worked by hand)", () => {
-  it("round 1: 378 nm gives 1.0 eV electrons from sodium; red light gives none", () => {
-    const o = runLab(wavelength, { work: 2.28, wavelength: 378 });
-    expect(o.kineticEnergyEv).toBeCloseTo(1.0, 1);
-    expect(o.success).toBe(true);
-    expect(runLab(wavelength, { work: 2.28, wavelength: 650 }).feedback).toMatch(/no electrons at all, however bright/);
-    expect(runLab(wavelength, { work: 2.28, wavelength: 250 }).feedback).toMatch(/too fast/);
-    expect(runLab(wavelength, { work: 2.28, wavelength: 500 }).feedback).toMatch(/too slow/);
-  });
-  it("round 2: 250 nm on potassium needs a 2.66 V stopping voltage", () => {
-    const o = runLab(stopping, { work: 2.3, wavelength: 250, voltage: 2.66 });
-    expect(o.stoppingVolts).toBeCloseTo(2.659, 3);
-    expect(o.success).toBe(true);
-    expect(runLab(stopping, { work: 2.3, wavelength: 250, voltage: 1 }).feedback).toMatch(/too weak/);
-    expect(runLab(stopping, { work: 2.3, wavelength: 250, voltage: 4 }).feedback).toMatch(/more than needed/);
-  });
-  it("round 3: φ = 2.60 eV leaves 0.5 eV with 400 nm light", () => {
-    expect(runLab(metal, { wavelength: 400, work: 2.6 }).success).toBe(true);
-    expect(runLab(metal, { wavelength: 400, work: 4 }).feedback).toMatch(/no electrons/);
-    expect(runLab(metal, { wavelength: 400, work: 1.5 }).feedback).toMatch(/too much/);
-  });
-  it("guards and completes", async () => {
-    checkGuards(PhotoelectricLabPage, LAB_META, { sliders: { Wavelength: 650 }, prediction: 3.3, feedback: /no electrons at all/ });
-  });
-  it("plays through", async () => {
-    await playThrough(PhotoelectricLabPage, LAB_META, [
-      { sliders: { Wavelength: 378 }, prediction: 3.28 },
-      { sliders: { "Reverse voltage": 2.66 }, prediction: 2.66 },
-      { sliders: { "Work function of the metal": 2.6 }, prediction: 2.6 },
-    ]);
-  });
-});
-
 describe("Ship Designer (worked by hand)", () => {
   it("round 1: 140 t of cargo gives a 2.0 m draft in fresh water", () => {
     const o = runShip(river, { density: 1000, cargo: 140 });
@@ -375,8 +263,8 @@ describe("Water Pressure (worked by hand)", () => {
 });
 
 describe("catalog", () => {
-  it("lists all ten new games as playable", () => {
-    const ids = ["asteroid-mission", "black-hole-explorer", "atom-builder", "particle-detective", "wave-or-particle", "quantum-puzzle", "radioactive-countdown", "photoelectric-lab", "ship-designer", "water-pressure"];
+  it("lists the games of this batch that are still round-based as playable", () => {
+    const ids = ["black-hole-explorer", "atom-builder", "particle-detective", "wave-or-particle", "quantum-puzzle", "ship-designer", "water-pressure"];
     for (const id of ids) {
       expect(findCatalogEntry(id)?.kind).toBe("game");
     }

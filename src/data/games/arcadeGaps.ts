@@ -9,23 +9,23 @@ export interface ArcadeGap {
   readonly topicId: string;
   /** Why there is no arcade game, in one or two plain sentences. */
   readonly reason: string;
-  /** Catalog ids of the classic or playground games that teach the topic. */
+  /** Catalog ids of the games or experiments that teach the topic. */
   readonly games: readonly string[];
 }
 
 export const ARCADE_GAPS: readonly ArcadeGap[] = Object.freeze([
   {
     topicId: "thermal-expansion",
-    reason: "Things only grow by millimetres when they warm up, so an action game would have to fake it. Railway Gap Engineer shows the real sizes.",
-    games: ["railway-gap-engineer"],
+    reason: "Things only grow by millimetres when they warm up, so an action game would have to fake it. The Thermal Expansion experiment shows the real sizes.",
+    games: ["thermal-expansion-lab"],
   },
   { topicId: "doppler-effect", reason: "Doppler Chase already turns it into a game in Physics Worlds, so a copy in the arcade would teach nothing new.", games: ["doppler-chase"] },
   {
     topicId: "optical-interference",
-    reason: "Soap Bubble Colours shows how light waves add up in a thin film. Double-Slit Paintball shows the same adding-up of waves, but with electrons.",
-    games: ["soap-bubble-colours"],
+    reason: "The Thin-Film Colours experiment shows how light waves add up in a thin film. Double-Slit Paintball shows the same adding-up of waves, but with electrons.",
+    games: ["thin-film-lab"],
   },
-  { topicId: "household-physics", reason: "Kitchen Scientist covers the physics around the house. The new everyday games went to sport, transport, sensors and building.", games: ["kitchen-scientist"] },
+  { topicId: "household-physics", reason: "The Kitchen Heat experiment covers the physics around the house. The new everyday games went to sport, transport, sensors and building.", games: ["kitchen-heat-lab"] },
 ]);
 
 export const findArcadeGap = (topicId: string): ArcadeGap | undefined => ARCADE_GAPS.find((gap) => gap.topicId === topicId);

@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { getPlayableGameIds } from "../data/games/gameCatalog";
 import { findNewlyUnlocked } from "../game-engine/progression/achievements";
-import { isLevelResult, upgradeResult } from "../game-engine/progression/arcadeProgress";
+import { isLevelResult, upgradeResults } from "../game-engine/progression/arcadeProgress";
 import { summarizeProgress, validateGameResult } from "../game-engine/progression/progress";
 import {
   createProgressRepository,
@@ -120,7 +120,7 @@ export function createProgressStore(
               repository.listAchievements(),
               repository.listPredictions(),
             ]);
-            const upgraded = results.map(upgradeResult);
+            const upgraded = upgradeResults(results);
             const gameResults = upgraded.filter((result) => !isLevelResult(result));
             set({
               status: "ready",

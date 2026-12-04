@@ -6,4 +6,7 @@ export const GAME_3D_LOADERS: Readonly<Record<string, () => Promise<GameModule3D
   "mini-golf": () => import("./mini-golf").then((module) => module.miniGolfModule),
   snooker: () => import("./snooker").then((module) => module.snookerModule),
   "tank-duel": () => import("./tank-duel").then((module) => module.tankDuelModule),
+  "rocket-builder": () => import("./rocket-builder").then((module) => module.rocketBuilderModule),
+  "magnetic-pull": () => import("./magnetic-pull").then((module) => module.magneticPullModule),
+  "space-duel": () => import("./space-duel").then((module) => module.spaceDuelModule),
 });

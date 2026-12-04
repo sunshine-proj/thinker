@@ -5,7 +5,7 @@
 | Property | Value |
 |---|---|
 | Version | 2.0 |
-| Status | 3D games rework in progress: shared 3D shell, Mini Golf, Snooker and Tank Duel built (ROADMAP Phases 11–12) |
+| Status | 3D games rework in progress: shared 3D shell and the six flagship games built, not yet released; rework of the other games started (ROADMAP Phases 11–14) |
 | Updated | 2026-12-03 |
 
 ## 1. Product Vision

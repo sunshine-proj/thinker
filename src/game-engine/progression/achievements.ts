@@ -53,7 +53,10 @@ const completesAll = (gameIds: readonly string[]) => ({ results }: AchievementCo
 
 const gamesOf = (world: PhysicsWorld) => world.entries.filter((entry) => entry.kind === "game").map((entry) => entry.id);
 const labIds = PHYSICS_WORLDS.flatMap((world) => world.entries).filter((entry) => entry.kind === "experiment").map((entry) => entry.id);
-const wavesGames = gamesOf(PHYSICS_WORLDS.find((world) => world.id === "waves") as PhysicsWorld);
+/** Different experiments to save a run in for Lab Explorer: the number the lab had before converted games joined it. */
+export const LAB_EXPLORER_COUNT = 9;
+// Waves games that have since become experiments still count for players who completed them.
+const wavesGames = [...gamesOf(PHYSICS_WORLDS.find((world) => world.id === "waves") as PhysicsWorld), "sound-creator", "wave-simulator", "frequency-detective", "wave-interference"];
 
 /** One achievement per physics world, for completing every game in it (PRD §11). */
 export const WORLD_ACHIEVEMENTS: readonly AchievementDefinition[] = PHYSICS_WORLDS.map((world) => ({
@@ -91,8 +94,9 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = Object.freeze([
   {
     id: "space-engineer",
     title: "Space Engineer",
-    description: "Complete Space Mission, Orbit Simulator, Moon Landing and Asteroid Mission.",
-    isUnlocked: completesAll(["space-mission", "orbit-simulator", "moon-landing", "asteroid-mission"]),
+    description: "Complete Orbit Simulator, Rocket Builder & Launcher and Space Duel.",
+    // The games these replaced still count, so work already done is not lost.
+    isUnlocked: (context) => completesAll(["orbit-simulator", "rocket-builder", "space-duel"])(context) || completesAll(["space-mission", "orbit-simulator", "moon-landing", "asteroid-mission"])(context),
   },
   {
     id: "wave-master",
@@ -121,11 +125,8 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = Object.freeze([
   {
     id: "lab-explorer",
     title: "Lab Explorer",
-    description: "Save a run in every Experiment Lab experiment.",
-    isUnlocked: ({ experiments }) => {
-      const saved = new Set(experiments.map((experiment) => experiment.experimentId));
-      return labIds.every((id) => saved.has(id));
-    },
+    description: "Save a run in nine different Experiment Lab experiments.",
+    isUnlocked: ({ experiments }) => new Set(experiments.map((experiment) => experiment.experimentId).filter((id) => labIds.includes(id))).size >= LAB_EXPLORER_COUNT,
   },
   {
     id: "thought-explorer",

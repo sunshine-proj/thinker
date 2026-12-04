@@ -12,16 +12,13 @@ import { iceCreamRescue } from "./iceCreamRescue";
 import { isotopePuzzle } from "./isotopePuzzle";
 import { laserHeist } from "./laserHeist";
 import { lightUpTheCity } from "./lightUpTheCity";
-import { magnetFishing } from "./magnetFishing";
 import { paperPlaneContest } from "./paperPlaneContest";
 import { penguinIgloo } from "./penguinIgloo";
 import { pirateCargoShip } from "./pirateCargoShip";
 import { planetBakery } from "./planetBakery";
 import { rainbowPainter } from "./rainbowPainter";
-import { rocketDelivery } from "./rocketDelivery";
 import { shadowPuppets } from "./shadowPuppets";
 import { skatePark } from "./skatePark";
-import { slingshotProbe } from "./slingshotProbe";
 import { solarPowerPlant } from "./solarPowerPlant";
 import { spaceHockey } from "./spaceHockey";
 import { starFurnace } from "./starFurnace";
@@ -38,7 +35,6 @@ export const PLAYGROUND_GAMES: readonly LiveGameDefinition<any>[] = Object.freez
   skatePark,
   dominoRally,
   spaceHockey,
-  magnetFishing,
   balloonStaticParty,
   iceCreamRescue,
   hotAirBalloonRace,
@@ -48,9 +44,7 @@ export const PLAYGROUND_GAMES: readonly LiveGameDefinition<any>[] = Object.freez
   shadowPuppets,
   batNightHunt,
   surfTheWave,
-  slingshotProbe,
   planetBakery,
-  rocketDelivery,
   atomDisco,
   ghostParticleMaze,
   solarPowerPlant,

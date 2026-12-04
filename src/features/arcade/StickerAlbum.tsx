@@ -9,6 +9,7 @@ import { CAST_IDS } from "../../game-engine/arcade/cast";
 import { isStickerEarned, summarizeArcadeGame } from "../../game-engine/progression/arcadeProgress";
 import { dailyChallengeDays } from "../../game-engine/progression/challenges";
 import { useProgressStore } from "../../store/progressStore";
+import { RETIRED_STICKER_PAGES } from "./retiredStickers";
 
 /** How many recent daily stickers the album shows. */
 const RECENT_DAILY = 14;
@@ -32,20 +33,25 @@ export function StickerAlbum() {
   const dailyDays = dailyChallengeDays(CHALLENGES, { results, levelResults, experiments, predictions }, now);
   const recent = dailyDays.slice(-RECENT_DAILY).reverse();
 
+  const pages = [
+    ...ARCADE_GAMES,
+    ...RETIRED_STICKER_PAGES.filter((page) => summarizeArcadeGame(levelResults, page.id, page.levelCount).lastPlayed !== null).map((page) => ({ ...page, path: null })),
+  ];
+
   return (
     <section aria-labelledby="sticker-album-title" className="world-section sticker-album">
       <h2 id="sticker-album-title">Sticker album</h2>
       <p className="world-section__description">
         Win levels in the <Link className="text-link" to="/games">Games arcade</Link> to fill each game's page, and do the daily challenge for a daily sticker.
       </p>
-      {ARCADE_GAMES.map((game) => {
+      {pages.map((game) => {
         const progress = summarizeArcadeGame(levelResults, game.id, game.levelCount);
         const theme = themeOf(game.theme);
         const earned = game.stickers.filter((sticker) => isStickerEarned(sticker.rule, progress)).length;
         return (
           <div className="sticker-album__page" key={game.id}>
             <h3>
-              <Link className="text-link" to={game.path}>{game.title}</Link>{" "}
+              {game.path ? <Link className="text-link" to={game.path}>{game.title}</Link> : `${game.title} (earlier game)`}{" "}
               <span className="sticker-album__count">{earned} of {game.stickers.length} stickers</span>
             </h3>
             <ul className="sticker-album__grid">

@@ -129,6 +129,8 @@ export interface GameDefinition3D<State> {
   restore?(data: unknown): State | null;
   /** False hides an action's button when it would do nothing. */
   available?(state: State, action: string): boolean;
+  /** What a touch button says right now, when its job changes with the state; otherwise the action's own label. */
+  actionLabel?(state: State, action: string): string | null;
   pad?(state: State): SpotPad | null;
   /** Short facts shown in the HUD, such as the score and whose turn it is. */
   pills?(state: State): readonly string[];

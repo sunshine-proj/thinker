@@ -1,40 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
-import { ROUTES, maglevDash, nearestMagnet } from "../../src/features/arcade-games/maglevDash";
 import { APPLIANCES, PARTIES, WORKING_MAX, dynamoDisco, loadOf, voltageOf } from "../../src/features/arcade-games/dynamoDisco";
 import { MATCHES, NO_CHARGE_RADIUS, createMatch, cycleCharge, sparkSoccer, type PlacedCharge } from "../../src/features/arcade-games/sparkSoccer";
 import { MAX_FIELD, STORMS, auroraGuardians, stormParticles } from "../../src/features/arcade-games/auroraGuardians";
 import { calculateDynamoDecayRate } from "../../src/physics/electromagnetism";
 import { DYNAMO } from "../../src/features/arcade-games/dynamoDisco";
-import { maglevDriver } from "../helpers/maglevDriver";
 
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");
-
-describe("Maglev Dash", () => {
-  it("every route is driven with no overshoots by pulling in and pushing out, braking the other way round", () => {
-    ROUTES.forEach((route, level) => {
-      const result = runArcadeLevel(maglevDash, level, maglevDriver(level), route.timeLimit + 1);
-      won(result, route.id);
-      expect(result.stars).toBe(3);
-    });
-  });
-
-  it("leaving the magnets off, or pulling all the time, gets nowhere", () => {
-    const idle = runArcadeLevel(maglevDash, 0, () => ({}), 60);
-    expect(idle.verdict.status).toBe("lost");
-    const alwaysPull = runArcadeLevel(maglevDash, 0, () => ({ held: ["pull"] }), 60);
-    expect(alwaysPull.verdict.status).toBe("lost");
-    // Pulling only traps the train in the first magnet's well: it never gains energy.
-    expect(Math.abs(alwaysPull.state.x - nearestMagnet(ROUTES[0]!.start))).toBeLessThan(0.3);
-  });
-
-  it("speeding up all the way and never braking ends in the buffers", () => {
-    const result = runArcadeLevel(maglevDash, 0, (_t, state) => ({ held: [state.x > nearestMagnet(state.x) ? "push" : "pull"] }), 60);
-    expect(result.verdict.status).toBe("lost");
-    expect(result.state.crashed || result.state.overshoots > 0).toBe(true);
-  });
-});
 
 describe("Dynamo Disco", () => {
   const driver = (level: number, target = 12) => (_t: number, state: Parameters<typeof voltageOf>[0] & { on: readonly boolean[] }) => {

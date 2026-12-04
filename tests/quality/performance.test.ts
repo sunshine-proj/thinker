@@ -3,8 +3,6 @@ import { LABS } from "../../src/features/experiments/labs";
 import { defaultLabValues } from "../../src/features/experiments/labs/labTypes";
 import { runSystem, SYSTEM_ROUNDS } from "../../src/features/games/solar-system-builder/solarSystemBuilder";
 import { runTennis, TENNIS_ROUNDS } from "../../src/features/games/tennis-physics/tennisPhysics";
-import { runFrequency, FREQUENCY_ROUNDS } from "../../src/features/games/frequency-detective/frequencyDetective";
-import { runWave, WAVE_ROUNDS } from "../../src/features/games/wave-simulator/waveSimulator";
 import { integrateOrbit } from "../../src/physics/astronomy";
 import { EARTH_GRAVITATIONAL_PARAMETER as MU, EARTH_MEAN_RADIUS as R, Vector2 } from "../../src/physics/core";
 
@@ -29,8 +27,10 @@ describe("simulation cost stays small enough for phones", () => {
   it("runs the heaviest game models well inside one second", () => {
     expect(slowest(() => runSystem(SYSTEM_ROUNDS[2]!, { star: 1, distance: 1, speed: 39.4 })), "N-body comet").toBeLessThan(500);
     expect(slowest(() => runTennis(TENNIS_ROUNDS[0]!, { angle: -6, speed: 56.7 })), "tennis drag").toBeLessThan(250);
-    expect(slowest(() => runFrequency(FREQUENCY_ROUNDS[2]!, { rate: 2048, duration: 0.6 })), "FFT").toBeLessThan(250);
-    expect(slowest(() => runWave(WAVE_ROUNDS[0]!, { speed: 12 })), "wave equation").toBeLessThan(250);
+    for (const [id, values] of [["spectrum-lab", { duration: 1.5 }], ["string-wave-lab", { speed: 12, time: 8 }]] as const) {
+      const lab = LABS.find((item) => item.id === id)!;
+      expect(slowest(() => lab.run({ ...defaultLabValues(lab), ...values })), id).toBeLessThan(250);
+    }
   });
 
   it("bounds the orbit integrator so a bad setting cannot hang the page", () => {

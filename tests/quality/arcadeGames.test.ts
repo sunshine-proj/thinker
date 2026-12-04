@@ -33,7 +33,6 @@ const liveOf = async (source: (typeof LIVE_ARCADE_SOURCES)[number]): Promise<Any
 const NO_FAILURE_STATE = new Set([
   "shadow-puppets",
   "bottle-band",
-  "slingshot-probe",
   "planet-bakery",
   "ghost-particle-maze",
   "solar-power-plant",

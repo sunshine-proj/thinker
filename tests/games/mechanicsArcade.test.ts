@@ -32,8 +32,9 @@ describe("arcade catalog for the mechanics games", () => {
       expect(findCatalogEntry(entry.id)).toMatchObject({ title: entry.title, path: entry.path });
       if (!isLiveArcadeGame(entry.id)) expect(ARCADE_TITLES[entry.id]).toBe(entry.title);
     }
-    // Tank Duel keeps its world catalog entry, so its title lives there.
-    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !isLiveArcadeGame(game.id) && game.id !== "tank-duel").map((game) => game.id).sort());
+    // Tank Duel and the three Phase 13 flagships have world catalog entries, so their titles live there.
+    const inWorldCatalog = ["tank-duel", "rocket-builder", "magnetic-pull", "space-duel"];
+    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !isLiveArcadeGame(game.id) && !inWorldCatalog.includes(game.id)).map((game) => game.id).sort());
     expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !isLiveArcadeGame(game.id) && !game.engine).map((game) => game.id).sort()).toEqual(["pulley-pals", "pumpkin-launcher", "sky-crane-stacker", "sling-toss", "spinning-top-arena"]);
   });
 });

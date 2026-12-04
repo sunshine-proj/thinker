@@ -25,10 +25,12 @@ describe("PRD §11 achievements", () => {
     expect(new Set(ACHIEVEMENTS.map((achievement) => achievement.id)).size).toBe(ACHIEVEMENTS.length);
   });
 
-  it("unlocks Space Engineer for the four spaceflight games and Wave Master for three waves games", () => {
-    const space = ["space-mission", "orbit-simulator", "moon-landing"].map((id) => done(id));
+  it("unlocks Space Engineer for the spaceflight games, old or new, and Wave Master for three waves games", () => {
+    const space = ["orbit-simulator", "rocket-builder"].map((id) => done(id));
     expect(unlockedIds({ ...base, results: space })).not.toContain("space-engineer");
-    expect(unlockedIds({ ...base, results: [...space, done("asteroid-mission")] })).toContain("space-engineer");
+    expect(unlockedIds({ ...base, results: [...space, done("space-duel")] })).toContain("space-engineer");
+    const before = ["space-mission", "orbit-simulator", "moon-landing", "asteroid-mission"].map((id) => done(id));
+    expect(unlockedIds({ ...base, results: before })).toContain("space-engineer");
     expect(unlockedIds({ ...base, results: ["sound-creator", "virtual-guitar"].map((id) => done(id)) })).not.toContain("wave-master");
     expect(unlockedIds({ ...base, results: ["sound-creator", "virtual-guitar", "echo-explorer"].map((id) => done(id)) })).toContain("wave-master");
   });
@@ -51,8 +53,10 @@ describe("PRD §11 achievements", () => {
     const runs = labs.map((lab, i): SavedExperiment => ({
       id: `r${i}`, experimentId: lab.id, experimentName: lab.title, runName: "r", parameters: {}, results: [], createdAt: "2026-11-02T10:00:00.000Z",
     }));
-    expect(unlockedIds({ ...base, experiments: runs.slice(1) })).not.toContain("lab-explorer");
-    expect(unlockedIds({ ...base, experiments: runs })).toContain("lab-explorer");
+    // Nine different experiments: as many as the lab had before converted games joined it.
+    expect(unlockedIds({ ...base, experiments: runs.slice(0, 8) })).not.toContain("lab-explorer");
+    expect(unlockedIds({ ...base, experiments: [...runs.slice(0, 8), runs[0]!] })).not.toContain("lab-explorer");
+    expect(unlockedIds({ ...base, experiments: runs.slice(0, 9) })).toContain("lab-explorer");
   });
 });
 

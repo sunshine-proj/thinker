@@ -1,7 +1,10 @@
 # Existing-game inventory (ROADMAP task 234)
 
-**Status: proposed, waiting for the product owner's approval (task 235).** Nothing listed here has been merged,
-converted or removed except Mini Golf Planet (replaced in Phase 11) and the 2D Tank Duel (replaced in Phase 12). Phase 14 starts from the approved version.
+**Status: partly applied (2026-12-03).** The request to implement Phase 14 was taken as approval to apply this proposal;
+formal sign-off (task 235) is still open. Applied: both "Done" entries, all 20 "Convert" entries, and the 14 "Merge" entries
+whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel. Not yet applied: 46 "Merge" and all 74 "Rebuild"
+entries. The tables below record the plan and the original links; applied ids are listed in
+`src/game-engine/progression/mergedGames.ts`.
 
 Outcomes follow PRD §5.8: **Rebuild** (its own 3D game), **Merge** (its mechanic and levels move into the target
 game), **Convert** (becomes an Experiment Lab experiment, keeping numeric input) and **Retire**. **No game is proposed

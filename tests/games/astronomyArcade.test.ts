@@ -43,8 +43,8 @@ const won = (result: { verdict: { status: string; message: string } }, label: st
 const DEG = Math.PI / 180;
 
 describe("arcade catalog for the astronomy games", () => {
-  it("lists the four astronomy games", () => {
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "astronomy" && !isLiveArcadeGame(game.id)).map((game) => game.id).sort()).toEqual(["black-hole-courier", "eclipse-chaser", "satellite-juggler", "star-garden"]);
+  it("lists the astronomy games made for the arcade", () => {
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "astronomy" && !isLiveArcadeGame(game.id)).map((game) => game.id).sort()).toEqual(["black-hole-courier", "eclipse-chaser", "rocket-builder", "satellite-juggler", "space-duel", "star-garden"]);
     expect(satelliteJuggler.levels).toHaveLength(10);
   });
 });

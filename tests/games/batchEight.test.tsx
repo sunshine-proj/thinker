@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { DAM_META, DAM_ROUNDS, runDam, type DamRound } from "../../src/features/games/dam-engineer/damEngineer";
-import { DamEngineerPage } from "../../src/features/games/dam-engineer/DamEngineerPage";
 import { BEST_GLIDE_RATIO, BEST_GLIDE_SPEED, FLIGHT_META, FLIGHT_ROUNDS, STALL_SPEED, runFlight, type FlightRound } from "../../src/features/games/flight-simulator/flightSimulator";
 import { FlightSimulatorPage } from "../../src/features/games/flight-simulator/FlightSimulatorPage";
 import { PIPE_META, PIPE_ROUNDS, runPipe, type PipeRound } from "../../src/features/games/pipe-puzzle/pipePuzzle";
@@ -22,7 +20,6 @@ import { BicyclePhysicsPage } from "../../src/features/games/bicycle-physics/Bic
 import { PHYSICS_WORLDS, findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { checkGuards, playThrough } from "../helpers/playthrough";
 
-const [lake, flood, uplift] = DAM_ROUNDS as [DamRound, DamRound, DamRound];
 const [takeoff, angle, glide] = FLIGHT_ROUNDS as [FlightRound, FlightRound, FlightRound];
 const [nozzle, venturi, oil] = PIPE_ROUNDS as [PipeRound, PipeRound, PipeRound];
 const [block, shell, egg] = FLOAT_ROUNDS as [FloatRound, FloatRound, FloatRound];
@@ -32,37 +29,6 @@ const [barrier, temperature, fuel] = FUSION_ROUNDS as [FusionRound, FusionRound,
 const [sun, hydrogen, reaction] = ENERGY_ROUNDS as [EnergyRound, EnergyRound, EnergyRound];
 const [identify, daughter, series] = ISOTOPE_ROUNDS as [IsotopeRound, IsotopeRound, IsotopeRound];
 const [gear, climb, aero] = BIKE_ROUNDS as [BikeRound, BikeRound, BikeRound];
-
-describe("Dam Engineer (worked by hand)", () => {
-  it("round 1: a 4.6 m dam has SF 1.5; thinner tips, much thicker wastes concrete", () => {
-    const ok = runDam(lake, { waterDepth: 10, damHeight: 10, thickness: 4.7 });
-    expect(ok.forceNewtons).toBeCloseTo(490_332, -1);
-    expect(ok.safetyFactor).toBeCloseTo(1.59, 1);
-    expect(ok.success).toBe(true);
-    expect(runDam(lake, { waterDepth: 10, damHeight: 10, thickness: 3 }).feedback).toMatch(/could tip over/);
-    expect(runDam(lake, { waterDepth: 10, damHeight: 10, thickness: 8 }).feedback).toMatch(/wasteful/);
-  });
-  it("round 2: the 14 m flood needs 6.2–6.8 m", () => {
-    expect(runDam(flood, { waterDepth: 14, damHeight: 15, thickness: 6.4 }).success).toBe(true);
-    expect(runDam(flood, { waterDepth: 14, damHeight: 15, thickness: 5 }).success).toBe(false);
-  });
-  it("round 3: uplift lowers the safety factor so the same dam is weaker", () => {
-    const withUplift = runDam(uplift, { waterDepth: 10, damHeight: 11, thickness: 5 });
-    const without = runDam({ ...uplift, kind: "lake" }, { waterDepth: 10, damHeight: 11, thickness: 5 });
-    expect(withUplift.safetyFactor).toBeLessThan(without.safetyFactor);
-    expect(runDam(uplift, { waterDepth: 10, damHeight: 11, thickness: 5.5 }).success).toBe(true);
-  });
-  it("guards and plays through", async () => {
-    checkGuards(DamEngineerPage, DAM_META, { sliders: { "Dam thickness": 3 }, prediction: 4.5, feedback: /could tip over/ });
-  });
-  it("completes", async () => {
-    await playThrough(DamEngineerPage, DAM_META, [
-      { sliders: { "Dam thickness": 4.7 }, prediction: 4.56 },
-      { sliders: { "Dam thickness": 6.4 }, prediction: 6.17 },
-      { sliders: { "Dam thickness": 5.5 }, prediction: 5.2 },
-    ]);
-  });
-});
 
 describe("Flight Simulator (worked by hand)", () => {
   it("round 1: the stall speed is 25.0 m/s so 25.5–26.5 m/s lifts off efficiently", () => {
@@ -367,8 +333,8 @@ describe("Bicycle Physics (worked by hand)", () => {
 });
 
 describe("catalog", () => {
-  it("lists all ten new games and drops them from coming soon", () => {
-    for (const id of ["dam-engineer", "flight-simulator", "pipe-puzzle", "floating-challenge", "nuclear-puzzle", "half-life-challenge", "fusion-simulator", "energy-detective", "isotope-explorer", "bicycle-physics"]) {
+  it("lists the round-based games of this batch and drops them from coming soon", () => {
+    for (const id of ["flight-simulator", "pipe-puzzle", "floating-challenge", "nuclear-puzzle", "half-life-challenge", "fusion-simulator", "energy-detective", "isotope-explorer", "bicycle-physics"]) {
       expect(findCatalogEntry(id)?.kind).toBe("game");
     }
     expect(PHYSICS_WORLDS.find((w) => w.id === "fluids")!.comingSoon).toEqual([]);

@@ -4,6 +4,8 @@ import { finishedThoughtExperiments, getBestScore } from "./achievements";
 export type ChallengeRequirement =
   | { readonly kind: "game-score"; readonly gameId: string; readonly minimumScore: number }
   | { readonly kind: "any-game" }
+  /** Win one level (numbered from 1) of a 3D game; `before` is an equivalent result in the game it replaced. */
+  | { readonly kind: "game-level"; readonly gameId: string; readonly level: number; readonly before?: { readonly gameId: string; readonly minimumScore: number } }
   | { readonly kind: "saved-experiments"; readonly count: number }
   /** A saved run of an experiment whose measurement lands within tolerance of a target (SI units). */
   | {
@@ -12,6 +14,8 @@ export type ChallengeRequirement =
       readonly measurementId: string;
       readonly target: number;
       readonly tolerance: number;
+      /** An equivalent score in a game this experiment replaced. */
+      readonly before?: { readonly gameId: string; readonly minimumScore: number };
       /** Saved parameters that must match, for example the particle. */
       readonly parameters?: Readonly<Record<string, string | number | boolean>>;
     }
@@ -97,11 +101,19 @@ export function isChallengeComplete(
     case "saved-experiments":
       return context.experiments.length >= requirement.count;
     case "experiment-measurement":
-      return context.experiments.some((experiment) => meetsMeasurement(experiment, requirement));
+      return (
+        context.experiments.some((experiment) => meetsMeasurement(experiment, requirement)) ||
+        (requirement.before !== undefined && getBestScore(context.results, requirement.before.gameId) >= requirement.before.minimumScore)
+      );
     case "thought-experiments":
       return finishedThoughtExperiments(context.predictions).size >= requirement.count;
     case "arcade-levels":
       return wonLevels(context).length >= requirement.count;
+    case "game-level":
+      return (
+        wonLevels(context).some((result) => result.gameId === `${requirement.gameId}@${requirement.level}`) ||
+        (requirement.before !== undefined && getBestScore(context.results, requirement.before.gameId) >= requirement.before.minimumScore)
+      );
   }
 }
 
@@ -144,6 +156,8 @@ export function isChallengeCompleteOnDay(
       );
     case "arcade-levels":
       return wonLevels(context).filter((result) => isOnDay(result.completedAt, dateKey)).length >= requirement.count;
+    case "game-level":
+      return wonLevels(context).some((result) => result.gameId === `${requirement.gameId}@${requirement.level}` && isOnDay(result.completedAt, dateKey));
   }
 }
 

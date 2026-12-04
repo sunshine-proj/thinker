@@ -37,11 +37,11 @@ describe("topics without an arcade game (ROADMAP 10.12)", () => {
   });
 
   it("covers the games 10.12 names; topics now taught by moved playground games are off the list", () => {
-    expect(findArcadeGap("thermal-expansion")?.games).toContain("railway-gap-engineer");
+    expect(findArcadeGap("thermal-expansion")?.games).toContain("thermal-expansion-lab");
     expect(findArcadeGap("doppler-effect")?.games).toContain("doppler-chase");
     // Moved into the arcade in task 213: Light Up the City, Solar Power Plant, Isotope Puzzle, Pirate Cargo Ship…
     for (const topic of ["ohms-law", "photoelectric-effect", "isotopes", "buoyancy", "nuclear-fusion", "relativity", "acceleration"]) expect(findArcadeGap(topic), topic).toBeUndefined();
-    expect(hubGamesForTopic("acceleration").map((game) => game.id)).toContain("maglev-dash");
+    expect(hubGamesForTopic("acceleration").map((game) => game.id)).toContain("magnetic-pull");
     expect(hubGamesForTopic("ohms-law").map((game) => game.id)).toContain("light-up-the-city");
   });
 
@@ -56,7 +56,7 @@ describe("topics without an arcade game (ROADMAP 10.12)", () => {
     await renderRoute("/games?topic=thermal-expansion");
     const note = screen.getByRole("complementary", { name: /No arcade game for thermal expansion yet/ });
     expect(within(note).getByText(/millimetres/)).toBeTruthy();
-    expect(within(note).getByRole("link", { name: "Railway Gap Engineer" }).getAttribute("href")).toBe(findCatalogEntry("railway-gap-engineer")!.path);
+    expect(within(note).getByRole("link", { name: "Thermal Expansion" }).getAttribute("href")).toBe(findCatalogEntry("thermal-expansion-lab")!.path);
     expect(screen.getByRole("status").textContent).toBe("0 games");
   });
 
