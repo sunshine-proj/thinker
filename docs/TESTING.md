@@ -39,10 +39,19 @@ npm run test:e2e            # Playwright: builds, serves and tests in Chromium (
 | 3D games | Every Mini Golf hole, snooker drill and trick, tank battlefield, rocket mission, magnet course and space arena is won by keyboard, and each game can be lost; snooker rules, billiard and artillery physics, and both computer opponents are tested; the shell runs with a stand-in view (jsdom has no WebGL) for flow, pause on hidden, fallback without 3D, axe and no typed or slider input; Three.js stays out of rules and other pages. | `tests/play3d`, `tests/quality/games3d.test.ts` |
 | Browser compatibility | The build targets Vite's `baseline-widely-available` set (Chrome and Edge 107+, Firefox 104+, Safari 16+). | `vite.config.ts` default |
 
+## 3D load time and offline play
+
+`npm run build && node tools/measure-3d.mjs` opens every 3D game on an emulated phone (390 × 844, CPU 4× slower): a first visit over 4G, a cached visit, and play with the server stopped. It fails when a game misses the 5 s or 2 s budget, cannot draw offline or throws an error. Its frame rates come from the development machine and say nothing about a phone.
+
 ## Manual checklist (needs real browsers and devices)
 
 These have **not** been run by the automated suite. Before a release, check at least the following.
 
+- [ ] **Rocket Builder, Magnetic Pull and Space Duel on a real mid-range phone** (ROADMAP tasks 258–274). Serve the build over HTTPS so that it installs and works offline. Turn on "Science view" to read the frame rate and quality level: at least 60 fps is the target, and low quality must stay at 30 or more.
+  - Rocket Builder: parts drag onto the pad without the finger hiding the target; buttons never cover the pad or rocket; launch, follow and orbit cameras are comfortable; engine sound, smoke and the darkening sky look and sound right through a two-stage flight.
+  - Magnetic Pull: hold, tap and drag are told apart reliably; field lines stay readable; later courses stay smooth with lines on.
+  - Space Duel: pull-back aiming is comfortable in portrait and landscape; the fading path is visible in sunlight; both ships stay in view.
+  - All three: sound, vibration, cosmetics, interruption (switch apps mid-level), airplane mode, and no heat or battery problem after 20 minutes.
 - [ ] **3D games on real phones:** frame rate, load time over mobile data, touch aiming, heat and battery (docs/PLAYTEST.md, Mini Golf). jsdom cannot draw 3D; after changing a scene or the 3D shell, look at it in a real browser, desktop and a 390 px phone.
 - [ ] **Screen reader:** NVDA with Firefox or Chrome on Windows, VoiceOver with Safari on macOS and iOS, TalkBack on Android. Play one round of a
       game and run one experiment; check that sliders announce their value and unit, that measurements are announced when they change

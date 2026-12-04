@@ -1,4 +1,4 @@
-import { AdditiveBlending, BoxGeometry, CircleGeometry, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, RingGeometry, SphereGeometry, Vector3 } from "three";
+import { AdditiveBlending, BoxGeometry, CircleGeometry, Color, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, RingGeometry, SphereGeometry, Vector3 } from "three";
 import { QUALITY } from "../../../game-engine/play3d/quality";
 import { createStage, disposeTree } from "../../../game-engine/play3d/three/stage";
 import type { FrameView, GameView, ViewOptions } from "../../../game-engine/play3d/types";
@@ -10,6 +10,7 @@ import { ARENA_RADIUS, FULL_HEALTH, type DuelState } from "./game";
 const AIM_DOTS = 70;
 const TRAIL_DOTS = 160;
 const STARS = 220;
+const SKY = "#070b1d";
 const PLANET_COLOURS = ["#c4633a", "#4d93e8", "#8f6fd8", "#46a86b"];
 
 /** The two ships differ in shape as well as colour: a dart and a twin-hull. */
@@ -43,7 +44,9 @@ export function createDuelView({ canvas, quality, cosmetics }: ViewOptions): Gam
   const ships = [buildShip(cosmetics["Ship paint"]?.colour ?? "#19b5b0", false), buildShip("#e0452f", true)] as const;
   const shell = new Mesh(new SphereGeometry(0.5, 12, 8), new MeshBasicMaterial({ color: "#fff2a8" }));
   const flash = new Mesh(new SphereGeometry(1, 18, 12), new MeshBasicMaterial({ color: "#ffb02e", transparent: true, opacity: 0.6, depthWrite: false }));
-  const dots = new InstancedMesh(new SphereGeometry(0.28, 6, 4), new MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85 }), AIM_DOTS);
+  const dots = new InstancedMesh(new SphereGeometry(0.28, 6, 4), new MeshBasicMaterial({ color: "#ffffff" }), AIM_DOTS);
+  const tint = new Color();
+  const night = new Color(SKY);
   const trail = new InstancedMesh(new SphereGeometry(0.18, 5, 3), new MeshBasicMaterial({ color: "#ff8fb1" }), TRAIL_DOTS);
   const aim = new Mesh(new ConeGeometry(0.5, 1.3, 8), new MeshBasicMaterial({ color: "#ffd23f" }));
   dots.frustumCulled = trail.frustumCulled = false;
@@ -57,7 +60,7 @@ export function createDuelView({ canvas, quality, cosmetics }: ViewOptions): Gam
   const build = (state: DuelState) => {
     arenaIndex = state.arena;
     const arena = arenaOf(arenaIndex);
-    stage.setLook({ sky: "#070b1d", ground: "#26294a", sun: "#fff4e0", sunStrength: 2.3, fillStrength: 0.9 }, { x: 0, y: 0 }, ARENA_RADIUS);
+    stage.setLook({ sky: SKY, ground: "#26294a", sun: "#fff4e0", sunStrength: 2.3, fillStrength: 0.9 }, { x: 0, y: 0 }, ARENA_RADIUS);
     disposeTree(scenery);
     stage.clearParticles();
     worlds = arena.bodies.map((body, i) => {
@@ -130,12 +133,15 @@ export function createDuelView({ canvas, quality, cosmetics }: ViewOptions): Gam
       const matrix = new Matrix4();
       let used = 0;
       for (let i = 1; i < frame.aimPath.length && used < AIM_DOTS; i += 1) {
-        // The predicted path fades by shrinking.
-        const size = 1 - (i / frame.aimPath.length) * 0.75;
+        // The predicted path fades away: its dots shrink and sink into the colour of the sky.
+        const far = i / frame.aimPath.length;
+        const size = 1 - far * 0.65;
+        dots.setColorAt(used, tint.set("#ffffff").lerp(night, far * 0.8));
         dots.setMatrixAt(used++, matrix.makeScale(size, size, size).setPosition(frame.aimPath[i]!.x, 0, frame.aimPath[i]!.y));
       }
       dots.count = used;
       dots.instanceMatrix.needsUpdate = true;
+      if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
       trail.visible = frame.scienceView || current.phase !== "running";
       const stride = Math.max(1, Math.ceil(current.trail.length / TRAIL_DOTS));
       let marks = 0;

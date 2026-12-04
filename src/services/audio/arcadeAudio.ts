@@ -60,7 +60,7 @@ interface Sweep {
   readonly volume?: number;
 }
 
-export type SoundEffect = "tap" | "whoosh" | "splash" | "catch" | "star" | "win" | "lose" | "bounce" | "pop";
+export type SoundEffect = "tap" | "whoosh" | "splash" | "catch" | "star" | "win" | "lose" | "bounce" | "pop" | "rumble";
 
 /** Each effect as frequency sweeps (Hz) plus an optional burst of filtered noise. */
 export const SOUND_EFFECTS: Readonly<Record<SoundEffect, { readonly sweeps: readonly Sweep[]; readonly noise?: { readonly seconds: number; readonly filterHz: number; readonly volume: number } }>> = Object.freeze({
@@ -74,6 +74,8 @@ export const SOUND_EFFECTS: Readonly<Record<SoundEffect, { readonly sweeps: read
   },
   lose: { sweeps: [{ from: 392, to: 330, seconds: 0.2, type: "triangle" }, { from: 311, to: 220, seconds: 0.35, delay: 0.2, type: "triangle" }] },
   bounce: { sweeps: [{ from: 200, to: 520, seconds: 0.12, type: "sine" }] },
+  /** A short stretch of engine noise; repeated while an engine burns. */
+  rumble: { sweeps: [{ from: 72, to: 58, seconds: 0.3, type: "sawtooth", volume: 0.2 }], noise: { seconds: 0.34, filterHz: 280, volume: 0.7 } },
   pop: { sweeps: [{ from: 600, to: 200, seconds: 0.08, type: "square", volume: 0.3 }] },
 });
 

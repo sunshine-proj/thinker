@@ -110,6 +110,77 @@ export function fieldAt(x: number, y: number, coils: readonly Coil[]): { readonl
   return { bx, by };
 }
 
+/** One pole face in the plane: +1 is a north pole (field leaves it), −1 a south pole (field enters it). */
+export interface FacePole {
+  readonly x: number;
+  readonly y: number;
+  readonly sign: 1 | -1;
+  readonly strength: number;
+}
+
+export interface FieldLine {
+  /** In the direction of the field. */
+  readonly points: readonly { readonly x: number; readonly y: number }[];
+}
+
+export const FIELD_LINE_STEP = 0.2;
+
+/** Unit vector along the summed field of the poles, each falling off as 1/r²; null where it vanishes. */
+function direction(x: number, y: number, poles: readonly FacePole[]): { readonly x: number; readonly y: number } | null {
+  let bx = 0;
+  let by = 0;
+  for (const pole of poles) {
+    const dx = x - pole.x;
+    const dy = y - pole.y;
+    const r = Math.max(Math.hypot(dx, dy), 1e-6);
+    const b = (pole.sign * pole.strength) / r ** 3;
+    bx += b * dx;
+    by += b * dy;
+  }
+  const size = Math.hypot(bx, by);
+  return size > 1e-9 ? { x: bx / size, y: by / size } : null;
+}
+
+/**
+ * Field lines among pole faces, traced by the midpoint method. Lines leave north poles along the field and are traced
+ * back from south poles; each ends on a pole, at the edge of the area or after `maxSteps`.
+ *
+ * This is a sketch of direction and polarity: each face is a single point pole and the far poles of the magnets are
+ * ignored, so it does not follow the force law above.
+ */
+export function traceFieldLines(poles: readonly FacePole[], area: { readonly width: number; readonly height: number }, perPole = 12, maxSteps = 160): readonly FieldLine[] {
+  assertPositive(area.width, "width");
+  assertPositive(area.height, "height");
+  const lines: FieldLine[] = [];
+  const north = poles.some((pole) => pole.sign === 1);
+  for (const pole of poles) {
+    if (pole.strength <= 0) continue;
+    for (let i = 0; i < perPole; i += 1) {
+      const angle = ((i + 0.5) / perPole) * Math.PI * 2;
+      let x = pole.x + MAGNET_RADIUS * Math.cos(angle);
+      let y = pole.y + MAGNET_RADIUS * Math.sin(angle);
+      const points = [{ x, y }];
+      let reached = false;
+      for (let step = 0; step < maxSteps && !reached; step += 1) {
+        const first = direction(x, y, poles);
+        if (!first) break;
+        const half = (pole.sign * FIELD_LINE_STEP) / 2;
+        const middle = direction(x + first.x * half, y + first.y * half, poles);
+        if (!middle) break;
+        x += middle.x * half * 2;
+        y += middle.y * half * 2;
+        points.push({ x, y });
+        if (poles.some((other) => other !== pole && other.sign !== pole.sign && Math.hypot(x - other.x, y - other.y) < MAGNET_RADIUS)) reached = true;
+        else if (x < 0 || x > area.width || y < 0 || y > area.height) break;
+      }
+      // A line traced back from a south pole to a north pole has already been drawn from that north pole.
+      if (pole.sign === -1 && north && reached) continue;
+      if (points.length > 1) lines.push({ points: pole.sign === 1 ? points : points.reverse() });
+    }
+  }
+  return lines;
+}
+
 export interface Rope {
   readonly x: number;
   readonly y: number;

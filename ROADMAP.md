@@ -128,26 +128,26 @@ Notes where the work differs from the plan:
 
 **Goal:** deliver the remaining three flagship games.
 
-### Status (2026-12-03)
+### Status (2026-12-04)
 
-Built: all three games and their migrations. Started while 235, 240 and 256 were still open. Open:
+Everything that can be built and checked on a development machine is done. Open, because each needs real devices, people or a release decision:
 
-- **258, 259, 261, 264, 266, 269, 272:** built and checked in headless Chromium (desktop and a phone-sized screen), but unticked until frame rate, touch feel and the rest of PRD §5.9 are confirmed on a real phone.
-- **274:** download budgets and the precache are checked automatically; frame rate and load time on a real phone are not measured.
+- **258, 259, 261, 264, 266, 269, 272:** implemented, tested and checked in headless Chromium (desktop and a phone-sized screen), but unticked until frame rate, touch feel and the rest of PRD §5.9 are confirmed on a real phone. The checklist is in [docs/TESTING.md](./docs/TESTING.md).
+- **274:** download budgets, precache, load time and offline play are checked (`node tools/measure-3d.mjs`). Frame rate on a real mid-range phone is not measured.
 - **275:** needs real players; the protocol is in [docs/PLAYTEST.md](./docs/PLAYTEST.md).
-- **276:** the descriptions in `index.html`, the manifest and the README are updated; nothing has been released.
+- **276:** prepared as 2.0.0-rc.1 with [release notes](./docs/RELEASE_NOTES.md) and updated descriptions. Nothing is tagged or deployed; the repository has no hosting configuration.
 
 Notes where the work differs from the plan:
 
 - **257:** flight is flat (two dimensions) around worlds much smaller than the real ones, so that orbit takes minutes. Limits are listed in `launch.ts` and the game's "How it works".
-- **259:** the flight camera follows the craft, "Wide view" shows the whole site, and the orbit is drawn as a map inset rather than a separate orbit camera.
+- **259:** a launch camera watches from beside the pad, a follow camera takes over above 60 m, and an orbit camera (V) shows the whole world with the path flown and the orbit ahead. High up, a small orbit map also appears beside the craft.
 - **260:** 15 missions (launch, water rocket, parachute drop and landing).
 - **263, 264:** the force model uses two softened dipoles with much stronger magnets than real ones, and only one coil is on at a time. The course is one upright plane shown in 3D.
-- **266:** field arrows show whenever a magnet is on, and for the chosen magnet in the science view.
+- **266:** field arrows show whenever a magnet is on. Field lines can be switched on (V); they sketch direction and polarity with each facing pole as a point pole, and do not follow the force law used for motion.
 - **268:** the multi-body model is in `spaceCombat.ts` rather than an extension of `nBody.ts`. Planets stand still and moons follow fixed orbits.
 - **262, 267 and the Space Duel migration:** old results are read under the new game when loaded and stored records are not rewritten; old links forward, and stickers already earned stay in the album.
 - **273:** every mission, course and arena is won by keyboard-only play in tests, and each can be lost.
-- **Measured:** 3D engine and shell 186.3 of 200 kB; Rocket Builder adds 18 kB, Magnetic Pull and Space Duel 11 kB each.
+- **Measured:** 3D engine and shell 187.1 of 200 kB; Rocket Builder adds 19 kB, Magnetic Pull and Space Duel 11 kB each. On an emulated phone (CPU 4× slower) all six 3D games were playable in 1.4–1.7 s on a first visit over 4G, in 0.4–0.6 s cached, and played with the server stopped.
 
 ### 13.1 Rocket Builder & Launcher
 

@@ -1,10 +1,10 @@
-import { AdditiveBlending, BoxGeometry, CircleGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, OctahedronGeometry, PlaneGeometry, RingGeometry, SphereGeometry, TorusGeometry, Vector3 } from "three";
+import { AdditiveBlending, BoxGeometry, Color, ConeGeometry, CylinderGeometry, DodecahedronGeometry, Fog, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, OctahedronGeometry, PlaneGeometry, SphereGeometry, TorusGeometry, Vector3 } from "three";
 import { QUALITY } from "../../../game-engine/play3d/quality";
 import { createStage, disposeTree } from "../../../game-engine/play3d/three/stage";
 import type { FrameView, GameView, ViewOptions } from "../../../game-engine/play3d/types";
 import { PARTS, createStack, downrangeOf, heightOf, massProperties, orbitOf, thrustOf, thrustToWeight, type Craft, type World } from "../../../physics/astronomy/launch";
 import { missionOf, worldOf } from "./missions";
-import { buildHeights, squeeze, trayPoint, type RocketState } from "./game";
+import { ORBIT_VIEW_HEIGHT, buildHeights, squeeze, trayPoint, type RocketState } from "./game";
 
 /** The hangar and flight scene. It only reads game states; flight is in launch.ts and waterRocket.ts. */
 const SMOKE = 90;
@@ -12,6 +12,9 @@ const DOTS = 140;
 const SKIES: Readonly<Record<string, string>> = { home: "#9fd8ff", moon: "#070b1d", mars: "#e7a77c", asteroid: "#05060f" };
 const GROUNDS: Readonly<Record<string, string>> = { home: "#4cae4f", moon: "#a9afc2", mars: "#c4633a", asteroid: "#7d7268" };
 const SPACE = new Color("#070b1d");
+const ORBIT_DOTS = 160;
+/** Seconds a dropped stage stays in sight. */
+const DEBRIS_SECONDS = 2.5;
 
 const solid = (colour: string) => new MeshLambertMaterial({ color: colour });
 
@@ -62,6 +65,64 @@ function buildRocket(parts: readonly string[], paint: string): Group {
   return group;
 }
 
+/** A picture of the whole world with the craft's path: round the world, the air, the orbit, and its high and low points. */
+function buildGlobe(size: number) {
+  const group = new Group();
+  const surface = new MeshLambertMaterial({ color: "#3f8f57", fog: false });
+  const globe = new Mesh(new SphereGeometry(size, 40, 28), surface);
+  const air = new Mesh(new SphereGeometry(1, 40, 28), new MeshBasicMaterial({ color: "#9fd8ff", transparent: true, opacity: 0.22, fog: false, depthWrite: false }));
+  const course = new InstancedMesh(new SphereGeometry(size * 0.022, 6, 4), new MeshBasicMaterial({ color: "#ffffff", fog: false }), ORBIT_DOTS);
+  course.frustumCulled = false;
+  // The craft is an arrow, the highest point of the path a ball and the lowest a diamond.
+  const here = new Mesh(new ConeGeometry(size * 0.06, size * 0.18, 8), new MeshBasicMaterial({ color: "#ffd23f", fog: false }));
+  const high = new Mesh(new SphereGeometry(size * 0.05, 10, 8), new MeshBasicMaterial({ color: "#ff8fb1", fog: false }));
+  const low = new Mesh(new OctahedronGeometry(size * 0.065), new MeshBasicMaterial({ color: "#7df0ff", fog: false }));
+  const flown = new InstancedMesh(new SphereGeometry(size * 0.016, 5, 4), new MeshBasicMaterial({ color: "#ff8a3d", fog: false }), DOTS);
+  flown.frustumCulled = false;
+  group.add(globe, air, course, flown, here, high, low);
+  const matrix = new Matrix4();
+  return {
+    group,
+    setWorld(world: World) {
+      surface.color.set(GROUNDS[world.id]!);
+      air.visible = world.airDensity > 0;
+      air.scale.setScalar(size * (1 + world.airTop / world.radius));
+    },
+    /** `trail` holds distances along the ground and heights, m. */
+    draw(world: World, craft: Craft, tilt: number, trail: readonly { readonly x: number; readonly y: number }[] = []) {
+      const scale = size / world.radius;
+      const marks = trail.slice(-DOTS);
+      marks.forEach((point, i) => {
+        // Distance along the ground is the angle round the world, measured from the pad at the top.
+        const angle = Math.PI / 2 - point.x / world.radius;
+        const r = (world.radius + point.y) * scale;
+        flown.setMatrixAt(i, matrix.makeTranslation(r * Math.cos(angle), r * Math.sin(angle), 0.1));
+      });
+      flown.count = marks.length;
+      flown.instanceMatrix.needsUpdate = true;
+      // The arrow stands just outside the craft's place, so the ground does not hide it.
+      const out = 1 + (size * 0.08) / Math.max(1, Math.hypot(craft.x, craft.y) * scale);
+      here.position.set(craft.x * scale * out, craft.y * scale * out, 0.2);
+      here.rotation.z = Math.atan2(craft.y, craft.x) - Math.PI / 2 - tilt;
+      const orbit = orbitOf(world, craft);
+      const at = (angle: number) => orbit.latus / (1 + orbit.eccentricity * Math.cos(angle - orbit.argument));
+      let used = 0;
+      for (let i = 0; i < ORBIT_DOTS; i += 1) {
+        const angle = (i / ORBIT_DOTS) * Math.PI * 2;
+        const r = at(angle);
+        if (r > world.radius && r < world.radius * 2.2) course.setMatrixAt(used++, matrix.makeTranslation(r * Math.cos(angle) * scale, r * Math.sin(angle) * scale, 0.1));
+      }
+      course.count = used;
+      course.instanceMatrix.needsUpdate = true;
+      for (const [mark, angle] of [[low, orbit.argument], [high, orbit.argument + Math.PI]] as const) {
+        const r = at(angle);
+        mark.visible = r > world.radius && r < world.radius * 2.2 && orbit.eccentricity > 0.01;
+        mark.position.set(r * Math.cos(angle) * scale, r * Math.sin(angle) * scale, 0.15);
+      }
+    },
+  };
+}
+
 export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): GameView<RocketState> {
   const paint = cosmetics["Rocket paint"]?.colour ?? "#eef0f6";
   const stage = createStage(canvas, quality, 6);
@@ -82,15 +143,13 @@ export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): G
   weightArrow.rotation.x = Math.PI;
   massMark.renderOrder = pressureMark.renderOrder = 2;
   const canopy = new Mesh(new SphereGeometry(2.2, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2.4), new MeshLambertMaterial({ color: "#ff7a1a", side: 2 }));
-  // A small map of the world and the path ahead, shown high up.
-  const map = new Group();
-  const globe = new Mesh(new CircleGeometry(3, 40), new MeshBasicMaterial({ color: "#3f8f57", fog: false }));
-  const air = new Mesh(new RingGeometry(3, 3.5, 48), new MeshBasicMaterial({ color: "#9fd8ff", transparent: true, opacity: 0.45, fog: false }));
-  const course = new InstancedMesh(new SphereGeometry(0.09, 5, 4), new MeshBasicMaterial({ color: "#ffffff", fog: false }), 120);
-  const here = new Mesh(new SphereGeometry(0.22, 8, 6), new MeshBasicMaterial({ color: "#ffd23f", fog: false }));
-  map.add(globe, air, course, here);
-  smoke.frustumCulled = path.frustumCulled = aim.frustumCulled = course.frustumCulled = false;
-  stage.scene.add(scenery, tray, holder, ghost, flame, smoke, path, aim, massMark, pressureMark, thrustArrow, weightArrow, canopy, map);
+  // A small map of the world and the path ahead, shown high up; and the large one the orbit camera looks at.
+  const map = buildGlobe(3);
+  const orbitScene = buildGlobe(8);
+  orbitScene.group.position.set(0, ORBIT_VIEW_HEIGHT, 0);
+  const debris = new Group();
+  smoke.frustumCulled = path.frustumCulled = aim.frustumCulled = false;
+  stage.scene.add(scenery, tray, holder, ghost, flame, smoke, path, aim, massMark, pressureMark, thrustArrow, weightArrow, canopy, map.group, orbitScene.group, debris);
 
   let missionIndex = -1;
   let holderKey = "";
@@ -98,6 +157,8 @@ export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): G
   let lastEvent = 0;
   let lastTime = 0;
   let puffs: { position: Vector3; age: number }[] = [];
+  let shownParts: readonly string[] = [];
+  let debrisAge = 0;
   const sky = new Color();
 
   const build = (state: RocketState) => {
@@ -109,6 +170,10 @@ export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): G
     disposeTree(tray);
     stage.clearParticles();
     puffs = [];
+    shownParts = [];
+    disposeTree(debris);
+    map.setWorld(world);
+    orbitScene.setWorld(world);
     holderKey = ghostKey = "";
     const ground = new Mesh(new PlaneGeometry(900, 300), solid(GROUNDS[world.id]!));
     ground.rotation.x = -Math.PI / 2;
@@ -164,13 +229,11 @@ export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): G
           scenery.add(item);
         }
       }
-      const star = new MeshBasicMaterial({ color: "#ffffff", fog: false });
-      for (let i = 0; i < 120; i += 1) {
-        const item = new Mesh(new SphereGeometry(0.18, 4, 3), star);
-        const high = world.airDensity === 0 ? 8 : squeeze(world.airTop);
-        item.position.set(-90 + random() * 180, high + random() * 110, -40 - random() * 20);
-        scenery.add(item);
-      }
+      const stars = new InstancedMesh(new SphereGeometry(0.18, 4, 3), new MeshBasicMaterial({ color: "#ffffff", fog: false }), 120);
+      const high = world.airDensity === 0 ? 8 : squeeze(world.airTop);
+      const matrix = new Matrix4();
+      for (let i = 0; i < 120; i += 1) stars.setMatrixAt(i, matrix.makeTranslation(-90 + random() * 180, high + random() * 110, -40 - random() * 20));
+      scenery.add(stars);
     }
   };
 
@@ -179,25 +242,6 @@ export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): G
     holderKey = key;
     disposeTree(holder);
     holder.add(buildRocket(parts, paint));
-  };
-
-  const drawMap = (world: World, craft: Craft, camera: { x: number; y: number }) => {
-    map.position.set(camera.x + 7.5, camera.y + 4, 0.5);
-    const scale = 3 / world.radius;
-    (air.geometry as RingGeometry).dispose();
-    air.geometry = new RingGeometry(3, 3 + Math.max(0.05, world.airTop * scale), 48);
-    air.visible = world.airDensity > 0;
-    here.position.set(craft.x * scale, craft.y * scale, 0.1);
-    const orbit = orbitOf(world, craft);
-    const matrix = new Matrix4();
-    let used = 0;
-    for (let i = 0; i < 120; i += 1) {
-      const angle = (i / 120) * Math.PI * 2;
-      const r = orbit.latus / (1 + orbit.eccentricity * Math.cos(angle - orbit.argument));
-      if (r > world.radius && r < world.radius * 2.2) course.setMatrixAt(used++, matrix.makeTranslation(r * Math.cos(angle) * scale, r * Math.sin(angle) * scale, 0.05));
-    }
-    course.count = used;
-    course.instanceMatrix.needsUpdate = true;
   };
 
   return {
@@ -219,7 +263,10 @@ export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): G
       ghost.visible = hangar && current.drag !== null;
       flame.visible = false;
       canopy.visible = false;
-      map.visible = false;
+      map.group.visible = false;
+      const orbiting = current.orbitView && (mission.kind === "launch" || mission.kind === "lander") && !hangar;
+      orbitScene.group.visible = orbiting;
+      scenery.visible = !orbiting;
       let x = 0;
       let y = 0;
       let angle = 0;
@@ -283,17 +330,35 @@ export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): G
         canopy.visible = craft.chute && current.phase !== "done" && world.airDensity > 0;
         canopy.position.set(x, y + massProperties(craft.stack).length + 2, 0);
         canopy.scale.setScalar(1.1);
-        if (mission.kind === "launch" && (heightOf(world, craft) > 4000 || frame.scienceView)) {
-          map.visible = true;
-          drawMap(world, craft, { x, y });
+        // A dropped stage is left behind, tumbling. This is only a picture; the flight model forgets it.
+        if (craft.stack.parts.length < shownParts.length && !frame.reducedMotion) {
+          disposeTree(debris);
+          debris.add(buildRocket(shownParts.slice(0, shownParts.length - craft.stack.parts.length), paint));
+          debris.position.set(x, y - 1.5, -0.6);
+          debris.rotation.z = angle;
+          debrisAge = 0;
+        }
+        shownParts = craft.stack.parts;
+        if (orbiting) orbitScene.draw(world, craft, craft.tilt, current.trail);
+        else if (mission.kind === "launch" && (heightOf(world, craft) > 4000 || frame.scienceView)) {
+          map.group.visible = true;
+          map.group.position.set(x + 7.5, y + 4, 0.5);
+          map.draw(world, craft, craft.tilt);
         }
         // The sky darkens as the air runs out.
-        if (world.airDensity > 0 && stage.scene.background instanceof Color) {
-          const thin = Math.min(1, Math.max(0, heightOf(world, craft)) / world.airTop);
+        if ((world.airDensity > 0 || orbiting) && stage.scene.background instanceof Color) {
+          const thin = orbiting ? 1 : Math.min(1, Math.max(0, heightOf(world, craft)) / world.airTop);
           sky.set(SKIES[world.id]!).lerp(SPACE, thin ** 0.6);
           (stage.scene.background as Color).copy(sky);
           if (stage.scene.fog instanceof Fog) stage.scene.fog.color.copy(sky);
         }
+      }
+      if (debris.children.length) {
+        debrisAge += dt;
+        debris.position.y -= (1 + 6 * debrisAge) * dt;
+        debris.position.x -= 1.2 * dt;
+        debris.rotation.z += 1.8 * dt;
+        if (debrisAge > DEBRIS_SECONDS) disposeTree(debris);
       }
       holder.position.set(hangar ? 0 : x, hangar ? 0 : y, 0);
       holder.rotation.z = hangar ? 0 : angle;
@@ -317,7 +382,10 @@ export function createRocketView({ canvas, quality, cosmetics }: ViewOptions): G
       });
       smoke.count = puffs.length;
       smoke.instanceMatrix.needsUpdate = true;
-      const trail = hangar || !(frame.scienceView || current.phase === "done" || mission.kind === "water") ? [] : current.trail;
+      if (orbiting) holder.visible = canopy.visible = flame.visible = false;
+      debris.visible = !orbiting;
+      smoke.visible = !orbiting;
+      const trail = hangar || orbiting || !(frame.scienceView || current.phase === "done" || mission.kind === "water") ? [] : current.trail;
       trail.slice(-DOTS).forEach((point, i) => path.setMatrixAt(i, matrix.makeTranslation(squeeze(point.x), squeeze(point.y), -0.3)));
       path.count = Math.min(DOTS, trail.length);
       path.instanceMatrix.needsUpdate = true;

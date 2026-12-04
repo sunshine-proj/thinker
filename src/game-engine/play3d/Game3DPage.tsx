@@ -128,6 +128,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
   const touchesRef = useRef(new Map<number, { x: number; y: number }>());
   const gestureIdRef = useRef(0);
   const soundRef = useRef(0);
+  const fpsRef = useRef<HTMLElement>(null);
   const replayStartRef = useRef<number | null>(null);
   const recordedRef = useRef<string | null>(null);
   const [recorder] = useState(() => createReplayRecorder<State>());
@@ -202,6 +203,8 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
     canvas.addEventListener("webglcontextrestored", onRestored);
 
     let frame = 0;
+    let counted = 0;
+    let countedSince: number | null = null;
     let previousTime: number | null = null;
     let animation = 0;
     let shownLevel = -1;
@@ -217,6 +220,14 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
       if (!now3d.reducedMotion) animation += dt;
       const quality = now3d.settings.quality === "auto" ? (running ? autoQuality.frame(now) : autoQuality.level) : now3d.settings.quality;
       view.setQuality(quality);
+      // The science view reports the measured frame rate, so it can be checked on a real device.
+      countedSince ??= now;
+      counted += 1;
+      if (now - countedSince >= 1000) {
+        if (fpsRef.current) fpsRef.current.textContent = `${Math.round((counted * 1000) / (now - countedSince))} fps · ${quality} quality`;
+        counted = 0;
+        countedSince = now;
+      }
 
       let { previous, current: state } = current.state;
       let alpha = engine.getInterpolationAlpha();
@@ -649,6 +660,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
                 {definition.scienceView(game, level).map((item) => (
                   <div key={item.label}><dt>{item.label}</dt><dd>{item.value}</dd></div>
                 ))}
+                <div><dt>Frame rate</dt><dd ref={fpsRef}>measuring…</dd></div>
               </dl>
             </aside>
           )}

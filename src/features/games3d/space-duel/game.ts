@@ -429,7 +429,8 @@ export const spaceDuel: GameDefinition3D<DuelState> = {
       { label: "Clock", value: `${state.clock.toFixed(1)} s` },
     ];
   },
-  worthReplaying: (state) => state.match === null && state.winner === 0,
+  // Lost levels replay the last shot too, to show what went wrong.
+  worthReplaying: (state) => state.match === null && state.shots > 0 && duelVerdict(state).status !== "playing",
   replayKey: (state) => state.shots,
   checkpoint: (state) => (state.phase === "aim" ? state.turns : state.turns - 1),
   restore: restoreDuel,

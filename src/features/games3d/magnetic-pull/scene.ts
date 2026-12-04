@@ -1,13 +1,16 @@
-import { BoxGeometry, ConeGeometry, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, SphereGeometry, TorusGeometry, Vector3 } from "three";
+import { BoxGeometry, BufferAttribute, BufferGeometry, ConeGeometry, DynamicDrawUsage, LineBasicMaterial, LineSegments, CylinderGeometry, Group, InstancedMesh, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry, SphereGeometry, TorusGeometry, Vector3 } from "three";
 import { createStage, disposeTree } from "../../../game-engine/play3d/three/stage";
 import type { FrameView, GameView, ViewOptions } from "../../../game-engine/play3d/types";
-import { BALL_RADIUS, MAGNET_RADIUS, fieldAt } from "../../../physics/electromagnetism/magneticPull";
+import { BALL_RADIUS, MAGNET_RADIUS, fieldAt, traceFieldLines } from "../../../physics/electromagnetism/magneticPull";
 import { HEIGHT, WIDTH, courseOf } from "./courses";
-import { activeCoils, type PullState } from "./game";
+import { activeCoils, fieldPoles, type PullState } from "./game";
 
 /** The course scene. It only reads game states; forces and motion are in magneticPull.ts. */
 const FIELD_DOTS = 14 * 24;
 const TRAIL_DOTS = 120;
+/** Room for two poles' lines: 24 lines of up to 160 pieces. */
+const LINE_PIECES = 24 * 160;
+const LINE_ARROWS = 24;
 const NORTH = "#e0452f";
 const SOUTH = "#2f6fe0";
 
@@ -50,8 +53,11 @@ export function createPullView({ canvas, quality, cosmetics }: ViewOptions): Gam
   const string = new Mesh(new CylinderGeometry(0.04, 0.04, 1, 6), new MeshBasicMaterial({ color: "#f4f1e8" }));
   const field = new InstancedMesh(new ConeGeometry(0.07, 0.36, 5), new MeshBasicMaterial({ color: "#7df0ff", transparent: true, opacity: 0.8 }), FIELD_DOTS);
   const trail = new InstancedMesh(new SphereGeometry(0.08, 5, 4), new MeshBasicMaterial({ color: "#ffd23f" }), TRAIL_DOTS);
-  field.frustumCulled = trail.frustumCulled = false;
-  stage.scene.add(scenery, ball, string, field, trail);
+  const linePositions = new BufferAttribute(new Float32Array(LINE_PIECES * 6), 3).setUsage(DynamicDrawUsage);
+  const lines = new LineSegments(new BufferGeometry().setAttribute("position", linePositions), new LineBasicMaterial({ color: "#7df0ff", transparent: true, opacity: 0.9 }));
+  const heads = new InstancedMesh(new ConeGeometry(0.13, 0.34, 6), new MeshBasicMaterial({ color: "#ffffff" }), LINE_ARROWS);
+  field.frustumCulled = trail.frustumCulled = lines.frustumCulled = heads.frustumCulled = false;
+  stage.scene.add(scenery, ball, string, field, trail, lines, heads);
 
   let courseIndex = -1;
   let magnets: ReturnType<typeof buildMagnet>[] = [];
@@ -150,7 +156,7 @@ export function createPullView({ canvas, quality, cosmetics }: ViewOptions): Gam
         ring.rotation.y = frame.reducedMotion ? 0.3 : frame.time * 1.5;
       });
       // Field arrows show the live field, or the chosen magnet's field in the science view.
-      const coils = current.on >= 0 ? activeCoils(current) : frame.scienceView ? [current.magnets[current.selected]!] : [];
+      const coils = current.fieldLines ? [] : current.on >= 0 ? activeCoils(current) : frame.scienceView ? [current.magnets[current.selected]!] : [];
       const matrix = new Matrix4();
       const turn = new Matrix4();
       let used = 0;
@@ -169,6 +175,26 @@ export function createPullView({ canvas, quality, cosmetics }: ViewOptions): Gam
       }
       field.count = used;
       field.instanceMatrix.needsUpdate = true;
+      let pieces = 0;
+      let arrows = 0;
+      if (current.fieldLines) {
+        for (const line of traceFieldLines(fieldPoles(current), { width: WIDTH, height: HEIGHT })) {
+          for (let i = 1; i < line.points.length && pieces < LINE_PIECES; i += 1) {
+            linePositions.setXYZ(pieces * 2, line.points[i - 1]!.x, line.points[i - 1]!.y, -0.6);
+            linePositions.setXYZ(pieces * 2 + 1, line.points[i]!.x, line.points[i]!.y, -0.6);
+            pieces += 1;
+          }
+          // An arrowhead part of the way along each line shows which way the field points.
+          const at = Math.min(line.points.length - 1, 8);
+          const from = line.points[at - 1]!;
+          const to = line.points[at]!;
+          if (arrows < LINE_ARROWS) heads.setMatrixAt(arrows++, matrix.makeTranslation(to.x, to.y, -0.6).multiply(turn.makeRotationZ(Math.atan2(to.y - from.y, to.x - from.x) - Math.PI / 2)));
+        }
+      }
+      lines.geometry.setDrawRange(0, pieces * 2);
+      linePositions.needsUpdate = true;
+      heads.count = arrows;
+      heads.instanceMatrix.needsUpdate = true;
       const shown = frame.scienceView || current.status !== "playing" ? current.trail : [];
       shown.slice(0, TRAIL_DOTS).forEach((point, i) => trail.setMatrixAt(i, matrix.makeTranslation(point.x, point.y, -0.3)));
       trail.count = Math.min(TRAIL_DOTS, shown.length);

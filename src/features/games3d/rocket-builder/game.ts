@@ -21,6 +21,7 @@ import {
   stepCraft,
   thrustOf,
   thrustToWeight,
+  type World,
   type Craft,
 } from "../../../physics/astronomy/launch";
 import { ATMOSPHERIC_PRESSURE } from "../../../physics/core";
@@ -44,6 +45,12 @@ export const SAFE_SPEED_LEGS = 8;
 export const SAFE_SPEED_CHUTE = 12;
 export const SAFE_LEAN = (25 * Math.PI) / 180;
 export const TIME_LIMIT = 3000;
+/** Seconds between the pieces of engine noise. */
+export const RUMBLE_EVERY = 0.28;
+/** Below this height (m) the launch camera watches from beside the pad. */
+export const LAUNCH_CAMERA_HEIGHT = 60;
+/** Where the orbit camera looks: the scene draws the whole world there. */
+export const ORBIT_VIEW_HEIGHT = 300;
 /** The tray of parts in the hangar, and where the stack stands. */
 export const TRAY_X = -5;
 export const TRAY_STEP = 1.5;
@@ -94,6 +101,10 @@ export interface RocketState {
   readonly throttle: number;
   readonly wanted: number;
   readonly warp: number;
+  /** True while the orbit camera is chosen instead of the camera that follows the craft. */
+  readonly orbitView: boolean;
+  /** Seconds the engine has burned, which paces its sound. */
+  readonly burn: number;
   readonly clock: number;
   readonly best: number;
   /** True once the climb target of a "recover" mission has been reached. */
@@ -122,6 +133,8 @@ export function createRocket(level: number): RocketState {
     throttle: 0,
     wanted: 0,
     warp: 0,
+    orbitView: false,
+    burn: 0,
     clock: 0,
     best: mission.kind === "lander" ? mission.height : mission.kind === "drop" ? mission.height : 0,
     climbed: false,
@@ -187,6 +200,14 @@ export function buildSummary(parts: readonly string[]): string {
   if (problem) return problem;
   const stack = createStack(parts);
   return `Ready: thrust is ${thrustToWeight(stack, worldOf(MISSIONS[0]!)).toFixed(1)} times the weight, ${isStable(massProperties(stack)) ? "stable" : "unstable in air"}.`;
+}
+
+/** The hangar's thrust and balance cues in words, matching the arrows and markers in the scene. */
+export function balanceCues(parts: readonly string[], world: World): readonly string[] {
+  if (parts.length === 0) return [];
+  const stack = createStack(parts);
+  const lift = activeEngine(stack) && stageFuel(stack) > 0 ? `Thrust ${thrustToWeight(stack, world).toFixed(1)}× weight` : "No thrust yet";
+  return [lift, isStable(massProperties(stack)) ? "● mass above ◆ air: stable" : "◆ air above ● mass: may tumble"];
 }
 
 export function toPad(state: RocketState): RocketState {
@@ -283,6 +304,14 @@ function judge(state: RocketState, mission: Mission, craft: Craft): RocketState 
   return next;
 }
 
+/** Adds engine noise while the engine burns; louder with more throttle. */
+function engineSound(state: RocketState, dt: number): RocketState {
+  if (state.phase !== "flight" || state.throttle === 0 || stageFuel(state.craft!.stack) <= 0) return state;
+  const burn = state.burn + dt;
+  const due = state.burn === 0 || Math.floor(burn / RUMBLE_EVERY) > Math.floor(state.burn / RUMBLE_EVERY);
+  return { ...state, burn, events: due ? sound(state.events, "rumble", 0.35 + 0.5 * state.throttle) : state.events };
+}
+
 function flightStep(state: RocketState, input: Input3D, dt: number): RocketState {
   const mission = missionOf(state.mission);
   const world = worldOf(mission);
@@ -343,7 +372,7 @@ function flightStep(state: RocketState, input: Input3D, dt: number): RocketState
     if (hadFuel && stageFuel(next.craft!.stack) <= 0) next = say(next, stageEnd(next.craft!.stack) < next.craft!.stack.parts.length ? "Tank empty. Press Stage!" : "Out of propellant.", "bounce");
     if (Math.floor(clock * 2) > Math.floor(state.clock * 2) && i === 0) next = { ...next, trail: [...next.trail, { x: downrangeOf(world, next.craft!), y: height }].slice(-200) };
   }
-  return next;
+  return engineSound(next, dt);
 }
 
 // ---------- the bottle rocket ----------
@@ -448,7 +477,8 @@ export function stepRocket(state: RocketState, input: Input3D, dt: number): Rock
   const mission = missionOf(state.mission);
   if (mission.kind === "water") return bottleStep(state, mission, input, dt);
   if (mission.kind === "drop") return dropStep(state, mission, input, dt);
-  return flightStep(state, input, dt);
+  const viewed = input.pressed.has("view") ? say({ ...state, orbitView: !state.orbitView }, state.orbitView ? "Following the craft." : "Orbit camera: the whole world and your path.") : state;
+  return flightStep(viewed, input, dt);
 }
 
 export function rocketStars(state: RocketState): 1 | 2 | 3 {
@@ -504,7 +534,7 @@ export const rocketBuilder: GameDefinition3D<RocketState> = {
   worldId: "astronomy",
   host: "nova",
   music: "space",
-  howToPlay: "In the hangar drag parts onto the pad (or choose with Left and Right and fit with Up; Down removes). Press Enter to go. In flight Up and Down set the throttle, hold A and D to lean, Space drops a stage, G opens the parachute, W speeds up time.",
+  howToPlay: "In the hangar drag parts onto the pad (or choose with Left and Right and fit with Up; Down removes). Press Enter to go. In flight Up and Down set the throttle, hold A and D to lean, Space drops a stage, G opens the parachute, W speeds up time, V switches to the orbit camera.",
   levels: MISSIONS.map((mission) => ({ id: mission.id, title: mission.title, goal: mission.goal })),
   actions: [
     { id: "left", label: "◀ Choose", keys: ["ArrowLeft"], touchButton: true },
@@ -520,6 +550,7 @@ export const rocketBuilder: GameDefinition3D<RocketState> = {
     { id: "stage", label: "Stage", keys: [" "], touchButton: true },
     { id: "chute", label: "Parachute", keys: ["g", "G"], touchButton: true },
     { id: "warp", label: "Time ×", keys: ["w", "W"], touchButton: true },
+    { id: "view", label: "Orbit view", keys: ["v", "V"], touchButton: true },
     { id: "go", label: "Go!", keys: ["Enter"], touchButton: true },
   ],
   available: (state, action) => {
@@ -531,13 +562,14 @@ export const rocketBuilder: GameDefinition3D<RocketState> = {
     if (action === "stage") return state.phase === "flight" && stageCount(state.craft!.stack.parts) > 1;
     if (action === "chute") return state.craft!.stack.parts.includes("chute") && !state.craft!.chute;
     if (action === "go") return state.phase === "ready";
-    return ["up", "down", "full", "steer-left", "steer-right", "upright", "warp"].includes(action);
+    return ["up", "down", "full", "steer-left", "steer-right", "upright", "warp", "view"].includes(action);
   },
   actionLabel: (state, action) => {
     const mission = missionOf(state.mission);
     if (state.phase === "hangar") return action === "up" ? "▲ Add part" : action === "down" ? "▼ Remove" : null;
     if (mission.kind === "water") return ({ left: "◀ Steeper", right: "Flatter ▶", up: "▲ Pump", down: "▼ Let air out" } as Record<string, string>)[action] ?? null;
     if (mission.kind === "drop") return null;
+    if (action === "view") return state.orbitView ? "Follow view" : "Orbit view";
     return action === "up" ? "▲ Throttle" : action === "down" ? "▼ Throttle" : null;
   },
   timing: { fixedTimeStepSeconds: FIXED_STEP },
@@ -552,7 +584,7 @@ export const rocketBuilder: GameDefinition3D<RocketState> = {
   },
   pills: (state) => {
     const mission = missionOf(state.mission);
-    if (state.phase === "hangar" && mission.kind === "launch") return [`Chosen: ${PARTS[mission.parts[state.choice]!]!.name}`, `${state.build.length} of ${mission.maxParts} parts`];
+    if (state.phase === "hangar" && mission.kind === "launch") return [`Chosen: ${PARTS[mission.parts[state.choice]!]!.name}`, `${state.build.length} of ${mission.maxParts} parts`, ...balanceCues(state.build, worldOf(mission))];
     if (mission.kind === "water") return [`Pad ${mission.pad.at} m`, `${state.bottle!.water.toFixed(1)} L water · ${state.bottle!.pumps} pumps · ${state.bottle!.angle}°`, `${state.bottle!.left} bottles`];
     if (mission.kind === "drop") return [`Pad ${(mission.pad.at - state.drop!.x).toFixed(0)} m ahead · wind ${mission.wind} m/s`, `Height ${state.drop!.y.toFixed(0)} m · falling ${Math.abs(state.drop!.vy).toFixed(0)} m/s`, `${CANOPIES[state.drop!.canopy]!.name} ${state.drop!.open ? "open" : "packed"}`];
     const view = flightView(state)!;
@@ -584,7 +616,12 @@ export const rocketBuilder: GameDefinition3D<RocketState> = {
     }
     if (mission.kind === "drop") return { ...side, target: { x: squeeze(state.drop!.x), y: 0, height: Math.max(5, squeeze(state.drop!.y)) }, range: 9, moving: state.phase === "flight" };
     const world = worldOf(mission);
-    return { ...side, target: { x: squeeze(downrangeOf(world, state.craft!)), y: 0, height: squeeze(heightOf(world, state.craft!)) + 2 }, range: 6.5, moving: state.phase === "flight" };
+    if (state.orbitView) return { ...side, target: { x: 0, y: 0, height: ORBIT_VIEW_HEIGHT }, pitch: 0.05, range: 12.5, moving: false };
+    const x = squeeze(downrangeOf(world, state.craft!));
+    const height = heightOf(world, state.craft!);
+    // The launch camera stands beside the pad at a slant; once clear of it the camera follows side-on.
+    if (mission.kind === "launch" && height < LAUNCH_CAMERA_HEIGHT) return { target: { x, y: 0, height: squeeze(height) + 3 }, heading: -Math.PI / 2 + 0.55, pitch: 0.03, range: 5, moving: state.phase === "flight" };
+    return { ...side, target: { x, y: 0, height: squeeze(height) + 2 }, range: 6.5, moving: state.phase === "flight" };
   },
   framing: (level) => {
     const mission = missionOf(level);

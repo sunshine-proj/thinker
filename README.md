@@ -25,6 +25,7 @@ npm run verify:pwa   # after a build: checks manifest, icons, service worker and
 npm run verify:performance   # after a build: size budgets (first visit, each 2D game, the 3D engine and shell, each 3D game)
 npm run verify:games   # every arcade level won with the keyboard alone, every arcade game can be lost
 npm run test:e2e   # Playwright end-to-end tests (run `npx playwright install chromium` once)
+node tools/measure-3d.mjs      # after a build: load time and offline play of every 3D game on an emulated phone
 node tools/measure-frames.mjs   # with `npx vite preview --port 4317` running: frame rates of every arcade game on an emulated mid-range phone
 ```
 

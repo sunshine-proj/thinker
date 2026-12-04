@@ -1,6 +1,6 @@
 import { POINTER_DOWN, POINTER_UP } from "../../../game-engine/arcade/arcadeTypes";
 import type { GameDefinition3D, Input3D, PlanPoint, Sound3D } from "../../../game-engine/play3d/types";
-import { BALL_RADIUS, forceSign, magneticForce, stepCoilHeat, stepMagneticBody, type Body2, type Coil, type Pole } from "../../../physics/electromagnetism/magneticPull";
+import { BALL_RADIUS, forceSign, magneticForce, stepCoilHeat, stepMagneticBody, type Body2, type Coil, type FacePole, type Pole } from "../../../physics/electromagnetism/magneticPull";
 import { COURSES, HEIGHT, WIDTH, courseOf, type Course } from "./courses";
 
 /**
@@ -33,6 +33,8 @@ export interface PullState {
   readonly ball: Body2;
   readonly magnets: readonly MagnetState[];
   readonly selected: number;
+  /** True while field lines are drawn. */
+  readonly fieldLines: boolean;
   /** Index of the magnet that is on, or -1. */
   readonly on: number;
   readonly released: boolean;
@@ -57,6 +59,7 @@ export function createPull(level: number): PullState {
     ball: { x: course.start.x, y: course.start.y, vx: course.start.vx ?? 0, vy: 0 },
     magnets: course.magnets.map((magnet) => ({ x: magnet.x, y: magnet.y, pole: magnet.pole, current: magnet.current ?? 1, mobile: magnet.mobile ?? null, heat: 0, cutOut: false })),
     selected: 0,
+    fieldLines: false,
     on: -1,
     released: false,
     clock: 0,
@@ -151,6 +154,17 @@ function control(state: PullState, input: Input3D, dt: number): PullState {
   return { ...state, selected, magnets, press, released, on, events, message };
 }
 
+/** The pole faces whose field lines are drawn: the live magnet (or the chosen one), and what it faces on the ball. */
+export function fieldPoles(state: Pick<PullState, "magnets" | "on" | "selected" | "ball" | "course">): readonly FacePole[] {
+  const magnet = state.magnets[state.on >= 0 ? state.on : state.selected]!;
+  const coil: FacePole = { x: magnet.x, y: magnet.y, sign: magnet.pole === "N" ? 1 : -1, strength: magnet.current };
+  const material = courseOf(state.course).material;
+  if (material === "aluminium") return [coil];
+  // A magnet ball shows its north pole; steel is magnetised so that the face towards the coil is the opposite pole.
+  const sign = material === "magnet" ? 1 : (-coil.sign as 1 | -1);
+  return [coil, { x: state.ball.x, y: state.ball.y, sign, strength: magnet.current / 2 }];
+}
+
 export const activeCoils = (state: Pick<PullState, "magnets" | "on">): readonly Coil[] => (state.on >= 0 ? [state.magnets[state.on]!] : []);
 
 function lose(state: PullState, message: string): PullState {
@@ -196,7 +210,7 @@ function physics(state: PullState, course: Course, dt: number): PullState {
 
 export function stepPull(state: PullState, input: Input3D, dt: number): PullState {
   if (state.status !== "playing") return state;
-  const controlled = control(state, input, dt);
+  const controlled = control(input.pressed.has("field") ? { ...state, fieldLines: !state.fieldLines } : state, input, dt);
   return physics(controlled, courseOf(state.course), dt * PLAYBACK);
 }
 
@@ -214,7 +228,7 @@ export const magneticPull: GameDefinition3D<PullState> = {
   worldId: "electromagnetism",
   host: "pip",
   music: "night",
-  howToPlay: "Press and hold a magnet to switch it on; tap it to switch its pole; drag magnets marked with arrows. Keys: 1 to 6 or Left and Right choose a magnet, hold Space to switch it on, F switches its pole, I J K L move a movable magnet, Enter lets the ball go.",
+  howToPlay: "Press and hold a magnet to switch it on; tap it to switch its pole; drag magnets marked with arrows. Keys: 1 to 6 or Left and Right choose a magnet, hold Space to switch it on, F switches its pole, I J K L move a movable magnet, Enter lets the ball go, V shows field lines.",
   levels: COURSES.map((course) => ({ id: course.id, title: course.title, goal: course.goal })),
   actions: [
     { id: "previous", label: "◀ Magnet", keys: ["ArrowLeft", "a", "A"], touchButton: true },
@@ -222,12 +236,14 @@ export const magneticPull: GameDefinition3D<PullState> = {
     { id: "flip", label: "Switch pole", keys: ["f", "F"], touchButton: true },
     { id: "energise", label: "Hold: power", keys: [" "], hold: true, touchButton: true },
     { id: "release", label: "Let go", keys: ["Enter"], touchButton: true },
+    { id: "field", label: "Field lines", keys: ["v", "V"], touchButton: true },
     { id: "move-left", label: "← Move", keys: ["j", "J"], hold: true, touchButton: true },
     { id: "move-right", label: "→ Move", keys: ["l", "L"], hold: true, touchButton: true },
     { id: "move-up", label: "↑ Move", keys: ["i", "I"], hold: true, touchButton: true },
     { id: "move-down", label: "↓ Move", keys: ["k", "K"], hold: true, touchButton: true },
     ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `magnet-${n}`, label: `Magnet ${n}`, keys: [`${n}`] })),
   ],
+  actionLabel: (state, action) => (action === "field" ? (state.fieldLines ? "Hide lines" : "Field lines") : null),
   available: (state, action) => (action.startsWith("move-") ? canMove(state, state.selected) : action === "release" ? !state.released : action === "previous" || action === "next" ? state.magnets.length > 1 : true),
   timing: { fixedTimeStepSeconds: FIXED_STEP },
   create: createPull,
@@ -278,7 +294,8 @@ export const magneticPull: GameDefinition3D<PullState> = {
       { label: "Momentum", value: `${(course.mass * Math.hypot(state.ball.vx, state.ball.vy)).toFixed(2)} kg·m/s` },
     ];
   },
-  worthReplaying: (state) => state.status === "won",
+  // Losses replay too: watching again shows where the ball went wrong.
+  worthReplaying: (state) => state.status !== "playing" && state.released,
   replayKey: (state) => (state.released ? 1 : 0),
   science: {
     idea: "An electromagnet is only a magnet while current flows. Opposite poles pull and like poles push; unmagnetised steel is pulled by either. The force grows very quickly as things get closer. Once you switch off, momentum keeps the ball going and gravity bends its path.",
@@ -294,7 +311,7 @@ export const magneticPull: GameDefinition3D<PullState> = {
         { label: "Ball material", value: course.material === "magnet" ? "permanent magnet" : course.material },
       ];
     },
-    assumptions: "The course is flat and upright; its depth is scenery. Each magnet and the ball act as two small dipoles with a softened force, only one coil is on at a time, current switches instantly, the ball cannot turn its poles away, and rolling, air and bounce losses are single numbers. The magnets are far stronger than kitchen magnets, and the course plays in slow motion.",
+    assumptions: "The course is flat and upright; its depth is scenery. Each magnet and the ball act as two small dipoles with a softened force, only one coil is on at a time, current switches instantly, the ball cannot turn its poles away, and rolling, air and bounce losses are single numbers. The magnets are far stronger than kitchen magnets, and the course plays in slow motion. Field lines are a sketch of direction and polarity: each facing pole is drawn as a single point pole, so their spacing does not follow the force used for motion.",
   },
   cosmetics: [
     { id: "red", group: "Ball", title: "Cherry", stars: 0, colour: "#e0452f" },
