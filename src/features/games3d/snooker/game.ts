@@ -20,7 +20,7 @@ import {
   type Ball,
   type TableEvent,
 } from "../../../physics/mechanics/billiards";
-import { SNOOKER_LEVELS, levelBalls, snookerLevelOf } from "./levels";
+import { SNOOKER_LEVELS, levelBalls, snookerLevelOf, targetBalls } from "./levels";
 import { BAULK_X, CUE, ballName, ballValue, ballsOn, describeOn, frameBalls, judgeShot, makeOffenderPlay, newFrame, placeInD, shotFacts, type Frame } from "./rules";
 
 /**
@@ -90,12 +90,12 @@ export function defaultAim(balls: readonly Ball[], targets: readonly number[]): 
   return nearest ? towards(cue, nearest) : 0;
 }
 
-const targetsOf = (state: Pick<SnookerState, "frame" | "balls">, level: number): readonly number[] => (state.frame ? ballsOn(state.frame.on, state.balls) : snookerLevelOf(level).pot);
+const targetsOf = (state: Pick<SnookerState, "frame" | "balls">, level: number): readonly number[] => (state.frame ? ballsOn(state.frame.on, state.balls) : targetBalls(snookerLevelOf(level)));
 
 export function createSnooker(level: number, match?: MatchSetup): SnookerState {
   const frame = match ? newFrame(0) : null;
   const balls = match ? frameBalls(match.arena === 1 ? 15 : 6) : levelBalls(level);
-  const angle = match ? 0.16 : defaultAim(balls, snookerLevelOf(level).pot);
+  const angle = match ? 0.16 : defaultAim(balls, targetBalls(snookerLevelOf(level)));
   return {
     match: match ?? null,
     frame,
@@ -323,20 +323,23 @@ function judgeLevel(state: SnookerState, balls: readonly Ball[], history: readon
     if (event.kind === "cushion" && event.a === CUE) cushions += 1;
   }
   const down = spec.pot.filter((id) => balls.find((ball) => ball.id === id)!.potted);
-  const finishes = down.length === spec.pot.length;
   const cue = cueBall(balls);
+  const parked = spec.park ? balls.find((ball) => ball.id === spec.park!.ball)! : null;
+  const onSpot = !spec.park || (!parked!.potted && Math.hypot(parked!.x - spec.park.x, parked!.y - spec.park.y) <= spec.park.radius);
+  const finishes = down.length === spec.pot.length && onSpot;
   let problem: string | null = null;
   if (cueIn) problem = "The cue ball went in.";
   else if (spec.cueOffCushions && facts.potted.length > 0 && history.some((event) => event.kind === "cushion" && event.a === CUE)) problem = "The cue ball touched a cushion.";
   else if (facts.potted.length > 0 && spec.cushionsFirst && cushions < spec.cushionsFirst) problem = `The cue ball must touch ${spec.cushionsFirst} cushion${spec.cushionsFirst > 1 ? "s" : ""} first.`;
   else if (spec.together && facts.potted.length > 0 && !finishes) problem = "Both balls must go down in the same shot.";
+  else if (spec.park && !onSpot) problem = parked!.potted ? `The ${ballName(spec.park.ball)} went in.` : `The ${ballName(spec.park.ball)} stopped outside the ring: ${parked!.x > spec.park.x ? "too much" : "too little"} momentum.`;
   else if (finishes && spec.leave && Math.hypot(cue.x - spec.leave.x, cue.y - spec.leave.y) > spec.leave.radius) problem = "Potted, but the cue ball missed the ring.";
   const failed = problem !== null;
   // A failed trick puts the balls back as they were before the shot.
-  const table = failed || (spec.leave !== undefined && !finishes) || (spec.together === true && !finishes) ? state.before : balls;
+  const table = failed || (spec.leave !== undefined && !finishes) || (spec.together === true && !finishes) || (spec.park !== undefined && !finishes) ? state.before : balls;
   const won = !failed && finishes;
   const outOfShots = !won && state.shots >= spec.shots;
-  const angle = defaultAim(table, spec.pot.filter((id) => !table.find((ball) => ball.id === id)!.potted));
+  const angle = defaultAim(table, targetBalls(spec).filter((id) => !table.find((ball) => ball.id === id)!.potted));
   return {
     ...state,
     balls: table,
@@ -475,7 +478,7 @@ export const snooker: GameDefinition3D<SnookerState> = {
   step: stepSnooker,
   verdict: snookerVerdict,
   stars: (state, level) => {
-    const needed = snookerLevelOf(level).together ? 1 : snookerLevelOf(level).pot.length;
+    const needed = snookerLevelOf(level).together ? 1 : Math.max(1, snookerLevelOf(level).pot.length);
     return state.shots <= needed ? 3 : state.shots <= needed + 1 ? 2 : 1;
   },
   hud: (state, level) => ({

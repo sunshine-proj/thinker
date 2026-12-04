@@ -63,6 +63,9 @@ const SHOTS: Readonly<Record<string, readonly (readonly number[])[]>> = {
   "black-off-its-spot": [[0, -10, 2, 0, 0]],
   "side-cushion": [[0, 6, 1.5, 0, 0]],
   clearance: [[0, -1, 1.5, 0, 0], [0, -8, 2, 0, 0], [-1, 7, 1.5, 0, 0]],
+  "pass-it-on": [[0, 0, 1.2, 0, 0]],
+  "swap-places": [[0, 0, 2.35, 0, -0.2]],
+  "down-the-line": [[0, 0, 1.65, 0, 0]],
 };
 
 /** Presses the aim, power and tip keys as a player would, then strikes. */
@@ -99,7 +102,7 @@ function player(level: number) {
 
 describe("snooker levels", () => {
   it("has 5 drills and 10 trick shots, with no balls overlapping", () => {
-    expect(SNOOKER_LEVELS).toHaveLength(15);
+    expect(SNOOKER_LEVELS).toHaveLength(18);
     expect(SNOOKER_LEVELS.filter((level) => level.title.startsWith("Trick")).length).toBeGreaterThanOrEqual(9);
     SNOOKER_LEVELS.forEach((spec, level) => {
       const balls = levelBalls(level);

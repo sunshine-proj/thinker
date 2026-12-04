@@ -40,6 +40,8 @@ const SHOTS: Readonly<Record<string, readonly (readonly [number, number])[]>> = 
   "field-8": [[45, 27], [45, 27]],
   "field-9": [[45, 11], [45, 11]],
   "field-10": [[45, 16.5], [55, 17]],
+  "field-11": [[45, 14.5], [45, 18], [45, 21]],
+  "field-12": [[35, 20], [56, 20]],
 };
 
 const gunner = (level: number) => (_time: number, state: TankState): PlanStep3D => {
@@ -68,14 +70,15 @@ function until(state: TankState, done: (s: TankState) => boolean, limit = 20_000
 
 describe("Tank Duel levels", () => {
   it("keeps the ten battlefields of the 2D game, in order", () => {
-    expect(BATTLEFIELDS.map((field) => field.title)).toEqual(["Training field", "Windy valley", "Moon base", "Headwind", "Tall hill", "Mars dunes", "Deep canyon", "Stormy ridge", "Moon canyon", "Grand battle"]);
+    expect(BATTLEFIELDS.slice(0, 10).map((field) => field.title)).toEqual(["Training field", "Windy valley", "Moon base", "Headwind", "Tall hill", "Mars dunes", "Deep canyon", "Stormy ridge", "Moon canyon", "Grand battle"]);
     expect(SHELLS.length).toBeGreaterThanOrEqual(3);
   });
 
   it.each(BATTLEFIELDS.map((field, level) => [level + 1, field.title, level] as const))("level %i (%s) can be won with the keys", (_n, _title, level) => {
     const result = runGame3DLevel(tankDuel, level, gunner(level), 300);
     expect(result.verdict.status, result.verdict.message).toBe("won");
-    expect(result.state.tanks[1].health).toBe(0);
+    if (!BATTLEFIELDS[level]!.practice) expect(result.state.tanks[1].health).toBe(0);
+    else expect(result.state.tanks[1].health).toBe(100);
   });
 
   it("every level can be lost: the red tank or the shell supply gets you", () => {
@@ -174,7 +177,7 @@ describe("Tank Duel matches", () => {
 
   it("keeps the old Tank Duel's id, levels and stickers, so saved progress carries over", () => {
     const entry = findArcadeGame("tank-duel")!;
-    expect(entry).toMatchObject({ engine: "3d", levelCount: 10, path: "/games/tank-duel" });
+    expect(entry).toMatchObject({ engine: "3d", levelCount: 12, path: "/games/tank-duel" });
     expect(entry.stickers.map((sticker) => sticker.id)).toEqual(["first-win", "halfway", "all-clear", "star-collector"]);
     const old = Array.from({ length: 10 }, (_, i) => ({ gameId: `tank-duel@${i + 1}`, score: 300, difficulty: "Beginner" as const, completionStatus: "completed" as const, completedAt: "2026-11-01T00:00:00.000Z", stars: 3, maxStars: 3 }));
     const progress = summarizeArcadeGame(old, "tank-duel", 10);

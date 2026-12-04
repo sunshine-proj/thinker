@@ -31,15 +31,9 @@ const liveOf = async (source: (typeof LIVE_ARCADE_SOURCES)[number]): Promise<Any
 
 /** Games with no way to lose: open-ended puzzles where a wrong try only costs stars. */
 const NO_FAILURE_STATE = new Set([
-  "shadow-puppets",
-  "bottle-band",
-  "planet-bakery",
-  "ghost-particle-maze",
-  "solar-power-plant",
   "paper-plane-contest",
   "fossil-detective",
   "star-furnace",
-  "laser-maze",
 ]);
 
 describe("controls of every arcade game", () => {

@@ -52,3 +52,4 @@ export {
 export * from "./opticalGrid";
 export * from "./twoSlit";
 export * from "./quarks";
+export { SHELL_CAPACITIES, electronShells } from "./shells";

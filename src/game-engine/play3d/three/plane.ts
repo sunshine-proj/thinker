@@ -262,6 +262,25 @@ export function createKit(plane: StagePlane, stage: Stage, root: Group) {
     }
     return body;
   };
+  /** Feedback in words: a few centred lines starting at stage point (x, y), wrapped at `chars` characters. */
+  const caption = (x: number, y: number, chars = 40, size = 19, lift = 90) => {
+    const rows = [0, 1, 2, 3, 4, 5, 6].map(() => label("", size));
+    let shown: string | null = null;
+    return (text: string) => {
+      if (text === shown) return;
+      shown = text;
+      const lines: string[] = [];
+      for (const word of text.split(" ")) {
+        const last = lines[lines.length - 1];
+        if (last !== undefined && `${last} ${word}`.length <= chars) lines[lines.length - 1] = `${last} ${word}`;
+        else lines.push(word);
+      }
+      rows.forEach((row, index) => {
+        row.set(lines[index] ?? "");
+        row.at(x, y + index * size * 1.18, lift);
+      });
+    };
+  };
   /** A tree standing on the stage point. */
   const tree = (x: number, y: number, size: number, lift = -40, leaves = "#2f8f4e") => {
     const made = group();
@@ -269,12 +288,12 @@ export function createKit(plane: StagePlane, stage: Stage, root: Group) {
     cone(leaves, size * 0.34, size * 0.8, made).position.y = u(size * 0.75);
     return place(made, x, y, lift);
   };
-  /** The ground of a wall scene: everything below stage height `y`. */
-  const ground = (y: number, colour: string, depth = 200) => place(box(colour, 1600, 600, depth), 480, y + 300, -depth / 2 + 60);
+  /** The ground of a wall scene: everything below stage height `y`. It hides whatever is drawn down there with less lift than `front`. */
+  const ground = (y: number, colour: string, depth = 200, front = 60) => place(box(colour, 1600, 600, depth), 480, y + 300, front - depth / 2);
   /** The table or field of a floor scene, its top at height 0. */
   const field = (colour: string, w = 960, h = 540) => place(box(colour, w, h, 20), 480, 270, -10);
 
-  return { plane, stage, root, u, pos, paint, own, flat, mesh, box, ball, can, cone, disc, ring, rod, arrow, dots, bits, label, place, turn, group, critter, tree, ground, field };
+  return { plane, stage, root, u, pos, paint, own, flat, mesh, box, ball, can, cone, disc, ring, rod, arrow, dots, bits, label, caption, place, turn, group, critter, tree, ground, field };
 }
 
 export type Kit = ReturnType<typeof createKit>;

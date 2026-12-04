@@ -18,11 +18,11 @@ describe("continue learning", () => {
       [
         { gameId: "laser-maze", savedAt: "2026-11-01T10:00:00.000Z", data: {} },
         { gameId: "unknown-game", savedAt: "2026-11-03T10:00:00.000Z", data: {} },
-        { gameId: "bridge-builder", savedAt: "2026-11-02T10:00:00.000Z", data: {} },
+        { gameId: "roller-coaster", savedAt: "2026-11-02T10:00:00.000Z", data: {} },
       ],
       findCatalogEntry,
     );
-    expect(items.map((item) => item.entry.id)).toEqual(["bridge-builder", "laser-maze"]);
+    expect(items.map((item) => item.entry.id)).toEqual(["roller-coaster", "laser-maze"]);
   });
 });
 
@@ -38,7 +38,7 @@ describe("recommended games", () => {
   });
 
   it("skips worlds the learner has already played", () => {
-    const picks = recommendGames([result("projectile-master", "2026-11-01T10:00:00.000Z")], PHYSICS_WORLDS);
+    const picks = recommendGames([result("roller-coaster", "2026-11-01T10:00:00.000Z")], PHYSICS_WORLDS);
     expect(picks.some((entry) => worldOf(entry.id) === "mechanics")).toBe(false);
   });
 
@@ -68,7 +68,7 @@ describe("featured experiment", () => {
 describe("recent activities", () => {
   it("merges completed games and finished thought experiments, newest first", () => {
     const recent = recentActivities(
-      [result("laser-maze", "2026-11-01T10:00:00.000Z", 250), { ...result("bridge-builder", "2026-11-03T10:00:00.000Z"), completionStatus: "abandoned" }],
+      [result("laser-maze", "2026-11-01T10:00:00.000Z", 250), { ...result("roller-coaster", "2026-11-03T10:00:00.000Z"), completionStatus: "abandoned" }],
       [{ id: "two-moons:variation", activityId: "two-moons", activityKind: "thought-experiment", questionId: "variation", answer: "x", correct: true, recordedAt: "2026-11-02T10:00:00.000Z" }],
       findCatalogEntry,
       (id) => (id === "two-moons" ? { title: "What if Earth had two moons?" } : undefined),

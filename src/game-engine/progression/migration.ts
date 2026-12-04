@@ -23,7 +23,16 @@ export interface Migrations {
   readonly rebuilt: Readonly<Record<string, { readonly world: string; readonly live?: true }>>;
 }
 
-export const MIGRATIONS: Migrations = Object.freeze({ renamed: REPLACED_GAMES, merged: MERGED_GAMES, converted: CONVERTED_GAMES, rebuilt: {} });
+export const MIGRATIONS: Migrations = Object.freeze({ renamed: REPLACED_GAMES, merged: MERGED_GAMES, converted: CONVERTED_GAMES, rebuilt: {
+  "circuit-builder": { world: "electromagnetism" },
+  "doppler-chase": { world: "waves" },
+  "electric-detective": { world: "electromagnetism" },
+  "rolling-race": { world: "mechanics" },
+  "roller-coaster": { world: "mechanics" },
+  "material-detective": { world: "thermodynamics" },
+  "solar-system-builder": { world: "astronomy" },
+  "atom-builder": { world: "modern-physics", live: true as const },
+} });
 
 /** Where a replaced game's id now leads, or null for a game that was not replaced. */
 export function replacementPath(gameId: string, migrations: Migrations = MIGRATIONS): string | null {

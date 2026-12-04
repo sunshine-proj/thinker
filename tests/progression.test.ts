@@ -126,21 +126,23 @@ describe("achievements", () => {
 });
 
 describe("challenges", () => {
-  const sharpshooter = CHALLENGES.find((c) => c.id === "sharpshooter") as ChallengeDefinition;
+  const safeCircuits = CHALLENGES.find((c) => c.id === "safe-circuit") as ChallengeDefinition;
   const labNotes = CHALLENGES.find((c) => c.id === "lab-notes") as ChallengeDefinition;
 
   it("is complete only when the score requirement is met", () => {
-    expect(isChallengeComplete(sharpshooter, { results: [result("projectile-master", 239)], experiments: [] })).toBe(false);
-    expect(isChallengeComplete(sharpshooter, { results: [result("projectile-master", 240)], experiments: [] })).toBe(true);
+    expect(isChallengeComplete(safeCircuits, { results: [result("circuit-builder", 239)], experiments: [] })).toBe(false);
+    expect(isChallengeComplete(safeCircuits, { results: [result("circuit-builder", 240)], experiments: [] })).toBe(true);
+    expect(isChallengeComplete(safeCircuits, { results: [], levelResults: [result("circuit-builder@3", 100)], experiments: [] })).toBe(true);
+    expect(isChallengeComplete(safeCircuits, { results: [], levelResults: [result("circuit-builder@2", 100)], experiments: [] })).toBe(false);
     expect(isChallengeComplete(labNotes, { results: [], experiments: [experiment("a")] })).toBe(false);
     expect(isChallengeComplete(labNotes, { results: [], experiments: [experiment("a"), experiment("b")] })).toBe(true);
   });
 
   it("checks the daily completion against the local day", () => {
     const monday = "2026-11-02";
-    const results = [result("projectile-master", 250, "2026-11-02T12:00:00")];
-    expect(isChallengeCompleteOnDay(sharpshooter, { results, experiments: [] }, monday)).toBe(true);
-    expect(isChallengeCompleteOnDay(sharpshooter, { results, experiments: [] }, "2026-11-03")).toBe(false);
+    const levelResults = [result("circuit-builder@3", 100, "2026-11-02T12:00:00")];
+    expect(isChallengeCompleteOnDay(safeCircuits, { results: [], levelResults, experiments: [] }, monday)).toBe(true);
+    expect(isChallengeCompleteOnDay(safeCircuits, { results: [], levelResults, experiments: [] }, "2026-11-03")).toBe(false);
   });
 
   it("selects the same daily challenge all day and rotates between days", () => {

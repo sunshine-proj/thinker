@@ -56,7 +56,7 @@ const labIds = PHYSICS_WORLDS.flatMap((world) => world.entries).filter((entry) =
 /** Different experiments to save a run in for Lab Explorer: the number the lab had before converted games joined it. */
 export const LAB_EXPLORER_COUNT = 9;
 // Waves games that have since become experiments still count for players who completed them.
-const wavesGames = [...gamesOf(PHYSICS_WORLDS.find((world) => world.id === "waves") as PhysicsWorld), "sound-creator", "wave-simulator", "frequency-detective", "wave-interference"];
+const wavesGames = [...gamesOf(PHYSICS_WORLDS.find((world) => world.id === "waves") as PhysicsWorld), "sound-creator", "wave-simulator", "frequency-detective", "wave-interference", "echo-explorer", "virtual-guitar", "resonance-swing"];
 
 /** One achievement per physics world, for completing every game in it (PRD §11). */
 export const WORLD_ACHIEVEMENTS: readonly AchievementDefinition[] = PHYSICS_WORLDS.map((world) => ({
@@ -76,27 +76,33 @@ export const ACHIEVEMENTS: readonly AchievementDefinition[] = Object.freeze([
   {
     id: "gravity-master",
     title: "Gravity Master",
-    description: "Score at least 270 in Projectile Master.",
-    isUnlocked: ({ results }) => getBestScore(results, "projectile-master") >= 270,
+    // A 270 in Projectile Master, which Tank Duel replaced, still counts.
+    description: "Win every level of Tank Duel.",
+    isUnlocked: ({ results }) => getBestScore(results, "projectile-master") >= 270 || getBestScore(results, "tank-duel") > 0,
   },
   {
     id: "balanced-mind",
     title: "Balanced Mind",
-    description: "Score at least 270 in Balance Challenge.",
-    isUnlocked: ({ results }) => getBestScore(results, "balance-challenge") >= 270,
+    // A 270 in Balance Challenge, which Sky Crane Stacker replaced, still counts.
+    description: "Win every level of Sky Crane Stacker.",
+    isUnlocked: ({ results }) => getBestScore(results, "balance-challenge") >= 270 || getBestScore(results, "sky-crane-stacker") > 0,
   },
   {
     id: "circuit-genius",
     title: "Circuit Genius",
-    description: "Score at least 270 in Circuit Builder.",
+    // A 270 in the round-based version still counts.
+    description: "Win every level of Circuit Builder.",
     isUnlocked: ({ results }) => getBestScore(results, "circuit-builder") >= 270,
   },
   {
     id: "space-engineer",
     title: "Space Engineer",
-    description: "Complete Orbit Simulator, Rocket Builder & Launcher and Space Duel.",
+    description: "Complete Satellite Juggler, Rocket Builder & Launcher and Space Duel.",
     // The games these replaced still count, so work already done is not lost.
-    isUnlocked: (context) => completesAll(["orbit-simulator", "rocket-builder", "space-duel"])(context) || completesAll(["space-mission", "orbit-simulator", "moon-landing", "asteroid-mission"])(context),
+    isUnlocked: (context) =>
+      completesAll(["satellite-juggler", "rocket-builder", "space-duel"])(context) ||
+      completesAll(["orbit-simulator", "rocket-builder", "space-duel"])(context) ||
+      completesAll(["space-mission", "orbit-simulator", "moon-landing", "asteroid-mission"])(context),
   },
   {
     id: "wave-master",

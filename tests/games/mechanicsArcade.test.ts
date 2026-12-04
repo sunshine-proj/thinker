@@ -7,7 +7,7 @@ import type { ArcadeGameDefinition, ArcadeInput } from "../../src/game-engine/ar
 import { ARCADE_GAME_LOADERS } from "../../src/features/arcade-games/loaders";
 import { FIELDS, PIN_MAX, PIN_MIN, TREBUCHET_BASE, pumpkinLauncher, throwOutcome, toStage as fieldToStage } from "../../src/features/games3d/pumpkin-launcher/rules";
 import { BOUTS, CORD_LENGTH, RIMS, SIZES, bestStandingTime, fullPullStandingTime, myStandingTime, rivalStandingTime, spinningTopArena } from "../../src/features/games3d/spinning-top-arena/rules";
-import { BASE_X, SITES, predictDrop, skyCraneStacker } from "../../src/features/games3d/sky-crane-stacker/rules";
+import { BASE_X, SITES, netMoment, predictDrop, skyCraneStacker } from "../../src/features/games3d/sky-crane-stacker/rules";
 import { STALLS, createStall, slingToss, stepStall, toStage as stallToStage, topReleaseLanding } from "../../src/features/games3d/sling-toss/rules";
 import { JOBS, PULLEY_EFFICIENCY, batteryFor, fewestSegments, pulleyPals } from "../../src/features/games3d/pulley-pals/rules";
 
@@ -33,7 +33,7 @@ describe("arcade catalog for the mechanics games", () => {
       if (!isLiveArcadeGame(entry.id)) expect(ARCADE_TITLES[entry.id]).toBe(entry.title);
     }
     // Tank Duel and the three Phase 13 flagships have world catalog entries, so their titles live there.
-    const inWorldCatalog = ["tank-duel", "rocket-builder", "magnetic-pull", "space-duel"];
+    const inWorldCatalog = ["opera-glass-smash", "bottle-band", "bat-night-hunt", "surf-the-wave", "doppler-chase", "star-spotter", "kaleidoscope-studio", "laser-heist", "rainbow-painter", "shadow-puppets", "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo", "material-detective", "ice-palace-keeper", "molecule-mosh-pit", "dynamo-disco", "circuit-builder", "electric-detective", "balloon-static-party", "light-up-the-city", "bike-downhill", "rolling-race", "roller-coaster", "domino-rally", "space-hockey", "treehouse-bridges", "sky-crane-stacker", "snooker", "tank-duel", "rocket-builder", "magnetic-pull", "space-duel"];
     expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !isLiveArcadeGame(game.id) && !inWorldCatalog.includes(game.id)).map((game) => game.id).sort());
     expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !isLiveArcadeGame(game.id) && !game.engine).map((game) => game.id)).toEqual([]);
   });
@@ -166,6 +166,7 @@ describe("Spinning Top Arena", () => {
 describe("Sky Crane Stacker", () => {
   it("every site is built without losing a block by letting go when the landing lines up", () => {
     SITES.forEach((site, level) => {
+      if (site.seesaw) return;
       const result = runArcadeLevel(skyCraneStacker, level, (_t, state) => {
         if (state.hooked === null) return {};
         const target = state.tower.length === 0 ? BASE_X : state.tower[state.tower.length - 1]!.x;
@@ -178,6 +179,7 @@ describe("Sky Crane Stacker", () => {
 
   it("the two classic mistakes (letting go at the end of the swing, or right overhead) lose from level 2 on", () => {
     SITES.forEach((site, level) => {
+      if (site.seesaw) return;
       const atEnd = runArcadeLevel(skyCraneStacker, level, (_t, state) => (state.hooked !== null && Math.abs(state.swing.angularVelocity) < 0.05 ? { press: ["drop"] } : {}), 600);
       let side = 0;
       const overhead = runArcadeLevel(skyCraneStacker, level, (_t, state) => {
@@ -194,6 +196,22 @@ describe("Sky Crane Stacker", () => {
         expect(overhead.verdict.status, `${site.id} overhead`).toBe("lost");
       }
     });
+  });
+
+  /** Drops each block where it should come to rest, in metres from the pivot. */
+  const placeAt = (level: number, spots: readonly number[]) =>
+    runArcadeLevel(skyCraneStacker, level, (_t, state) => (state.hooked !== null && Math.abs(predictDrop(state, level).x - BASE_X - spots[state.hooked]!) < 0.05 ? { press: ["drop"] } : {}), 600);
+
+  it("balances each see-saw when mass × distance cancels, and tips it when it does not", () => {
+    for (const [id, good, bad] of [["see-saw", [2], [4]], ["two-to-balance", [2.8, 3.4], [1, -1]]] as const) {
+      const level = SITES.findIndex((site) => site.id === id);
+      const level11 = placeAt(level, good);
+      won(level11, id);
+      expect(Math.abs(netMoment(SITES[level]!, level11.state.tower))).toBeLessThanOrEqual(SITES[level]!.seesaw!.tolerance);
+      const tipped = placeAt(level, bad);
+      expect(tipped.verdict.status).toBe("lost");
+      expect(tipped.verdict.message).toMatch(/end went down/);
+    }
   });
 
   it("topples a tower whose heavy top hangs past the edge", () => {

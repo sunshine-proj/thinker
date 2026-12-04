@@ -1,7 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { range, sweepForWin } from "./liveSweep";
 
 const SUN_MU = 1000;
 const EARTH_ORBIT = 10;
@@ -9,20 +8,12 @@ import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runLiveGame } from "../../src/game-engine/live/liveModel";
 import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
 import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
-import { IONISE, PARTIES, absorb, atomDisco, ionisationEdge, lineFor } from "../../src/features/playground-games/atomDisco";
-import { CAVES, batNightHunt, mothEcho, soundSpeedIn } from "../../src/features/playground-games/batNightHunt";
-import { HILLS, bikeDownhill, cornerLimit, gearFacts, nextBend, pieceAt, type BikeState } from "../../src/features/playground-games/bikeDownhill";
 import { CASES, CLOCKS, dateFind, fossilDetective, type FossilState } from "../../src/features/playground-games/fossilDetective";
-import { GHOSTS_PER_RUN, MAZES, fireGhosts, ghostParticleMaze, passChance } from "../../src/features/playground-games/ghostParticleMaze";
 import { PUZZLES, isotopePuzzle, type IsotopeState } from "../../src/features/playground-games/isotopePuzzle";
 import { CONTESTS, glide, paperPlaneContest } from "../../src/features/playground-games/paperPlaneContest";
-import { RECIPES, judgePlanet, planetBakery } from "../../src/features/playground-games/planetBakery";
-import { ROBOTS, panelOutput, solarPowerPlant } from "../../src/features/playground-games/solarPowerPlant";
 import { CLASSICAL_KELVIN, STAR_ORDERS, fusionRate, starFurnace } from "../../src/features/playground-games/starFurnace";
 import { DIVES, NEUTRAL_BALLAST, submarineExplorer, type SubState } from "../../src/features/playground-games/submarineExplorer";
-import { POOLS, WAVE_SPEED, surfTheWave, waveHeightAt } from "../../src/features/playground-games/surfTheWave";
 import { GARDENS, simulateThrow, waterBalloonFight, type WaterState } from "../../src/features/playground-games/waterBalloonFight";
-import { STANDARD_GRAVITY } from "../../src/physics/core";
 import { calculateStarEnergy, planetPosition, stepProbe } from "../../src/physics/astronomy";
 import { STABLE_LIGHT_NUCLEI, calculateCoulombBarrierMeV, calculateGamowEnergyKeV, calculateGamowPeakKeV, calculateTunnellingRateFactor, classifyLightNucleus, elementSymbol } from "../../src/physics/nuclear";
 
@@ -30,7 +21,7 @@ import { STABLE_LIGHT_NUCLEI, calculateCoulombBarrierMeV, calculateGamowEnergyKe
 const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
 const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 const lost = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("lost");
-const NEW_GAMES = ["bat-night-hunt", "surf-the-wave", "planet-bakery", "atom-disco", "ghost-particle-maze", "solar-power-plant", "submarine-explorer", "paper-plane-contest", "isotope-puzzle", "fossil-detective", "star-furnace", "bike-downhill", "water-balloon-fight"];
+const NEW_GAMES = ["submarine-explorer", "paper-plane-contest", "isotope-puzzle", "fossil-detective", "star-furnace", "water-balloon-fight"];
 
 describe("Phase 9 physics, part three", () => {
   it("gravity assist: energy is conserved around the star alone, and a flyby can raise it", () => {
@@ -70,22 +61,6 @@ describe("Phase 9 physics, part three", () => {
     expect(() => classifyLightNucleus(13, 13)).toThrow(RangeError);
   });
 
-  it("echoes, interference, hydrogen lines, tunnelling and the photoelectric threshold", () => {
-    expect(mothEcho(0, 0)).toBeCloseTo((2 * 3.4) / soundSpeedIn(0), 12);
-    expect(soundSpeedIn(2)).toBeGreaterThan(soundSpeedIn(0));
-    expect(waveHeightAt(1, 0.5, WAVE_SPEED / 2, 0)).toBeCloseTo(2, 12);
-    expect(waveHeightAt(1, 0.5, WAVE_SPEED / 2, 3)).toBeLessThan(1e-9);
-    expect(lineFor(2, 3)).toBeCloseTo(656.1, 0);
-    expect(ionisationEdge(1)).toBeCloseTo(91.1, 0);
-    expect(absorb(2, 600)).toBeNull();
-    expect(passChance(0, 0.3)).toBeLessThan(passChance(0, 0.2));
-    expect(passChance(2, 0.02)).toBeLessThan(passChance(0, 0.02));
-    const red = panelOutput(0, 650, 2);
-    expect(red.kinetic).toBe(0);
-    expect(red.milliamps).toBe(0);
-    expect(panelOutput(0, 400, 2).milliamps).toBeCloseTo(2 * panelOutput(0, 400, 1).milliamps, 9);
-  });
-
   it("gliding: distance = height × L/D; too steep stalls", () => {
     const flight = glide(0, 5, 6);
     expect(flight.distance).toBeCloseTo(CONTESTS[0]!.launchHeight * flight.ratio, 12);
@@ -93,28 +68,7 @@ describe("Phase 9 physics, part three", () => {
     expect(glide(1, 8, 7).ratio).toBeGreaterThan(glide(1, 2, 7).ratio);
   });
 
-  it("corners: v = √(μgR); gears trade force for speed", () => {
-    expect(cornerLimit(0.7, 15)).toBeCloseTo(Math.sqrt(0.7 * STANDARD_GRAVITY * 15), 12);
-    expect(gearFacts(1).maxForce).toBeGreaterThan(gearFacts(3).maxForce);
-    expect(gearFacts(1).topSpeed).toBeLessThan(gearFacts(3).topSpeed);
-    expect(pieceAt(HILLS[0]!, 310).piece.cornerRadius).toBe(15);
-  });
 });
-
-/** Brake for each bend in time, pedal otherwise, and shift gears with the speed. */
-function bikePlan(level: number) {
-  const hill = HILLS[level]!;
-  return (_t: number, s: BikeState) => {
-    const bend = nextBend(hill, s.distance);
-    const { piece } = pieceAt(hill, s.distance);
-    const decel = hill.brakeGrip * STANDARD_GRAVITY + (piece.gradePercent / 100) * STANDARD_GRAVITY;
-    const limit = bend ? 0.9 * cornerLimit(hill.grip, bend.radius) : Infinity;
-    const toBend = bend ? Math.max(0, bend.start - s.distance) : Infinity;
-    const brake = s.speed > limit && (s.speed ** 2 - limit ** 2) / (2 * decel) + 3 * s.speed * (1 / 60) + 1 >= toBend;
-    const gear = s.speed < gearFacts(1).topSpeed * 0.9 ? 1 : s.speed < gearFacts(2).topSpeed * 0.9 ? 2 : 3;
-    return { values: { gear }, held: brake ? ["brake"] : ["pedal"] };
-  };
-}
 
 function submarinePlan(level: number) {
   const dive = DIVES[level]!;
@@ -144,82 +98,6 @@ function throwFor(level: number, target: number): { angle: number; speed: number
 }
 
 describe("every level of the last playground games can be won, and failures happen", () => {
-  it("Bat Night Hunt: d = v t / 2 catches every moth; three misses lose", () => {
-    for (const level of ALL_LEVELS) {
-      won(runLiveGame(batNightHunt, level, (_t, s) => ({ values: { distance: Math.round(CAVES[level]!.moths[s.caught]! * 10) / 10 }, press: s.heard ? ["pounce"] : ["click"] }), 5));
-    }
-    // Forgetting to halve the round trip overshoots.
-    const doubled = runLiveGame(batNightHunt, 0, (_t, s) => ({ values: { distance: Math.min(20, mothEcho(0, s.caught) * soundSpeedIn(0)) }, press: s.heard ? ["pounce"] : ["click"] }), 5);
-    lost(doubled);
-  });
-
-  it("Surf the Wave: amplitude, then a frequency that cancels at the swimmers", () => {
-    POOLS.forEach((pool, level) => {
-      expect(sweepForWin(surfTheWave, level, { amplitude: range(0.1, 1.5, 0.05), frequency: range(0.1, 3, 0.01) }, "surf", 1), pool.title).not.toBeNull();
-    });
-    lost(runLiveGame(surfTheWave, 0, () => ({ values: { amplitude: 1.5, frequency: 1 }, press: ["surf"] }), 1));
-    expect(runLiveGame(surfTheWave, 1, () => ({ values: { amplitude: 0.5, frequency: 1 }, press: ["surf"] }), 0.2).verdict.message).toMatch(/swimmers/);
-    expect(POOLS[2]!.swimmerPath).toBe(5);
-  });
-
-  it("Planet Bakery: each recipe can be baked; Earth fails the bouncy recipe", () => {
-    // A mass and radius (on the sliders' steps) that meet each recipe, found by searching.
-    const recipes = RECIPES.map((_recipe, level) => {
-      for (const radius of range(0.1, 3, 0.01)) for (const mass of range(0.005, 10, 0.005)) if (judgePlanet(level, mass, radius).problems.length === 0) return { mass, radius };
-      throw new Error(`No planet for recipe ${level}`);
-    });
-    recipes.forEach((values, level) => {
-      expect(judgePlanet(level, values.mass, values.radius).problems).toEqual([]);
-      won(runLiveGame(planetBakery, level, () => ({ values, press: ["bake"] }), 1));
-    });
-    expect(judgePlanet(0, 1, 1).problems[0]).toMatch(/too low/);
-    expect(judgePlanet(1, 4, 2).problems.join()).toMatch(/fluffy/);
-  });
-
-  it("Atom Disco: the exact line colours win; wrong colours just pass through", () => {
-    // The exact line for each jump, from the party's starting step (85 nm frees the electron from any step).
-    const shots = PARTIES.map((party) => party.targets.map((target) => (target === IONISE ? 85 : lineFor(party.start, target))));
-    for (const level of ALL_LEVELS) {
-      const result = runLiveGame(atomDisco, level, (_t, s) => ({ values: { wavelength: Math.round(shots[level]![s.done]! * 10) / 10 }, press: ["fire"] }), 2);
-      won(result);
-      expect(atomDisco.stars(result.state, level)).toBe(3);
-    }
-    lost(runLiveGame(atomDisco, 0, () => ({ values: { wavelength: 550 }, press: ["fire"] }), 2));
-    expect(absorb(1, 85)).toBe(IONISE);
-  });
-
-  it("Ghost Particle Maze: the right wall thickness lets the right number through", () => {
-    const solve = (level: number, wanted: number) => {
-      let low = 0.005;
-      let high = MAZES[level]!.particle === "muon" ? 0.1 : 1;
-      for (let i = 0; i < 60; i += 1) {
-        const middle = (low + high) / 2;
-        if (passChance(level, middle) > wanted) low = middle;
-        else high = middle;
-      }
-      return (low + high) / 2;
-    };
-    for (const level of ALL_LEVELS) {
-      const maze = MAZES[level]!;
-      const width = solve(level, (maze.arrive[0] + maze.arrive[1]) / 2 / GHOSTS_PER_RUN);
-      const step = maze.particle === "muon" ? 0.0002 : 0.002;
-      won(runLiveGame(ghostParticleMaze, level, () => ({ values: { width: Math.round(width / step) * step }, press: ["fire"] }), 1));
-    }
-    expect(fireGhosts(0, 1, 1)).toBe(0);
-    expect(MAZES[2]!.particle).toBe("muon");
-  });
-
-  it("Solar Power Plant: short enough light charges the robot; a bright red lamp never does", () => {
-    ROBOTS.forEach((robot, level) => {
-      const grids: Record<string, number[]> = robot.fixedWatts === null ? { wavelength: range(robot.visibleOnly ? 400 : 150, 700, 5), watts: range(0.1, 2, 0.1) } : { wavelength: range(robot.visibleOnly ? 400 : 150, 700, 1) };
-      expect(sweepForWin(solarPowerPlant, level, grids, "shine", 1), robot.title).not.toBeNull();
-    });
-    const red = runLiveGame(solarPowerPlant, 0, () => ({ values: { wavelength: 650, watts: 2 }, press: ["shine"] }), 0.2);
-    expect(red.verdict.message).toMatch(/brighter lamp will not help/);
-    // Too short a wavelength on level 3 gives fewer photons per watt, so too little current.
-    expect(panelOutput(2, 400, 1).charges).toBe(false);
-  });
-
   it("Submarine Explorer: steady ballast control visits every creature; flooding nonstop is crushed or bumps", () => {
     for (const level of ALL_LEVELS) won(runLiveGame(submarineExplorer, level, submarinePlan(level), 600));
     lost(runLiveGame(submarineExplorer, 2, () => ({ held: ["flood"] }), 600));
@@ -288,12 +166,6 @@ describe("every level of the last playground games can be won, and failures happ
     expect(fusionRate(5e6)).toBeLessThan(0.01);
   });
 
-  it("Bike Downhill Race: braking before the bends wins; never braking skids off", () => {
-    for (const level of ALL_LEVELS) won(runLiveGame(bikeDownhill, level, bikePlan(level), 120));
-    lost(runLiveGame(bikeDownhill, 0, () => ({ held: ["pedal"] }), 120));
-    lost(runLiveGame(bikeDownhill, 2, () => ({ held: ["pedal"] }), 120));
-  });
-
   it("Water Balloon Fight: a solved throw splashes each bucket; a flat throw hits the fence", () => {
     for (const level of ALL_LEVELS) {
       const throws = GARDENS[level]!.targets.map((target) => throwFor(level, target));
@@ -307,7 +179,7 @@ describe("every level of the last playground games can be won, and failures happ
   });
 });
 
-describe("the last playground playground games are wired in", () => {
+describe("the last playground games are wired in", () => {
   it("each has a catalog entry in its world and three levels", () => {
     for (const id of NEW_GAMES) {
       const game = PLAYGROUND_GAMES.find((entry) => entry.id === id);
@@ -315,15 +187,15 @@ describe("the last playground playground games are wired in", () => {
       expect(findCatalogEntry(id)?.path).toBe(`/games/${id}`);
       expect(game!.levels.length).toBeGreaterThanOrEqual(10);
     }
-    // Tank Duel left the playground when it was rebuilt in 3D (ROADMAP task 254).
-    expect(PLAYGROUND_GAMES).toHaveLength(26);
+    // Rebuilt 3D games leave the playground (ROADMAP tasks 254, 280–307).
+    expect(PLAYGROUND_GAMES).toHaveLength(8);
   });
 
   it("renders a game page", async () => {
     await act(async () => {
-      render(<MemoryRouter><ArcadeGameRoute gameId="atom-disco" /></MemoryRouter>);
+      render(<MemoryRouter><ArcadeGameRoute gameId="star-furnace" /></MemoryRouter>);
     });
-    expect(await screen.findByRole("heading", { name: "Atom Disco" }, { timeout: 10_000 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Star Furnace" }, { timeout: 10_000 })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
   });
 });

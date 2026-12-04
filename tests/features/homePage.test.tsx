@@ -16,15 +16,15 @@ describe("Home page (PRD §4.1)", () => {
   });
 
   it("offers to continue a saved game and lists completed activities", async () => {
-    await useProgressStore.getState().saveSession("laser-maze", { round: 1 });
+    await useProgressStore.getState().saveSession("pipe-puzzle", { round: 1 });
     await useProgressStore.getState().recordGameResult({
-      gameId: "bridge-builder", score: 240, difficulty: "Beginner", completionStatus: "completed", completedAt: new Date().toISOString(),
+      gameId: "rolling-race", score: 240, difficulty: "Beginner", completionStatus: "completed", completedAt: new Date().toISOString(),
     });
     render(<MemoryRouter><HomePage /></MemoryRouter>);
     const resume = await screen.findByRole("region", { name: "Continue learning" });
-    expect(within(resume).getByRole("link", { name: /Resume Laser Maze/ }).getAttribute("href")).toBe("/worlds/optics/laser-maze");
+    expect(within(resume).getByRole("link", { name: /Resume Pipe Puzzle/ }).getAttribute("href")).toBe("/worlds/fluids/pipe-puzzle");
     const recent = screen.getByRole("region", { name: "Recently completed" });
-    expect(within(recent).getByRole("link", { name: "Bridge Builder" })).toBeTruthy();
+    expect(within(recent).getByRole("link", { name: "Rolling Race" })).toBeTruthy();
     expect(within(recent).getByText(/240 points/)).toBeTruthy();
   });
 });

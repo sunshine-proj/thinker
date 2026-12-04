@@ -1,7 +1,7 @@
 import { createPlaneView, type Kit } from "../../../game-engine/play3d/three/plane";
 import type { ViewOptions } from "../../../game-engine/play3d/types";
 import { calculateCentreOfMass } from "../../../physics/mechanics";
-import { BASE_WIDTH, BASE_X, BLOCK_HEIGHT, COLOURS, GROUND_Y, PX_PER_M, SITES, hookMotion, towerTop, type CraneState } from "./rules";
+import { BASE_WIDTH, BASE_X, BEAM_HALF, BLOCK_HEIGHT, COLOURS, GROUND_Y, PX_PER_M, SITES, fixedBlocks, hookMotion, towerTop, type CraneState } from "./rules";
 
 interface Shown {
   readonly x: number;
@@ -43,8 +43,15 @@ function build(kit: Kit, level: number) {
   const site = SITES[level]!;
   // The whole site slides down as the crane climbs with the tower.
   const world = kit.root;
-  kit.ground(GROUND_Y, "#c9a36a");
-  kit.place(kit.box("#9aa3b5", BASE_WIDTH * PX_PER_M, 10, 100), toX(BASE_X), GROUND_Y - 4);
+  kit.ground(SITES[level]!.seesaw ? GROUND_Y + 44 : GROUND_Y, "#c9a36a");
+  if (site.seesaw) {
+    // The beam, its pivot, and a mark every metre so distances can be read off.
+    kit.place(kit.box("#c98a3c", BEAM_HALF * 2 * PX_PER_M, 10, 90), toX(BASE_X), GROUND_Y + 5);
+    kit.place(kit.cone("#4a5578", 22, 34), toX(BASE_X), GROUND_Y + 27);
+    for (let metre = -BEAM_HALF + 1; metre < BEAM_HALF; metre += 1) kit.label(metre === 0 ? "pivot" : `${Math.abs(metre)} m`, 15, "#1d2440").at(toX(BASE_X + metre), GROUND_Y + 5, 60);
+  } else {
+    kit.place(kit.box("#9aa3b5", BASE_WIDTH * PX_PER_M, 10, 100), toX(BASE_X), GROUND_Y - 4);
+  }
   for (const [x, height] of [[130, 150], [800, 210], [890, 120]] as const) kit.place(kit.box("#8fb6d9", 80, height, 40), x, GROUND_Y - height / 2, -120);
 
   const pivot = toX(BASE_X + site.offset);
@@ -73,7 +80,7 @@ function build(kit: Kit, level: number) {
     });
     kit.place(trolley, pivot, py - 27, -10);
 
-    const shown: Shown[] = [...state.tower, ...state.toppling, ...(state.dropping ? [state.dropping] : [])];
+    const shown: Shown[] = [...fixedBlocks(site), ...state.tower, ...state.toppling, ...(state.dropping ? [state.dropping] : [])];
     rope.mesh.visible = state.hooked !== null;
     if (state.hooked !== null) {
       const hook = hookMotion(state, level);
@@ -84,7 +91,7 @@ function build(kit: Kit, level: number) {
     blocks.forEach((block, i) => block(shown[i] ?? null));
 
     // A plumb line down from the tower's centre of mass.
-    const standing = state.tower.length > 0;
+    const standing = state.tower.length > 0 && !site.seesaw;
     plumb.mesh.visible = plumbLabel.sprite.visible = standing;
     if (standing) {
       const com = toX(calculateCentreOfMass(state.tower));

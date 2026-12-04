@@ -11,6 +11,7 @@ import {
   STANDARD_GRAVITY,
   Vector2,
   Vector3,
+  assertFiniteNumber,
   celsiusToKelvin,
   centimetersToMeters,
   clamp,
@@ -108,6 +109,8 @@ describe("numeric helpers", () => {
   });
 
   it("rejects invalid numeric ranges", () => {
+    expect(() => assertFiniteNumber(Number.NaN, "x")).toThrow(RangeError);
+    expect(() => assertFiniteNumber(1.5, "x")).not.toThrow();
     expect(() => clamp(1, 2, 0)).toThrow(RangeError);
     expect(() => lerp(0, 1, Infinity)).toThrow(RangeError);
     expect(() => nearlyEqual(1, 1, -1)).toThrow(RangeError);

@@ -138,15 +138,15 @@ export function circuitRig(kit: Kit, spec: CircuitSpec) {
   const status = kit.label("", 22);
   const aside = at({ x: half, y: rail });
   status.at(aside.x + 60, aside.y, 20);
-  return (state: Build, reading: CircuitReading) => {
+  return (state: Build, reading: CircuitReading | null) => {
     parts(state);
     glows.forEach(({ glow, material, text }, index) => {
-      const flow = reading.sockets[index]!;
+      const flow = reading?.sockets[index] ?? { brightness: 0, burnt: false };
       glow.visible = flow.brightness > 0.01;
       material.opacity = Math.min(0.9, 0.15 + flow.brightness * 0.6);
       text.set(flow.burnt ? "Burnt out!" : flow.brightness > 0.01 ? `${Math.round(flow.brightness * 100)}% bright` : "");
     });
-    status.set(reading.state === "closed" ? `${reading.amps.toFixed(2)} A` : reading.state === "short" ? "Short circuit!" : "Loop is open");
+    status.set(!reading ? "" : reading.state === "closed" ? `${reading.amps.toFixed(2)} A` : reading.state === "short" ? "Short circuit!" : "Loop is open");
   };
 }
 

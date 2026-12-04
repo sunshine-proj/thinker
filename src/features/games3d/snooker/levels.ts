@@ -19,6 +19,8 @@ export interface SnookerLevel {
   readonly cueOffCushions?: boolean;
   /** All the balls must go down in a single shot. */
   readonly together?: boolean;
+  /** A ball that must come to rest in this ring: the momentum drills. */
+  readonly park?: { readonly ball: number; readonly x: number; readonly y: number; readonly radius: number };
 }
 
 export const SNOOKER_LEVELS: readonly SnookerLevel[] = Object.freeze([
@@ -37,7 +39,13 @@ export const SNOOKER_LEVELS: readonly SnookerLevel[] = Object.freeze([
   { id: "black-off-its-spot", title: "Trick: black from its spot", goal: "The pink is nearly in the way. Pot the black.", hint: "There is a gap past the pink on one side.", balls: [[CUE, 0.55, -0.28], [PINK, 0.95, -0.1], [BLACK, 1.46, 0]], pot: [BLACK], shots: 4 },
   { id: "side-cushion", title: "Trick: along the rail", goal: "The red is tight on the cushion. Run it into the corner.", hint: "Hit the red and the cushion almost together, at an easy pace.", balls: [[CUE, 0.3, 0.45], [1, 1.1, 0.862]], pot: [1], shots: 4 },
   { id: "clearance", title: "Trick: the clearance", goal: "Pot all three colours in five shots.", hint: "Plan where the cue ball stops, not only the pot.", balls: [[CUE, 0.2, 0], [YELLOW, 0.1, 0.62], [BLUE, 0.9, -0.55], [PINK, 1.4, 0.5]], pot: [YELLOW, BLUE, PINK], shots: 5 },
+  // The momentum drills that took in Cart Collider (PRD §5.8).
+  { id: "pass-it-on", title: "Momentum: pass it on", goal: "Hit the red full on so that it stops in the ring. It leaves with almost all of the cue ball's momentum.", hint: "A harder strike gives more momentum, so the red runs further. Try, watch, adjust the pace.", balls: [[CUE, -1.1, 0], [1, -0.6, 0]], pot: [], shots: 5, park: { ball: 1, x: 0.9, y: 0, radius: 0.12 } },
+  { id: "swap-places", title: "Momentum: swap over", goal: "Stop the cue ball in the ring where the red stands, and send the red on into the far ring.", hint: "Equal masses meeting full on nearly swap velocities. Strike the centre, firmly.", balls: [[CUE, -1.0, 0], [1, -0.65, 0]], pot: [], shots: 6, leave: { x: -0.68, y: 0, radius: 0.16 }, park: { ball: 1, x: 0.8, y: 0, radius: 0.3 } },
+  { id: "down-the-line", title: "Momentum: down the line", goal: "Pass momentum through the red to the yellow, and stop the yellow in the ring.", hint: "Each collision hands on most of the momentum, so strike harder than for one ball.", balls: [[CUE, -1.2, 0], [1, -0.75, 0], [YELLOW, -0.3, 0]], pot: [], shots: 6, park: { ball: YELLOW, x: 1.0, y: 0, radius: 0.15 } },
 ]);
 
 export const snookerLevelOf = (level: number): SnookerLevel => SNOOKER_LEVELS[Math.min(SNOOKER_LEVELS.length - 1, Math.max(0, level))] as SnookerLevel;
+/** The balls a level is about: those to pot, or the one to park. */
+export const targetBalls = (level: SnookerLevel): readonly number[] => (level.park ? [level.park.ball] : level.pot);
 export const levelBalls = (level: number): readonly Ball[] => snookerLevelOf(level).balls.map(([id, x, y]) => restingBall(id, x, y));

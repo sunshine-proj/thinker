@@ -11,44 +11,50 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "sharpshooter",
     title: "Sharpshooter",
-    description: "Score at least 240 in Projectile Master.",
-    requirement: { kind: "game-score", gameId: "projectile-master", minimumScore: 240 },
-    path: "/worlds/mechanics/projectile-master",
+    description: "Hit one target with a low shot and a high one in Tank Duel (level 12).",
+    // A high score in Projectile Master, which Tank Duel replaced, still counts.
+    requirement: { kind: "game-level", gameId: "tank-duel", level: 12, before: { gameId: "projectile-master", minimumScore: 240 } },
+    path: "/games/tank-duel",
   },
   {
     id: "perfect-balance",
     title: "Perfect balance",
-    description: "Score at least 240 in Balance Challenge.",
-    requirement: { kind: "game-score", gameId: "balance-challenge", minimumScore: 240 },
-    path: "/worlds/mechanics/balance-challenge",
+    description: "Balance two blocks against one on the see-saw in Sky Crane Stacker (level 12).",
+    // A high score in Balance Challenge, which Sky Crane Stacker replaced, still counts.
+    requirement: { kind: "game-level", gameId: "sky-crane-stacker", level: 12, before: { gameId: "balance-challenge", minimumScore: 240 } },
+    path: "/games/sky-crane-stacker",
   },
   {
     id: "safe-circuit",
     title: "Safe circuits",
-    description: "Score at least 240 in Circuit Builder.",
-    requirement: { kind: "game-score", gameId: "circuit-builder", minimumScore: 240 },
-    path: "/worlds/electromagnetism/circuit-builder",
+    description: "Share the load without burning a resistor in Circuit Builder (level 3).",
+    // A high score in the round-based version this replaced still counts.
+    requirement: { kind: "game-level", gameId: "circuit-builder", level: 3, before: { gameId: "circuit-builder", minimumScore: 240 } },
+    path: "/games/circuit-builder",
   },
   {
     id: "beam-engineer",
     title: "Beam engineer",
-    description: "Score at least 240 in Bridge Builder.",
-    requirement: { kind: "game-score", gameId: "bridge-builder", minimumScore: 240 },
-    path: "/worlds/mechanics/bridge-builder",
+    description: "Get the squirrels over the river crossing in Treehouse Bridges (level 10).",
+    // A high score in Bridge Builder, which Treehouse Bridges replaced, still counts.
+    requirement: { kind: "game-level", gameId: "treehouse-bridges", level: 10, before: { gameId: "bridge-builder", minimumScore: 240 } },
+    path: "/games/treehouse-bridges",
   },
   {
     id: "field-detective",
     title: "Field detective",
-    description: "Score at least 240 in Electric Detective.",
-    requirement: { kind: "game-score", gameId: "electric-detective", minimumScore: 240 },
-    path: "/worlds/electromagnetism/electric-detective",
+    description: "Solve the mystery charge case in Electric Detective (level 3).",
+    // A high score in the round-based version this replaced still counts.
+    requirement: { kind: "game-level", gameId: "electric-detective", level: 3, before: { gameId: "electric-detective", minimumScore: 240 } },
+    path: "/games/electric-detective",
   },
   {
     id: "light-master",
     title: "Master of light",
-    description: "Score at least 240 in Laser Maze.",
-    requirement: { kind: "game-score", gameId: "laser-maze", minimumScore: 240 },
-    path: "/worlds/optics/laser-maze",
+    description: "Bend the beam through the glass maze in Laser Heist (level 13).",
+    // A high score in Laser Maze, which Laser Heist took in, still counts.
+    requirement: { kind: "game-level", gameId: "laser-heist", level: 13, before: { gameId: "laser-maze", minimumScore: 240 } },
+    path: "/games/laser-heist",
   },
   {
     id: "lens-maker",
@@ -61,23 +67,24 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "slush-expert",
     title: "Calorimetry expert",
-    description: "Score at least 240 in Ice Melting Challenge.",
-    requirement: { kind: "game-score", gameId: "ice-melting", minimumScore: 240 },
-    path: "/worlds/thermodynamics/ice-melting",
+    description: "Make the perfect slush in Ice Cream Rescue (level 12).",
+    requirement: { kind: "game-level", gameId: "ice-cream-rescue", level: 12, before: { gameId: "ice-melting", minimumScore: 240 } },
+    path: "/games/ice-cream-rescue",
   },
   {
     id: "cabin-keeper",
     title: "Cabin keeper",
-    description: "Score at least 240 in Temperature Control.",
-    requirement: { kind: "game-score", gameId: "temperature-control", minimumScore: 240 },
-    path: "/worlds/thermodynamics/temperature-control",
+    description: "Keep the cabin comfortable through the first night in Ice Palace Keeper (level 9).",
+    requirement: { kind: "game-level", gameId: "ice-palace-keeper", level: 9, before: { gameId: "temperature-control", minimumScore: 240 } },
+    path: "/games/ice-palace-keeper",
   },
   {
     id: "orbit-pilot",
     title: "Orbit pilot",
-    description: "Score at least 240 in Orbit Simulator.",
-    requirement: { kind: "game-score", gameId: "orbit-simulator", minimumScore: 240 },
-    path: "/worlds/astronomy/orbit-simulator",
+    description: "Put a satellite in a circle round the real Earth in Satellite Juggler (level 11).",
+    // A good launch score in the game this took over still counts.
+    requirement: { kind: "game-level", gameId: "satellite-juggler", level: 11, before: { gameId: "orbit-simulator", minimumScore: 240 } },
+    path: "/games/satellite-juggler",
   },
   {
     id: "soft-landing",
@@ -111,9 +118,10 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "perfect-pitch",
     title: "Perfect pitch",
-    description: "Score at least 240 in Virtual Guitar.",
-    requirement: { kind: "game-score", gameId: "virtual-guitar", minimumScore: 240 },
-    path: "/worlds/waves/virtual-guitar",
+    description: "Tune the guitar string in Bottle Band (level 11).",
+    // A high score in Virtual Guitar, which Bottle Band took in, still counts.
+    requirement: { kind: "game-level", gameId: "bottle-band", level: 11, before: { gameId: "virtual-guitar", minimumScore: 240 } },
+    path: "/games/bottle-band",
   },
   {
     id: "photon-hunter",

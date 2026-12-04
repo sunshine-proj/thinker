@@ -18,7 +18,7 @@ import { PHYSICS_TOPICS } from "../../src/data/topics";
 import { ArcadeGamePage } from "../../src/game-engine/arcade/ArcadeGamePage";
 import type { ArcadeGameDefinition } from "../../src/game-engine/arcade/arcadeTypes";
 import { levelResultId } from "../../src/game-engine/progression/arcadeProgress";
-import { kingfisherDive } from "../../src/features/arcade-games/kingfisherDive";
+import { ghostHideAndSeek } from "../../src/features/games3d/ghost-hide-and-seek/rules";
 import { ARCADE_GAME_LOADERS } from "../../src/features/arcade-games/loaders";
 import { StickerAlbum } from "../../src/features/arcade/StickerAlbum";
 import { PLAYGROUND_GAME_LOADERS } from "../../src/features/playground-games/loaders";
@@ -163,17 +163,21 @@ describe("Games hub and strips", () => {
 });
 
 describe("arcade shell", () => {
+  /** The 2D shell is exercised with a guessing game's rules and nothing drawn. */
+  const guessing = { ...ghostHideAndSeek, draw: () => undefined };
+  const first = guessing.levels[0]!.title;
+
   it("opens on a title screen, then the level map and a level's guess banner", async () => {
-    renderGame(kingfisherDive);
-    expect(screen.getByRole("heading", { level: 1, name: "Kingfisher Dive" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: /Ember the little dragon/ })).toBeTruthy();
+    renderGame(guessing);
+    expect(screen.getByRole("heading", { level: 1, name: "Ghost Hide-and-Seek" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /Pip/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Level map" }));
     const map = screen.getByRole("dialog", { name: "Level map" });
-    expect(within(map).getByRole("button", { name: /Level 1: Still water/ })).toHaveProperty("disabled", false);
+    expect(within(map).getByRole("button", { name: new RegExp(`Level 1: ${first}`) })).toHaveProperty("disabled", false);
     expect(within(map).getByRole("button", { name: /Level 2: locked/ })).toHaveProperty("disabled", true);
-    fireEvent.click(within(map).getByRole("button", { name: /Level 1: Still water/ }));
-    const banner = screen.getByRole("region", { name: "Still water" });
-    expect(within(banner).getByText(/Where is the first fish really/)).toBeTruthy();
+    fireEvent.click(within(map).getByRole("button", { name: new RegExp(`Level 1: ${first}`) }));
+    const banner = screen.getByRole("region", { name: first });
+    expect(within(banner).getByText(/which door will the ghost use the most/)).toBeTruthy();
     expect(within(banner).getByRole("button", { name: "Go without a guess" })).toBeTruthy();
     // Arrow keys place and move the guess marker.
     fireEvent.keyDown(window, { key: "ArrowDown" });
@@ -185,16 +189,15 @@ describe("arcade shell", () => {
     let handle = 0;
     vi.stubGlobal("requestAnimationFrame", () => ++handle);
     vi.stubGlobal("cancelAnimationFrame", () => undefined);
-    renderGame(kingfisherDive);
+    renderGame(guessing);
     fireEvent.click(screen.getByRole("button", { name: "Play" }));
     fireEvent.click(screen.getByRole("button", { name: "Go without a guess" }));
-    expect(screen.getByText("Fish caught: 0 / 1")).toBeTruthy();
-    expect(screen.getByRole("img", { name: "3 of 3 tries left" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: /tries left/ })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Pause" }));
     const menu = screen.getByRole("dialog", { name: "Paused" });
     fireEvent.click(within(menu).getByRole("button", { name: "How it works" }));
-    expect(within(menu).getByText("Real depth")).toBeTruthy();
-    expect(within(menu).getByText("1.60 m")).toBeTruthy();
+    expect(within(menu).getByText("Releases so far")).toBeTruthy();
+    expect(within(menu).getAllByText(/% chance/)[0]).toBeTruthy();
     expect(within(menu).getByLabelText("Mute all sound")).toBeTruthy();
     fireEvent.click(within(menu).getByRole("button", { name: "Resume" }));
     expect(screen.queryByRole("dialog", { name: "Paused" })).toBeNull();

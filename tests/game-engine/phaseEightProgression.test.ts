@@ -99,12 +99,12 @@ describe("challenges (PRD §9)", () => {
 
 describe("progress by world", () => {
   it("counts completed games and best scores per world", () => {
-    const progress = summarizeProgress([done("projectile-master", 280), done("bridge-builder", 200), done("laser-maze", 150)]);
+    const progress = summarizeProgress([done("roller-coaster", 280), done("rolling-race", 200), done("bottle-band", 150)]);
     const worlds = summarizeWorldProgress(progress, PHYSICS_WORLDS);
     const mechanics = worlds.find((world) => world.worldId === "mechanics")!;
     expect(mechanics.completedGames).toBe(2);
     expect(mechanics.bestScore).toBe(480);
     expect(mechanics.totalGames).toBe(PHYSICS_WORLDS[0]!.entries.filter((entry) => entry.kind === "game").length);
-    expect(worlds.find((world) => world.worldId === "optics")?.completedGames).toBe(1);
+    expect(worlds.find((world) => world.worldId === "waves")?.completedGames).toBe(1);
   });
 });

@@ -29,8 +29,8 @@ test.describe("offline", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.goto("/worlds");
     await expect(page.getByRole("heading", { level: 1, name: "Physics Worlds" })).toBeVisible();
-    await page.goto("/worlds/mechanics/ice-puck-pilot");
-    await expect(page.getByRole("heading", { level: 1, name: "Ice Puck Pilot" })).toBeVisible();
+    await page.goto("/worlds/nuclear/half-life-challenge");
+    await expect(page.getByRole("heading", { level: 1, name: "Half-Life Challenge" })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: /offline/i })).toBeVisible();
     await page.goto("/knowledge/ohms-law");
     await expect(page.getByRole("heading", { level: 1, name: "Ohm's law" })).toBeVisible();
@@ -40,9 +40,9 @@ test.describe("offline", () => {
 
 test.describe("progress", () => {
   test("offers to resume an unfinished game after a reload", async ({ page }) => {
-    await page.goto("/worlds/mechanics/ice-puck-pilot");
+    await page.goto("/worlds/nuclear/half-life-challenge");
     await page.getByRole("button", { name: "Start game" }).click();
-    await page.getByRole("slider", { name: "Thrust" }).fill("3");
+    await page.getByRole("slider", { name: "Time of maximum" }).fill("30");
     await page.waitForTimeout(700);
     await page.reload();
     await expect(page.getByRole("button", { name: "Resume saved game" })).toBeVisible();
@@ -59,12 +59,12 @@ test.describe("progress", () => {
 });
 
 test.describe("live game on a phone-sized screen", () => {
-  test("plays Projectile Master Live with touch controls and no sideways scrolling", async ({ page }) => {
-    await page.goto("/worlds/mechanics/projectile-master/live");
-    await expect(page.getByRole("heading", { level: 1, name: "Projectile Master Live" })).toBeVisible();
+  test("plays Ship Designer Live with touch controls and no sideways scrolling", async ({ page }) => {
+    await page.goto("/worlds/fluids/ship-designer/live");
+    await expect(page.getByRole("heading", { level: 1, name: "Ship Designer Live" })).toBeVisible();
     await expect(page.locator("canvas.live-game__canvas")).toBeVisible();
     await page.getByRole("button", { name: "Start" }).click();
-    await page.getByRole("button", { name: /Launch/ }).click();
+    await page.getByRole("slider", { name: "Crate mass" }).fill("8");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });
@@ -86,8 +86,11 @@ test.describe("arcade game offline", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Light Up the City" })).toBeVisible();
     await page.getByRole("button", { name: "Play" }).click();
     await page.getByRole("button", { name: "Go!" }).click();
-    // Town 1 needs one house on each street: the lever's ← key lowers it a step per press, then Space switches on.
-    for (let i = 0; i < 12; i += 1) await page.keyboard.press("ArrowLeft");
+    // Town 1 starts as one string of four and needs one house per street: ← takes one off per press, Space switches on.
+    for (const perStreet of [3, 2, 1]) {
+      await page.keyboard.press("ArrowLeft");
+      await expect(page.getByText(`12 V · ${perStreet} to a street`)).toBeVisible();
+    }
     await page.keyboard.press("Space");
     await expect(page.getByRole("heading", { level: 2, name: "Level complete!" })).toBeVisible();
     await context.setOffline(false);

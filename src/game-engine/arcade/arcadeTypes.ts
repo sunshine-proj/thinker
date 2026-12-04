@@ -100,6 +100,8 @@ export interface ArcadeGuess<State> {
   readonly goodWithin: number;
   /** The point the guess is compared with, for this level. */
   answer(state: State, level: number): ArcadePoint;
+  /** The levels that ask for the guess; absent means all of them. 3D shell only. */
+  applies?(level: number): boolean;
 }
 
 export interface ArcadeGameDefinition<State> {

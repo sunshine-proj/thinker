@@ -4,13 +4,13 @@ import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN, POINTER_UP, type ArcadeGameDefinition } from "../../src/game-engine/arcade/arcadeTypes";
 import { arcadeFromLive, leverKeys, leverKnob, leversOf, type LiveArcadeState } from "../../src/game-engine/arcade/fromLive";
 import { LIVE_ARCADE_LOADERS } from "../../src/features/arcade-games/liveArcade";
-import { bottleBand, jarFrequency } from "../../src/features/playground-games/bottleBand";
-import { lightUpTheCity } from "../../src/features/playground-games/lightUpTheCity";
+import { skatePark } from "../../src/features/playground-games/skatePark";
 import { waterBalloonFight } from "../../src/features/playground-games/waterBalloonFight";
-import { projectileLive } from "../../src/features/live-games/projectileLive";
+import { runLiveGame } from "../../src/game-engine/live/liveModel";
+import { basketballLive } from "../../src/features/live-games/basketballLive";
 
 const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(), guess: null };
-const profile = { id: "light-up-the-city", title: "Light Up the City", host: "pip" as const, theme: "night" as const, music: "night" as const };
+const profile = { id: "skate-park", title: "Skate Park", host: "pip" as const, theme: "night" as const, music: "night" as const };
 
 describe("live games in the arcade shell", () => {
   it("turns sliders into levers with their own keys, never the game's or the shell's", () => {
@@ -26,58 +26,50 @@ describe("live games in the arcade shell", () => {
   });
 
   it("dragging a lever's knob sets the value on its steps; holding its keys moves it", () => {
-    const arcade = arcadeFromLive(lightUpTheCity, profile);
-    const [lever] = leversOf(lightUpTheCity, profile, 1);
-    let state = arcade.create(1);
-    const end = leverKnob(lever!, lever!.slider, lever!.slider.maximum);
-    const start = leverKnob(lever!, lever!.slider, lever!.slider.minimum);
-    state = arcade.step(state, { ...idle, pointer: { ...start, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 30, 1);
-    state = arcade.step(state, { ...idle, pointer: { x: (start.x + end.x) / 2, y: start.y, down: true } }, 1 / 30, 1);
-    const middle = state.values.perStreet!;
-    expect(Number.isInteger(middle)).toBe(true);
-    expect(middle).toBeGreaterThan(1);
-    state = arcade.step(state, { ...idle, pointer: { x: end.x, y: end.y, down: false }, pressed: new Set([POINTER_UP]) }, 1 / 30, 1);
+    const arcade = arcadeFromLive(skatePark, profile);
+    const [lever] = leversOf(skatePark, profile, 0);
+    const { minimum, maximum, step } = lever!.slider;
+    let state = arcade.create(0);
+    const end = leverKnob(lever!, lever!.slider, maximum);
+    const start = leverKnob(lever!, lever!.slider, minimum);
+    state = arcade.step(state, { ...idle, pointer: { ...start, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 30, 0);
+    state = arcade.step(state, { ...idle, pointer: { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2, down: true } }, 1 / 30, 0);
+    const middle = state.values.height!;
+    expect((middle - minimum) / step).toBeCloseTo(Math.round((middle - minimum) / step), 6);
+    expect(middle).toBeGreaterThan(minimum);
+    expect(middle).toBeLessThan(maximum);
+    state = arcade.step(state, { ...idle, pointer: { ...end, down: false }, pressed: new Set([POINTER_UP]) }, 1 / 30, 0);
     expect(state.dragging).toBeNull();
-    const before = state.values.perStreet!;
-    for (let i = 0; i < 30; i += 1) state = arcade.step(state, { ...idle, held: new Set(["lever-0-down"]) }, 1 / 30, 1);
-    expect(state.values.perStreet!).toBeLessThan(before);
-    expect(state.values.perStreet!).toBeGreaterThanOrEqual(1);
+    const before = state.values.height!;
+    for (let i = 0; i < 30; i += 1) state = arcade.step(state, { ...idle, held: new Set(["lever-0-down"]) }, 1 / 30, 0);
+    expect(state.values.height!).toBeLessThan(before);
+    expect(state.values.height!).toBeGreaterThanOrEqual(minimum);
   });
 
   it("a drag on the scene uses the game's own drag mapping", () => {
-    const arcade = arcadeFromLive(projectileLive, { ...profile, id: "projectile-master-arcade", title: "Projectile Master", levers: [{ key: "angle", x: 700, y: 60, length: 200 }, { key: "speed", x: 700, y: 120, length: 200 }] });
+    const options = { ...profile, id: "basketball-challenge-arcade", title: "Basketball Challenge" };
+    const arcade = arcadeFromLive(basketballLive, options);
     let state = arcade.create(0);
     state = arcade.step(state, { ...idle, pointer: { x: 400, y: 300, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 120, 0);
-    const expected = projectileLive.onDrag!(400 / 960, 1 - 300 / 540, state.values, 0);
-    expect(state.values.angle).toBe(expected.angle);
+    expect(state.values).toMatchObject(basketballLive.onDrag!(400 / 960, 1 - 300 / 540, arcade.create(0).values, 0));
     expect(state.dragging).toBe("scene");
     // A shorter scene (kept above a row of buttons) maps the drag through its own height.
-    const short = arcadeFromLive(projectileLive, { ...profile, id: "projectile-master-arcade", title: "Projectile Master", sceneHeight: 400, levers: [{ key: "angle", x: 700, y: 60, length: 200 }, { key: "speed", x: 700, y: 120, length: 200 }] });
+    const short = arcadeFromLive(basketballLive, { ...options, sceneHeight: 400 });
     const dragged = short.step(short.create(0), { ...idle, pointer: { x: 400, y: 300, down: true }, pressed: new Set([POINTER_DOWN]) }, 1 / 120, 0);
-    expect(dragged.values.angle).toBe(projectileLive.onDrag!(400 / 960, 1 - 300 / 400, dragged.values, 0).angle);
+    expect(dragged.values).toMatchObject(basketballLive.onDrag!(400 / 960, 1 - 300 / 400, short.create(0).values, 0));
   });
 
   it("wins a level through the arcade wrapper exactly as the game decides", () => {
-    const arcade = arcadeFromLive(lightUpTheCity, profile);
-    // Town 1 needs one house per street: hold the lever down to 1, then switch on.
-    const result = runArcadeLevel(arcade as ArcadeGameDefinition<LiveArcadeState<unknown>>, 0, (time) => (time < 0.5 ? { held: ["lever-0-down"] } : { press: ["switch"] }), 5);
-    expect(result.verdict.status).toBe("won");
+    const arcade = arcadeFromLive(skatePark, profile);
+    // The loop course has one lever: hold it up to a height that gets round the loop, then drop in.
+    const height = Array.from({ length: 111 }, (_, i) => 0.5 + i * 0.05).find((h) => runLiveGame(skatePark, 2, (t) => ({ values: { height: h }, press: t === 0 ? ["go"] : [] }), 10).verdict.status === "won")!;
+    const result = runArcadeLevel(arcade as ArcadeGameDefinition<LiveArcadeState<unknown>>, 2, (_time, state) => ((state as LiveArcadeState<unknown>).values.height! < height - 0.01 ? { held: ["lever-0-up"] } : { press: ["go"] }), 15);
+    expect(result.verdict.status, result.verdict.message).toBe("won");
     expect(result.stars).toBeGreaterThan(0);
   });
 
-  it("Bottle Band's Listen plays each jar and its target note through the arcade", () => {
-    const arcade = arcadeFromLive(bottleBand, { ...profile, id: "bottle-band", title: "Bottle Band" });
-    let state = arcade.create(1);
-    state = arcade.step(state, { ...idle, pressed: new Set(["listen"]) }, 1 / 30, 1);
-    state = arcade.step(state, { ...idle, pressed: new Set(["listen"]) }, 1 / 30, 1);
-    const tones = arcade.tones!(state);
-    expect(tones.map((tone) => tone.id)).toEqual([1, 2]);
-    expect(tones[0]!.frequency).toBeCloseTo(jarFrequency(state.values.jar1!), 9);
-    expect(tones[1]!.frequency).toBeCloseTo(523.25, 2);
-  });
-
-  it("all 34 games load with ten levels, match their catalog entry, and draw every level", async () => {
-    expect(Object.keys(LIVE_ARCADE_LOADERS)).toHaveLength(34);
+  it("all 11 games load with ten levels, match their catalog entry, and draw every level", async () => {
+    expect(Object.keys(LIVE_ARCADE_LOADERS)).toHaveLength(11);
     const target: Record<string, unknown> = {};
     const context = new Proxy(target, {
       get: (object, key) => (key in object ? object[key as string] : key === "measureText" ? (text: string) => ({ width: text.length * 7 }) : key === "createLinearGradient" || key === "createRadialGradient" ? () => ({ addColorStop: () => undefined }) : () => undefined),

@@ -1,4 +1,4 @@
-import { calculateProjectileTrajectory } from "../../games/projectile-master/projectileMasterModel";
+import { calculateProjectileTrajectory } from "../../../physics/mechanics/projectileMotion";
 import { STANDARD_GRAVITY } from "../../../physics/core";
 import { createMeasurement } from "../../../simulation/measurements";
 import type { LabDefinition } from "./labTypes";

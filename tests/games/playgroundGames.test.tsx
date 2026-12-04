@@ -6,8 +6,7 @@ import { runLiveGame } from "../../src/game-engine/live/liveModel";
 import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
 import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
 import { PLAYGROUND_GAME_LOADERS } from "../../src/features/playground-games/loaders";
-import { SONGS, bottleBand, jarFrequency, waterForNote } from "../../src/features/playground-games/bottleBand";
-import { TOWNS, checkCity, lightUpTheCity } from "../../src/features/playground-games/lightUpTheCity";
+import { jarFrequency } from "../../src/features/games3d/bottle-band/rules";
 import { VOYAGES, pirateCargoShip, shipCondition } from "../../src/features/playground-games/pirateCargoShip";
 import { COURSES, dropInSpeed, skatePark } from "../../src/features/playground-games/skatePark";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
@@ -45,29 +44,6 @@ describe("playground physics", () => {
 });
 
 describe("every playground level can be won, and the failures happen", () => {
-  it("Light Up the City: one bulb's worth of voltage per house on each street lights every town", () => {
-    TOWNS.forEach((town, level) => {
-      const perStreet = Array.from({ length: town.houses }, (_, i) => i + 1).find((n) => checkCity(level, n).result === "lit")!;
-      expect(perStreet, town.title).toBeDefined();
-      expect(perStreet).toBe(Math.round(town.volts / 12));
-      won(runLiveGame(lightUpTheCity, level, (t) => ({ values: { perStreet }, press: t === 0 ? ["switch"] : [] }), 1));
-    });
-    expect(checkCity(1, 1).result).toBe("fuse-blown");
-    expect(checkCity(1, 3).result).toBe("dim");
-    expect(checkCity(1, 4).result).toBe("dim");
-    expect(TOWNS[2]!.houses).toBe(9);
-  });
-
-  it("Bottle Band: the calculated water depths tune every jar", () => {
-    SONGS.forEach((song, level) => {
-      const values = Object.fromEntries(song.notes.map((note, index) => [`jar${index + 1}`, Math.round(waterForNote(note.hz) * 10) / 10]));
-      song.notes.forEach((note) => expect(waterForNote(note.hz)).toBeGreaterThan(0));
-      won(runLiveGame(bottleBand, level, (t) => ({ values, press: t === 0 ? ["check"] : [] }), 1));
-    });
-    const flat = runLiveGame(bottleBand, 0, (t) => ({ values: { jar1: 0 }, press: t === 0 ? ["check"] : [] }), 1);
-    expect(flat.verdict.message).toMatch(/out of tune/);
-  });
-
   it("Pirate Cargo Ship: balancing each item wins; piling everything on one side capsizes", () => {
     VOYAGES.forEach((voyage, level) => {
       const result = runLiveGame(pirateCargoShip, level, (_t, s) => {
@@ -127,9 +103,9 @@ describe("playground catalog and pages", () => {
 
   it("opens a moved playground game in the arcade shell", async () => {
     await act(async () => {
-      render(<MemoryRouter><ArcadeGameRoute gameId="bottle-band" /></MemoryRouter>);
+      render(<MemoryRouter><ArcadeGameRoute gameId="skate-park" /></MemoryRouter>);
     });
-    expect(await screen.findByRole("heading", { name: "Bottle Band" }, { timeout: 10_000 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Skate Park" }, { timeout: 10_000 })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
   });
 

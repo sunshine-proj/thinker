@@ -61,10 +61,16 @@ export function createModel3D<State>(definition: GameDefinition3D<State>): Simul
   };
 }
 
+/** The guess this level asks for, if any. */
+export function guessFor<State>(definition: GameDefinition3D<State>, level: number) {
+  return definition.guess && (definition.guess.applies?.(level) ?? true) ? definition.guess : undefined;
+}
+
 export function isGoodGuess3D<State>(definition: GameDefinition3D<State>, state: State, level: number, guess: PlanPoint | null): boolean {
-  if (!definition.guess || !guess) return false;
-  const answer = definition.guess.answer(state, level);
-  return Math.hypot(answer.x - guess.x, answer.y - guess.y) <= definition.guess.goodWithin;
+  const spec = guessFor(definition, level);
+  if (!spec || !guess) return false;
+  const answer = spec.answer(state, level);
+  return Math.hypot(answer.x - guess.x, answer.y - guess.y) <= spec.goodWithin;
 }
 
 export interface PlanStep3D {

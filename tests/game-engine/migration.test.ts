@@ -98,8 +98,8 @@ describe("old progress read through the mapping", () => {
   });
 
   it("offers to continue only sessions whose game still exists", () => {
-    const sessions = ["moon-landing", "race-simulator", "mini-golf-planet", "balance-challenge", "circuit-builder", "snooker"].map((gameId) => ({ gameId, savedAt: "2026-11-01T10:00:00.000Z", data: {} }));
-    expect(resumableSessions(sessions).map((session) => session.gameId)).toEqual(["balance-challenge", "circuit-builder", "snooker"]);
+    const sessions = ["moon-landing", "race-simulator", "mini-golf-planet", "power-plant", "circuit-builder", "snooker"].map((gameId) => ({ gameId, savedAt: "2026-11-01T10:00:00.000Z", data: {} }));
+    expect(resumableSessions(sessions).map((session) => session.gameId)).toEqual(["snooker"]);
     expect(resumableSessions(sessions, PLANNED_MIGRATIONS).map((session) => session.gameId)).toEqual(["snooker"]);
   });
 

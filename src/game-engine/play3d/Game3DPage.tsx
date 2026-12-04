@@ -18,7 +18,7 @@ import { NO_ORBIT, approachPose, cameraShot, placeSound, turnOrbit, type CameraM
 import { classifyGesture, type PointerSample } from "./gestures";
 import { MatchSetupScreen, parseSavedMatch, type SavedMatch } from "./duel/MatchScreens";
 import { addResult } from "./duel/record";
-import { initialParameters3D, isGoodGuess3D, type Parameters3D } from "./model";
+import { initialParameters3D, guessFor, isGoodGuess3D, type Parameters3D } from "./model";
 import { createAutoQuality } from "./quality";
 import { createReplayRecorder } from "./replay";
 import { AppLink, GameSettings3D, GraphicsUnavailable } from "./screens3d";
@@ -141,6 +141,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
   const finished = screen === "play" && snapshot.status === "completed";
   const paused = screen === "play" && snapshot.status === "paused";
   const won = finished && verdict.status === "won";
+  const asksGuess = guessFor(definition, level);
   const goodGuess = isGoodGuess3D(definition, game, level, snapshot.parameters.guess);
   const levelStars = won && !match ? definition.stars(game, level, goodGuess) : 0;
   const lostNow = finished && !won && !match;
@@ -269,7 +270,8 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
       if (!poseRef.current || fresh || !pressRef.current?.claimed) poseRef.current = approachPose(poseRef.current ?? goal, goal, dt, fresh || now3d.reducedMotion || !poseRef.current);
       const pose = poseRef.current;
 
-      const answering = definition.guess && current.parameters.guess && current.status === "completed" && !now3d.replaying;
+      const asked = guessFor(definition, playingLevel);
+      const answering = asked && current.parameters.guess && current.status === "completed" && !now3d.replaying;
       view.render({
         previous,
         current: state,
@@ -279,7 +281,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
         time: animation,
         reducedMotion: now3d.reducedMotion,
         guess: current.parameters.guess,
-        answer: answering ? definition.guess!.answer(state, playingLevel) : null,
+        answer: answering ? asked.answer(state, playingLevel) : null,
         aimPath: now3d.screen === "play" && running ? (definition.aimPreview?.(state, playingLevel) ?? []) : [],
         scienceView: now3d.settings.scienceView,
         celebrating: current.status === "completed" && now3d.won && !now3d.replaying,
@@ -501,9 +503,10 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
         else orbitRef.current = turnOrbit(orbitRef.current, camera.yaw ?? 0, 0, camera.zoom ?? 1);
         return;
       }
-      if (screen === "intro" && definition.guess && down && event.key.startsWith("Arrow")) {
+      const asked = guessFor(definition, level);
+      if (screen === "intro" && asked && down && event.key.startsWith("Arrow")) {
         event.preventDefault();
-        const from = parametersRef.current.guess ?? definition.guess.start(level);
+        const from = parametersRef.current.guess ?? asked.start(level);
         const dx = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
         const dy = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
         // Arrow keys move the marker as seen on screen: the overview looks along −y on wide screens, +x on tall ones.
@@ -599,7 +602,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
     } else if (gesture?.kind === "tap") {
       const ground = groundAt(event.clientX, event.clientY);
       if (!ground) return;
-      if (screen === "intro" && definition.guess) placeGuess(ground);
+      if (screen === "intro" && guessFor(definition, level)) placeGuess(ground);
       else if (screen === "play" && snapshot.status === "running") {
         const current = parametersRef.current;
         apply({ ...current, pointer: { ground, down: false, claimed: false }, presses: { ...current.presses, [POINTER_TAP]: (current.presses[POINTER_TAP] ?? 0) + 1 } });
@@ -647,6 +650,11 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
               <span className="arcade-hud__pill">{match ? "Match" : `Level ${level + 1} · ${currentLevel?.title}`}</span>
               {hud.goal && <span className="arcade-hud__pill">{hud.goal.label} {hud.goal.done} / {hud.goal.total}</span>}
               {definition.pills?.(game, level).map((text) => <span className="arcade-hud__pill" key={text}>{text}</span>)}
+              {hud.lives !== undefined && (
+                <span aria-label={`${hud.lives} of ${hud.maxLives ?? hud.lives} tries left`} className="arcade-hud__pill" role="img">
+                  <span aria-hidden="true">{"♥".repeat(Math.max(0, hud.lives))}<span className="arcade-hud__lost">{"♡".repeat(Math.max(0, (hud.maxLives ?? hud.lives) - hud.lives))}</span></span>
+                </span>
+              )}
               {hud.meter && (
                 <span className="arcade-hud__pill arcade-hud__meter">
                   {hud.meter.label}
@@ -794,7 +802,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
                 {won && (
                   <p className="arcade-result__stars">
                     <StarRating max={3} stars={levelStars} />
-                    {definition.guess && snapshot.parameters.guess && <span>{goodGuess ? " Bonus star for a great guess!" : " Your guess was a little off: the diamond shows the real spot."}</span>}
+                    {asksGuess && snapshot.parameters.guess && <span>{goodGuess ? " Bonus star for a great guess!" : " Your guess was a little off: the diamond shows the real spot."}</span>}
                   </p>
                 )}
                 {won && roundText && <p>{roundText}</p>}
@@ -844,17 +852,17 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
               <p className="arcade-banner__eyebrow">Level {level + 1} of {levelCount}</p>
               <h2 id="play3d-level-title">{currentLevel.title}</h2>
               <p>{currentLevel.goal}</p>
-              {definition.guess && (
+              {asksGuess && (
                 <p className="arcade-banner__guess">
-                  <strong>Guess first (optional):</strong> {definition.guess.prompt}{" "}
+                  <strong>Guess first (optional):</strong> {asksGuess.prompt}{" "}
                   {snapshot.parameters.guess ? "Guess placed! Tap again to move it." : "(Arrow keys work too.)"}
                 </p>
               )}
             </div>
             <div className="arcade-panel__actions">
-              <button className="arcade-button arcade-button--go" onClick={go} type="button">{definition.guess && !snapshot.parameters.guess ? "Go without a guess" : "Go!"}</button>
+              <button className="arcade-button arcade-button--go" onClick={go} type="button">{asksGuess && !snapshot.parameters.guess ? "Go without a guess" : "Go!"}</button>
               <button className="arcade-button arcade-button--quiet" onClick={() => showScreen("map")} type="button">Levels</button>
-              <ReadAloudButton text={`${currentLevel.title}. ${currentLevel.goal} ${definition.guess?.prompt ?? ""}`} />
+              <ReadAloudButton text={`${currentLevel.title}. ${currentLevel.goal} ${asksGuess?.prompt ?? ""}`} />
             </div>
           </div>
         )}

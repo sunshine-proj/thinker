@@ -1,11 +1,67 @@
 import { createPlaneView, type Kit } from "../../../game-engine/play3d/three/plane";
 import type { ViewOptions } from "../../../game-engine/play3d/types";
-import { APPLIANCES, APPLIANCE_SPOTS, PARTIES, WORKING_MAX, WORKING_MIN, voltageOf, type DiscoState } from "./rules";
+import { APPLIANCES, APPLIANCE_SPOTS, DIAL, PARTIES, RUN_SECONDS, WORKING_MAX, WORKING_MIN, coilSpot, generate, judgePlant, stationOf, voltageOf, type DiscoState } from "./rules";
 
 const FLOOR = 430;
 const COLOURS = ["#ffd23f", "#ff8fb1", "#3ed6a5", "#7fd0ff"];
 
+function buildStation(kit: Kit, level: number) {
+  const station = stationOf(level)!;
+  kit.ground(FLOOR + 40, "#1f3a4a", 240);
+  const { dial } = station;
+  kit.rod("#4a5578", 14).span({ x: DIAL.x, y: DIAL.top }, { x: DIAL.x, y: DIAL.bottom });
+  const knob = kit.ball("#ffd23f", 22);
+  const reading = kit.label("", 20);
+  // The generator: a coil spinning between the two poles of a magnet.
+  kit.place(kit.box("#e2463b", 60, 150, 60), 330, 250);
+  kit.place(kit.box("#3f7fd1", 60, 150, 60), 590, 250);
+  kit.label("N", 24).at(330, 150, 40);
+  kit.label("S", 24).at(590, 150, 40);
+  const rotor = kit.group();
+  kit.place(rotor, 460, 250, 10);
+  const loops = [-9, 0, 9].map((offset) => {
+    const loop = kit.ring("#f59f00", 70, 4, rotor);
+    loop.position.z = kit.u(offset);
+    return loop;
+  });
+  const coils = station.coils.map((turns, i) => {
+    const spot = coilSpot(station.coils.length, i);
+    kit.place(kit.ring("#f59f00", 22, 7), spot.x, spot.y - 12, 6);
+    const chosen = kit.ring(kit.flat("#ffffff"), 38, 3);
+    kit.place(chosen, spot.x, spot.y - 12, 4);
+    kit.label(`${turns} turns`, 16).at(spot.x, spot.y + 30, 30);
+    return chosen;
+  });
+  const town = [800, 860, 920].map((x) => {
+    kit.place(kit.box("#6fa8e8", 46, 60, 30), x, 290);
+    kit.cone("#5b3a2a", 34, 24).position.copy(kit.pos(x, 248));
+    const window = kit.own("#40455c");
+    kit.place(kit.box(window, 16, 16, 8), x, 290, 20);
+    return window;
+  });
+  const meter = kit.label("", 24);
+  meter.at(820, 190, 40);
+
+  return ({ current: state, reducedMotion }: { current: DiscoState; reducedMotion: boolean }) => {
+    const plant = state.plant!;
+    kit.place(knob, DIAL.x, DIAL.bottom - ((plant.dial - dial.low) / (dial.high - dial.low)) * (DIAL.bottom - DIAL.top), 16);
+    reading.set(dial.kind === "rpm" ? `${Math.round(plant.dial)} rpm` : `${plant.dial.toFixed(2)} T`);
+    reading.at(DIAL.x + 20, DIAL.bottom + 34, 30);
+    coils.forEach((ring, i) => (ring.visible = i === plant.coil));
+    loops.forEach((loop) => (loop.rotation.y = reducedMotion ? 0.6 : state.wheel));
+    const done = plant.run !== null && plant.run >= RUN_SECONDS;
+    const output = done ? generate(station, plant) : null;
+    const light = output ? Math.min(1.2, output.loadPowerWatts / station.targetWatts) : 0;
+    for (const window of town) {
+      window.color.set(light > 0 ? "#fff3a0" : "#40455c");
+      window.emissive.setRGB(light, light * 0.85, light * 0.3);
+    }
+    meter.set(output ? `${output.loadPowerWatts.toFixed(0)} W${judgePlant(station, plant).won ? " ✓" : ""}` : "");
+  };
+}
+
 function build(kit: Kit, level: number) {
+  if (stationOf(level)) return buildStation(kit, level);
   const party = PARTIES[level]!;
   kit.ground(FLOOR, "#1f3a4a", 240);
   for (const [x, size] of [[40, 220], [130, 260], [900, 240], [985, 200]] as const) kit.tree(x, FLOOR, size, -90, "#1f5a3a");

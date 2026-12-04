@@ -1,8 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { BalanceChallengePage } from "../../src/features/games/balance-challenge/BalanceChallengePage";
-import { CircuitBuilderPage } from "../../src/features/games/circuit-builder/CircuitBuilderPage";
-import { ProjectileMasterPage } from "../../src/features/games/projectile-master/ProjectileMasterPage";
+import { FloatingChallengePage } from "../../src/features/games/floating-challenge/FloatingChallengePage";
 import { useProgressStore } from "../../src/store/progressStore";
 
 /** Lets the page finish checking for a saved game before the learner interacts. */
@@ -13,75 +11,73 @@ async function settle() {
 }
 
 describe("resuming an unfinished game", () => {
-  it("offers to resume a Balance Challenge with the saved prediction and round", async () => {
-    const first = render(<BalanceChallengePage />);
+  it("offers to resume a Floating Challenge game with the saved round", async () => {
+    const first = render(<FloatingChallengePage />);
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Start game" }));
-    fireEvent.change(screen.getByRole("spinbutton", { name: /prediction/i }), {
-      target: { value: "4" },
-    });
-    fireEvent.change(screen.getByRole("slider"), { target: { value: "4" } });
-    fireEvent.click(screen.getByRole("button", { name: "Release lever" }));
-    fireEvent.click(screen.getByRole("button", { name: "Next lever" }));
+    fireEvent.change(screen.getByRole("spinbutton", { name: /prediction/i }), { target: { value: "300" } });
+    fireEvent.change(screen.getByRole("slider", { name: /Block density/ }), { target: { value: "300" } });
+    fireEvent.click(screen.getByRole("button", { name: "Drop it in" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next object" }));
     first.unmount();
 
     await waitFor(async () => {
-      expect(await useProgressStore.getState().loadSession("balance-challenge")).not.toBeNull();
+      expect(await useProgressStore.getState().loadSession("floating-challenge")).not.toBeNull();
     });
 
-    render(<BalanceChallengePage />);
+    render(<FloatingChallengePage />);
     fireEvent.click(await screen.findByRole("button", { name: "Resume saved game" }));
 
-    expect(screen.getByText("Three weights")).toBeTruthy();
+    expect(screen.getByText("The hollow ball")).toBeTruthy();
     expect(screen.getByText("Game paused. Resume when you are ready to continue.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Resume saved game" })).toBeNull();
-    expect(screen.getByText(/1 \/ 3 levers/)).toBeTruthy();
+    expect(screen.getByText(/1 \/ 3 objects/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Resume game" }));
     expect(screen.getByText("Playing")).toBeTruthy();
   });
 
   it("starts fresh and forgets the saved game", async () => {
-    const first = render(<ProjectileMasterPage />);
+    const first = render(<FloatingChallengePage />);
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Start game" }));
     first.unmount();
     await waitFor(async () => {
-      expect(await useProgressStore.getState().loadSession("projectile-master")).not.toBeNull();
+      expect(await useProgressStore.getState().loadSession("floating-challenge")).not.toBeNull();
     });
 
-    render(<ProjectileMasterPage />);
+    render(<FloatingChallengePage />);
     fireEvent.click(await screen.findByRole("button", { name: "Start fresh" }));
 
     await waitFor(async () => {
-      expect(await useProgressStore.getState().loadSession("projectile-master")).toBeNull();
+      expect(await useProgressStore.getState().loadSession("floating-challenge")).toBeNull();
     });
     expect(screen.getByRole("button", { name: "Start game" })).toBeTruthy();
   });
 
   it("ignores a corrupt save instead of crashing", async () => {
-    await useProgressStore.getState().saveSession("circuit-builder", {
+    await useProgressStore.getState().saveSession("floating-challenge", {
       roundIndex: 99,
       status: "playing",
     });
 
-    render(<CircuitBuilderPage />);
+    render(<FloatingChallengePage />);
 
     await waitFor(async () => {
-      expect(await useProgressStore.getState().loadSession("circuit-builder")).toBeNull();
+      expect(await useProgressStore.getState().loadSession("floating-challenge")).toBeNull();
     });
     expect(screen.queryByRole("button", { name: "Resume saved game" })).toBeNull();
     expect(screen.getByRole("button", { name: "Start game" })).toBeTruthy();
   });
 
   it("does not keep a finished game as resumable", async () => {
-    const first = render(<ProjectileMasterPage />);
+    const first = render(<FloatingChallengePage />);
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Start game" }));
     fireEvent.click(screen.getByRole("button", { name: "Restart" }));
     first.unmount();
 
     await waitFor(async () => {
-      expect(await useProgressStore.getState().loadSession("projectile-master")).toBeNull();
+      expect(await useProgressStore.getState().loadSession("floating-challenge")).toBeNull();
     });
   });
 });

@@ -1,160 +1,33 @@
 import { describe, expect, it } from "vitest";
 import { PHYSICS_WORLDS, findCatalogEntry } from "../../src/data/games/gameCatalog";
+import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
 import { PHYSICS_TOPICS } from "../../src/data/topics";
-import { CART_META, CART_ROUNDS, runCarts } from "../../src/features/games/cart-collider/cartCollider";
-import { CartColliderPage } from "../../src/features/games/cart-collider/CartColliderPage";
-import { DOPPLER_META, DOPPLER_ROUNDS, runDoppler } from "../../src/features/games/doppler-chase/dopplerChase";
-import { DopplerChasePage } from "../../src/features/games/doppler-chase/DopplerChasePage";
-import { ENTROPY_META, ENTROPY_ROUNDS, fewestParticlesBelow, runEntropy } from "../../src/features/games/entropy-shuffle/entropyShuffle";
-import { EntropyShufflePage } from "../../src/features/games/entropy-shuffle/EntropyShufflePage";
 import { HONEY_META, HONEY_ROUNDS, runHoney } from "../../src/features/games/honey-drop-race/honeyDropRace";
 import { HoneyDropRacePage } from "../../src/features/games/honey-drop-race/HoneyDropRacePage";
-import { PUCK_META, PUCK_ROUNDS, runPuck } from "../../src/features/games/ice-puck-pilot/icePuckPilot";
-import { IcePuckPilotPage } from "../../src/features/games/ice-puck-pilot/IcePuckPilotPage";
 import { REACTOR_META, REACTOR_ROUNDS, runReactor } from "../../src/features/games/reactor-operator/reactorOperator";
 import { ReactorOperatorPage } from "../../src/features/games/reactor-operator/ReactorOperatorPage";
-import { RESONANCE_META, RESONANCE_ROUNDS, dampingForPeak, runResonance } from "../../src/features/games/resonance-swing/resonanceSwing";
-import { ResonanceSwingPage } from "../../src/features/games/resonance-swing/ResonanceSwingPage";
-import { ROLL_META, ROLL_ROUNDS, hoopHeadStart, runRoll } from "../../src/features/games/rolling-race/rollingRace";
-import { RollingRacePage } from "../../src/features/games/rolling-race/RollingRacePage";
-import { SLED_META, SLED_ROUNDS, runSled } from "../../src/features/games/sled-slope/sledSlope";
-import { SledSlopePage } from "../../src/features/games/sled-slope/SledSlopePage";
-import { STAR_META, STAR_ROUNDS, runStar } from "../../src/features/games/star-classifier/starClassifier";
-import { StarClassifierPage } from "../../src/features/games/star-classifier/StarClassifierPage";
-import { checkGuards, playThrough } from "../helpers/playthrough";
+import { playThrough } from "../helpers/playthrough";
 
 const round = <T,>(rounds: readonly T[], i: number) => rounds[i] as T;
 
 describe("every PRD §4.2 topic is taught by at least one game or experiment (task 98)", () => {
   it.each(PHYSICS_TOPICS.map((topic) => [topic.id, topic] as const))("%s", (id) => {
-    const games = PHYSICS_WORLDS.flatMap((world) => world.entries).filter((entry) => entry.topics.includes(id));
+    const games = [...PHYSICS_WORLDS.flatMap((world) => world.entries), ...ARCADE_GAMES].filter((entry) => entry.topics.includes(id));
     expect(games.length, `nothing teaches ${id}`).toBeGreaterThan(0);
   });
 
   it("registers the games of this phase in their worlds", () => {
     const expected: Record<string, string> = {
-      "ice-puck-pilot": "mechanics", "sled-slope": "mechanics", "cart-collider": "mechanics", "rolling-race": "mechanics",
-      "entropy-shuffle": "thermodynamics", "resonance-swing": "waves", "doppler-chase": "waves", "star-classifier": "astronomy", "honey-drop-race": "fluids", "reactor-operator": "nuclear",
+      "honey-drop-race": "fluids", "reactor-operator": "nuclear",
     };
     for (const [id, world] of Object.entries(expected)) {
       expect(findCatalogEntry(id)?.path).toBe(`/worlds/${world}/${id}`);
     }
-  });
-});
-
-describe("Ice Puck Pilot", () => {
-  it("needs 3 N for 3 m/s, brakes 4 m before the line and sends the sled off at 3 m/s", () => {
-    expect(runPuck(round(PUCK_ROUNDS, 0), { mass: 0.5, force: 3 }).success).toBe(true);
-    expect(runPuck(round(PUCK_ROUNDS, 0), { mass: 0.5, force: 4 }).feedback).toMatch(/too fast/);
-    expect(runPuck(round(PUCK_ROUNDS, 1), { speed: 4, brakeStart: 6 }).headline).toBeCloseTo(10, 9);
-    expect(runPuck(round(PUCK_ROUNDS, 1), { speed: 4, brakeStart: 7 }).feedback).toMatch(/past/);
-    const pushoff = runPuck(round(PUCK_ROUNDS, 2), { force: 120, sledSpeed: 3 });
-    expect(pushoff.success).toBe(true);
-    expect(pushoff.predictionActual).toBeCloseTo(1, 12);
-  });
-  it("guards and plays through", async () => {
-    checkGuards(IcePuckPilotPage, PUCK_META, { sliders: { Thrust: 1 }, prediction: 3, feedback: /too slow/ });
-  });
-  it("plays through", async () => {
-    await playThrough(IcePuckPilotPage, PUCK_META, [{ sliders: { Thrust: 3 }, prediction: 3 }, { sliders: { "Start braking at": 6 }, prediction: 6 }, { sliders: { "Sled speed": 3 }, prediction: 1 }]);
-  });
-});
-
-describe("Sled Slope", () => {
-  it("slips just past 7.97°, stops 30 m along the flat and slides steadily at 16.7°", () => {
-    expect(runSled(round(SLED_ROUNDS, 0), { angle: 8 }).success).toBe(true);
-    expect(runSled(round(SLED_ROUNDS, 0), { angle: 7 }).feedback).toMatch(/still holds/);
-    expect(runSled(round(SLED_ROUNDS, 0), { angle: 12 }).feedback).toMatch(/more than/);
-    expect(runSled(round(SLED_ROUNDS, 1), { slope: 15, length: 7.15 }).headline).toBeCloseTo(30.1, 0);
-    expect(runSled(round(SLED_ROUNDS, 1), { slope: 15, length: 7.15 }).predictionActual).toBeCloseTo(7.126, 2);
-    expect(runSled(round(SLED_ROUNDS, 2), { angle: 16.7 }).success).toBe(true);
-    expect(runSled(round(SLED_ROUNDS, 2), { angle: 25 }).feedback).toMatch(/speeds up/);
-  });
-  it("plays through", async () => {
-    await playThrough(SledSlopePage, SLED_META, [{ sliders: { "Slope angle": 8 }, prediction: 8 }, { sliders: { "Slope length": 7.15 }, prediction: 7.1 }, { sliders: { "Ramp angle": 16.7 }, prediction: 16.7 }]);
-  });
-});
-
-describe("Cart Collider", () => {
-  it("needs a 2 kg target for sticky 1.5 m/s, 2 kg for an elastic bounce-back and e = 0.6", () => {
-    const sticky = runCarts(round(CART_ROUNDS, 0), { speedA: 3, massB: 2 });
-    expect(sticky.velocityB).toBeCloseTo(1.5, 12);
-    expect(sticky.energyLostFraction).toBeCloseTo(0.5, 12);
-    expect(runCarts(round(CART_ROUNDS, 1), { speedA: 3, massB: 2 }).velocityA).toBeCloseTo(-1, 12);
-    expect(runCarts(round(CART_ROUNDS, 1), { speedA: 3, massB: 2 }).energyLostFraction).toBeCloseTo(0, 12);
-    expect(runCarts(round(CART_ROUNDS, 1), { speedA: 3, massB: 0.5 }).feedback).toMatch(/heavier/);
-    expect(runCarts(round(CART_ROUNDS, 2), { speedA: 3, restitution: 0.6 }).success).toBe(true);
-  });
-  it("plays through", async () => {
-    await playThrough(CartColliderPage, CART_META, [{ sliders: { "Mass of the resting cart": 2 }, prediction: 2 }, { sliders: { "Mass of the resting cart": 2 }, prediction: 2 }, { sliders: { "Coefficient of restitution e": 0.6 }, prediction: 0.6 }]);
-  });
-});
-
-describe("Rolling Race", () => {
-  it("gives the hoop a 0.75 m head start, tilts the ramp 14.7° and spins the skater at 8.75 rev/s", () => {
-    expect(hoopHeadStart()).toBeCloseTo(0.75, 12);
-    expect(runRoll(round(ROLL_ROUNDS, 0), { slope: 10, headStart: 0.75 }).success).toBe(true);
-    expect(runRoll(round(ROLL_ROUNDS, 0), { slope: 10, headStart: 0.2 }).feedback).toMatch(/disc wins/);
-    expect(runRoll(round(ROLL_ROUNDS, 1), { angle: 14.7 }).headline).toBeCloseTo(1.5, 2);
-    expect(runRoll(round(ROLL_ROUNDS, 2), { inertia: 1.2, spin: 8.75 }).success).toBe(true);
-  });
-  it("plays through", async () => {
-    await playThrough(RollingRacePage, ROLL_META, [{ sliders: { "Hoop's head start": 0.75 }, prediction: 0.75 }, { sliders: { "Ramp angle": 14.7 }, prediction: 14.7 }, { sliders: { "New spin rate": 8.75 }, prediction: 8.75 }]);
-  });
-});
-
-describe("Entropy Shuffle", () => {
-  it("needs 7 particles, finds the 5–5 split and a rise of ln 184 756 = 12.13 k", () => {
-    expect(fewestParticlesBelow(0.01)).toBe(7);
-    expect(runEntropy(round(ENTROPY_ROUNDS, 0), { particles: 7 }).success).toBe(true);
-    expect(runEntropy(round(ENTROPY_ROUNDS, 0), { particles: 9 }).feedback).toMatch(/fewer would do/);
-    expect(runEntropy(round(ENTROPY_ROUNDS, 1), { particles: 10, left: 5 }).headline).toBe(252);
-    expect(runEntropy(round(ENTROPY_ROUNDS, 1), { particles: 10, left: 3 }).success).toBe(false);
-    expect(runEntropy(round(ENTROPY_ROUNDS, 2), { particles: 20, deltaS: 12.15 }).predictionActual).toBeCloseTo(12.127, 3);
-  });
-  it("plays through", async () => {
-    await playThrough(EntropyShufflePage, ENTROPY_META, [{ sliders: { "Number of particles": 7 }, prediction: 7 }, { sliders: { "Particles on the left": 5 }, prediction: 5 }, { sliders: { "Entropy rise ΔS": 12.15 }, prediction: 12 }]);
-  });
-});
-
-describe("Resonance Swing", () => {
-  it("pushes at 0.315 Hz, sings 880 Hz and needs ζ ≈ 0.05 for 10×", () => {
-    expect(runResonance(round(RESONANCE_ROUNDS, 0), { length: 2.5, frequency: 0.315 }).success).toBe(true);
-    expect(runResonance(round(RESONANCE_ROUNDS, 0), { length: 2.5, frequency: 0.5 }).feedback).toMatch(/out of step/);
-    expect(runResonance(round(RESONANCE_ROUNDS, 1), { natural: 880, frequency: 880 }).success).toBe(true);
-    expect(runResonance(round(RESONANCE_ROUNDS, 1), { natural: 880, frequency: 879 }).success).toBe(false);
-    expect(dampingForPeak(10)).toBeCloseTo(0.05, 3);
-    expect(runResonance(round(RESONANCE_ROUNDS, 2), { natural: 1.9, damping: 0.052 }).success).toBe(true);
-    expect(runResonance(round(RESONANCE_ROUNDS, 2), { natural: 1.9, damping: 0.01 }).feedback).toMatch(/add damping/);
-  });
-  it("plays through", async () => {
-    await playThrough(ResonanceSwingPage, RESONANCE_META, [{ sliders: { "Push frequency": 0.315 }, prediction: 0.315 }, { sliders: { "Your note": 880 }, prediction: 880 }, { sliders: { "Damping ratio ζ": 0.052 }, prediction: 0.05 }]);
-  });
-});
-
-describe("Doppler Chase", () => {
-  it("finds 27.1 m/s, 24.5 m/s and 13.7 m/s", () => {
-    const approach = runDoppler(round(DOPPLER_ROUNDS, 0), { siren: 700, speed: 27.1 });
-    expect(approach.heardHz).toBeCloseTo(760, 0);
-    expect(approach.success).toBe(true);
-    expect(runDoppler(round(DOPPLER_ROUNDS, 1), { speed: 24.5 }).predictionActual).toBeCloseTo(24.5, 1);
-    expect(runDoppler(round(DOPPLER_ROUNDS, 1), { speed: 24.5 }).sourceHz).toBeCloseTo(696.4, 1);
-    expect(runDoppler(round(DOPPLER_ROUNDS, 2), { siren: 500, speed: 13.75 }).success).toBe(true);
-  });
-  it("plays through", async () => {
-    await playThrough(DopplerChasePage, DOPPLER_META, [{ sliders: { "Ambulance speed": 27.1 }, prediction: 27 }, { sliders: { "Car speed": 24.5 }, prediction: 24.5 }, { sliders: { "Cyclist speed": 13.75 }, prediction: 13.7 }]);
-  });
-});
-
-describe("Star Classifier", () => {
-  it("reads 9992 K, 813 R☉ and 0.0248 L☉", () => {
-    expect(runStar(round(STAR_ROUNDS, 0), { peak: 290, temperature: 9990 }).success).toBe(true);
-    expect(runStar(round(STAR_ROUNDS, 0), { peak: 290, temperature: 5000 }).feedback).toMatch(/hotter/);
-    expect(runStar(round(STAR_ROUNDS, 1), { temperature: 3600, radius: 813 }).predictionActual).toBeCloseTo(812.9, 0);
-    expect(runStar(round(STAR_ROUNDS, 2), { radius: 0.0084, luminosity: 0.0248 }).success).toBe(true);
-  });
-  it("plays through", async () => {
-    await playThrough(StarClassifierPage, STAR_META, [{ sliders: { "Surface temperature": 9990 }, prediction: 10000 }, { sliders: { Radius: 813 }, prediction: 800 }, { sliders: { Luminosity: 0.0248 }, prediction: 0.025 }]);
+    // Both waves games of this phase were rebuilt in 3D: Resonance Swing is now part of Opera Glass Smash.
+    expect(findCatalogEntry("opera-glass-smash")?.path).toBe("/games/opera-glass-smash");
+    expect(findCatalogEntry("doppler-chase")?.path).toBe("/games/doppler-chase");
+    // Star Classifier is now the telescope levels of Star Garden.
+    expect(findCatalogEntry("star-garden")?.path).toBe("/games/star-garden");
   });
 });
 

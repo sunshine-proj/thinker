@@ -71,6 +71,15 @@ describe("3D game shell", () => {
     expect(panel.querySelector("input")).toBeNull();
   });
 
+  it("shows the tries a game has left", async () => {
+    const { module } = fakeModule();
+    const definition = { ...miniGolf, hud: (state: GolfState, level: number) => ({ ...miniGolf.hud(state, level), lives: 2, maxLives: 3 }) };
+    open({ ...module, definition });
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go without a guess" }));
+    expect(screen.getByRole("img", { name: "2 of 3 tries left" }).textContent).toBe("♥♥♡");
+  });
+
   it("pauses when the page is hidden", async () => {
     const { module } = fakeModule();
     open(module);

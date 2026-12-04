@@ -8,21 +8,15 @@ import { runLiveGame } from "../../src/game-engine/live/liveModel";
 import { LiveGameRoute } from "../../src/features/live-games/LiveGameRoute";
 import { LIVE_GAME_LOADERS } from "../../src/features/live-games/loaders";
 import { LIVE_GAMES } from "../../src/features/live-games";
-import { atomLive } from "../../src/features/live-games/atomLive";
 import { basketballLive } from "../../src/features/live-games/basketballLive";
-import { laserLive, traceLevel } from "../../src/features/live-games/laserLive";
-import { TARGETS, projectileLive } from "../../src/features/live-games/projectileLive";
 import { reactorLive, reactivityFor } from "../../src/features/live-games/reactorLive";
 import { bargeCondition, shipLive } from "../../src/features/live-games/shipLive";
-import { SWING_LEVELS, fewestPushes, swingLive } from "../../src/features/live-games/swingLive";
-import { thermostatLive } from "../../src/features/live-games/thermostatLive";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
-import { calculateTransitionWavelengthNm } from "../../src/physics/quantum";
 
 describe("live games registry", () => {
   it("has one flagship live game per physics world, each linked from its classic game", () => {
-    // Astronomy and electromagnetism lost theirs when Phase 13 rebuilt those games in 3D.
-    const rebuilt = new Set(["astronomy", "electromagnetism"]);
+    // These lost theirs when those games were rebuilt in 3D (Phases 13 and 14).
+    const rebuilt = new Set(["astronomy", "electromagnetism", "mechanics", "modern-physics", "optics", "thermodynamics", "waves"]);
     expect(new Set(LIVE_GAMES.map((game) => game.worldId))).toEqual(new Set(PHYSICS_WORLDS.map((world) => world.id).filter((id) => !rebuilt.has(id))));
     for (const game of LIVE_GAMES) {
       expect(game.relatedGameId).toBeTruthy();
@@ -35,69 +29,11 @@ describe("live games registry", () => {
   });
 });
 
-/** Every arcade level of a game (ROADMAP task 213: ten per game). */
-const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
 const expectWin = (result: { verdict: { status: string; message: string } }) => {
   expect(result.verdict.status, result.verdict.message).toBe("won");
 };
 
 describe("every live level can be won by a sensible player", () => {
-  it("Projectile Master Live: v = √(D g) at 45°", () => {
-    TARGETS.forEach((distance, level) => {
-      expectWin(runLiveGame(projectileLive, level, (t) => ({ values: { angle: 45, speed: Math.sqrt(distance * STANDARD_GRAVITY) }, press: t === 0 ? ["launch"] : [] }), 10));
-    });
-    const miss = runLiveGame(projectileLive, 0, (_t, state) => ({ values: { angle: 45, speed: 10 }, press: state.ball ? [] : ["launch"] }), 60);
-    expect(miss.verdict.status).toBe("lost");
-  });
-
-  it("Temperature Control Live: a proportional thermostat survives every night", () => {
-    for (const level of ALL_LEVELS) {
-      expectWin(runLiveGame(thermostatLive, level, (_t, s) => ({ values: { heater: Math.max(0, Math.min(5000, 2500 + 4000 * (21 - s.temperature))) } }), 7 * 3600));
-    }
-    expect(runLiveGame(thermostatLive, 1, () => ({ values: { heater: 0 } }), 7 * 3600).verdict.status).toBe("lost");
-  });
-
-  it("Laser Maze Live: some mirror setting reaches every target", () => {
-    for (const level of ALL_LEVELS) {
-      const mirrors = laserLive.sliders(level).length;
-      let found: Record<string, number> | null = null;
-      for (let a = 0; a <= 180 && !found; a += 0.5) {
-        for (let b = 0; b <= (mirrors === 2 ? 180 : 0) && !found; b += 0.5) {
-          const values: Record<string, number> = mirrors === 2 ? { mirror1: a, mirror2: b } : { mirror1: a };
-          if (traceLevel(level, values).hitTarget) found = values;
-        }
-      }
-      expect(found, `level ${level}`).not.toBeNull();
-      expectWin(runLiveGame(laserLive, level, () => ({ values: found! }), 2));
-    }
-  });
-
-  it("Resonance Swing Live: pushing once per pass at the bottom works; random timing wastes pushes", () => {
-    for (const level of ALL_LEVELS) {
-      let last = 0;
-      const result = runLiveGame(swingLive, level, (_t, s) => {
-        const crossed = Math.sign(s.angle) !== Math.sign(last) || (s.angularVelocity === 0 && s.angle === last);
-        last = s.angle;
-        return { press: crossed ? [SWING_LEVELS[level]!.brake ? "brake" : "push"] : [] };
-      }, 300);
-      expectWin(result);
-      expect(swingLive.stars(result.state, level)).toBeGreaterThanOrEqual(2);
-      expect(Math.abs(result.state.pushes - fewestPushes(level))).toBeLessThanOrEqual(2);
-    }
-  });
-
-  it("Atom Builder Live: hydrogen absorbs exactly the right lines and emits 656 nm on the way down", () => {
-    // One photon per level: lift the electron from n = 1 to this level.
-    const shots = [2, 4, 3, 3, 2, 5, 4, 6, 5, 7].map((n) => calculateTransitionWavelengthNm(1, n, 1));
-    shots.forEach((wavelength, level) => {
-      const result = runLiveGame(atomLive, level, (t) => ({ values: { wavelength }, press: t === 0 ? ["fire"] : [] }), 10);
-      expectWin(result);
-      expect(atomLive.stars(result.state, level)).toBe(3);
-    });
-    const ionise = runLiveGame(atomLive, 0, (t) => ({ values: { wavelength: 85 }, press: t === 0 ? ["fire"] : [] }), 2);
-    expect(ionise.verdict.status).toBe("lost");
-  });
-
   it("Ship Designer Live: balanced loading wins; one-sided loading capsizes", () => {
     [30, 80, 120, 20, 50, 60, 100, 90, 110, 130].forEach((tonnes, level) => {
       let loaded = 0;
@@ -158,25 +94,24 @@ describe("live game page", () => {
     );
 
   it("renders levels, controls and a link back to the classic game", async () => {
-    renderLive("/worlds/mechanics/projectile-master/live");
-    expect(await screen.findByRole("heading", { level: 1, name: "Projectile Master Live" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /Launch/ })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /classic round-based version/ }).getAttribute("href")).toBe("/worlds/mechanics/projectile-master");
+    renderLive("/worlds/fluids/ship-designer/live");
+    expect(await screen.findByRole("heading", { level: 1, name: "Ship Designer Live" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /classic round-based version/ }).getAttribute("href")).toBe("/worlds/fluids/ship-designer");
     fireEvent.click(screen.getByRole("button", { name: /^2\. / }));
     expect(screen.getByText(/Ready\. Press Start/)).toBeTruthy();
   });
 
-  it("starts with an action and updates live sliders", async () => {
-    renderLive("/worlds/mechanics/projectile-master/live");
-    fireEvent.change(await screen.findByRole("slider", { name: "Launch speed" }), { target: { value: "14" } });
-    expect(screen.getByText("14.0 m/s")).toBeTruthy();
-    expect(screen.getByText(/PREDICTED RANGE/).parentElement?.textContent).toMatch(/20\.0 m/);
+  it("updates live sliders", async () => {
+    renderLive("/worlds/fluids/ship-designer/live");
+    const [slider] = await screen.findAllByRole("slider");
+    fireEvent.change(slider!, { target: { value: slider!.getAttribute("max") } });
+    expect((slider as HTMLInputElement).value).toBe(slider!.getAttribute("max"));
   });
 
   it("shows not-found for a game without a live version or a wrong world", async () => {
     renderLive("/worlds/mechanics/bridge-builder/live");
     expect(screen.queryByRole("heading", { name: /Live/ })).toBeNull();
-    renderLive("/worlds/optics/projectile-master/live");
+    renderLive("/worlds/mechanics/ship-designer/live");
     expect(screen.queryByText("Loading the game…")).toBeNull();
   });
 

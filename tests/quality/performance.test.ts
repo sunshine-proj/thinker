@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LABS } from "../../src/features/experiments/labs";
 import { defaultLabValues } from "../../src/features/experiments/labs/labTypes";
-import { runSystem, SYSTEM_ROUNDS } from "../../src/features/games/solar-system-builder/solarSystemBuilder";
+import { runSystem } from "../../src/features/games3d/solar-system-builder/rules";
 import { runTennis, TENNIS_ROUNDS } from "../../src/features/games/tennis-physics/tennisPhysics";
 import { integrateOrbit } from "../../src/physics/astronomy";
 import { EARTH_GRAVITATIONAL_PARAMETER as MU, EARTH_MEAN_RADIUS as R, Vector2 } from "../../src/physics/core";
@@ -25,7 +25,8 @@ describe("simulation cost stays small enough for phones", () => {
   });
 
   it("runs the heaviest game models well inside one second", () => {
-    expect(slowest(() => runSystem(SYSTEM_ROUNDS[2]!, { star: 1, distance: 1, speed: 39.4 })), "N-body comet").toBeLessThan(500);
+    expect(slowest(() => runSystem(5, [39.4])), "N-body comet").toBeLessThan(500);
+    expect(slowest(() => runSystem(9, [0.8, 1.26, 3.17])), "N-body three planets").toBeLessThan(750);
     expect(slowest(() => runTennis(TENNIS_ROUNDS[0]!, { angle: -6, speed: 56.7 })), "tennis drag").toBeLessThan(250);
     for (const [id, values] of [["spectrum-lab", { duration: 1.5 }], ["string-wave-lab", { speed: 12, time: 8 }]] as const) {
       const lab = LABS.find((item) => item.id === id)!;

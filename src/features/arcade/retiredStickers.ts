@@ -25,6 +25,7 @@ const page = (id: string, title: string, theme: ArcadeThemeId, sprite: CardSprit
 
 export const RETIRED_STICKER_PAGES: readonly RetiredStickerPage[] = [
   page("moon-landing-arcade", "Moon Landing", "space", "rocket"),
+  page("atom-builder-arcade", "Atom Builder", "space", "atom"),
   page("rocket-delivery", "Rocket Delivery", "space", "rocket"),
   page("water-rocket-club", "Water Rocket Club", "day", "rocket", 10, [
     { id: "lift-off", title: "Lift-off", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
@@ -40,5 +41,9 @@ export const RETIRED_STICKER_PAGES: readonly RetiredStickerPage[] = [
     { id: "smooth-stops", title: "Smooth Stops", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
   ]),
   page("magnet-fishing", "Magnet Fishing", "night", "fish"),
+  page("projectile-master-arcade", "Projectile Master", "day", "ball"),
+  page("temperature-control-arcade", "Temperature Control", "day", "flame"),
+  page("laser-maze-arcade", "Laser Maze", "night", "prism"),
+  page("resonance-swing-arcade", "Resonance Swing", "underwater", "pendulums"),
   page("slingshot-probe", "Slingshot Space Probe", "space", "satellite"),
 ];

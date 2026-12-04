@@ -132,7 +132,7 @@ const gravityDisappears: ThoughtExperiment = {
     ],
   },
   related: [
-    { title: "Orbit Simulator", path: "/worlds/astronomy/orbit-simulator" },
+    { title: "Satellite Juggler", path: "/games/satellite-juggler" },
     { title: "Orbital Motion lab", path: "/experiments/orbital-motion" },
   ],
 };
@@ -220,7 +220,7 @@ const gravityDoubles: ThoughtExperiment = {
   },
   related: [
     { title: "Gravity Comparison lab", path: "/experiments/gravity-comparison" },
-    { title: "Planet Designer", path: "/worlds/astronomy/planet-designer" },
+    { title: "Planet Bakery", path: "/games/planet-bakery" },
   ],
 };
 
@@ -398,7 +398,7 @@ const nearLightSpeed: ThoughtExperiment = {
     ],
   },
   related: [
-    { title: "Black Hole Explorer", path: "/worlds/astronomy/black-hole-explorer" },
+    { title: "Black Hole Courier", path: "/games/black-hole-courier" },
     { title: "Particle Accelerator", path: "/experiments/particle-accelerator" },
   ],
 };
@@ -487,8 +487,8 @@ const twoMoons: ThoughtExperiment = {
     ],
   },
   related: [
-    { title: "Solar System Builder", path: "/worlds/astronomy/solar-system-builder" },
-    { title: "Orbit Simulator", path: "/worlds/astronomy/orbit-simulator" },
+    { title: "Solar System Builder", path: "/games/solar-system-builder" },
+    { title: "Satellite Juggler", path: "/games/satellite-juggler" },
   ],
 };
 
@@ -683,8 +683,8 @@ const slowerLight: ThoughtExperiment = {
     ],
   },
   related: [
-    { title: "Echo Explorer", path: "/worlds/waves/echo-explorer" },
-    { title: "Black Hole Explorer", path: "/worlds/astronomy/black-hole-explorer" },
+    { title: "Bat Night Hunt", path: "/games/bat-night-hunt" },
+    { title: "Black Hole Courier", path: "/games/black-hole-courier" },
   ],
 };
 

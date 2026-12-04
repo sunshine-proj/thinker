@@ -3,7 +3,7 @@ import { NEW_SEARCH, SKILLS, advanceSearch, aimWithError, considered, searchDone
 import { isComputer, otherSide, sideName, turnText, type Side } from "../../../game-engine/play3d/duel/turns";
 import type { GameDefinition3D, Input3D, MatchSetup, PlanPoint, Skill, Sound3D } from "../../../game-engine/play3d/types";
 import { blastDamage, crater, createGround, groundHeight, groundWidth, settleGround, stepShot, type Air, type Ground, type Shot } from "../../../physics/mechanics/artillery";
-import { BATTLEFIELDS, WORLDS, battlefieldOf, type Battlefield } from "./fields";
+import { ARENAS, BATTLEFIELDS, WORLDS, battlefieldOf, type Battlefield } from "./fields";
 
 /**
  * Tank Duel (ROADMAP tasks 249–253): turn-based artillery. Pull back from your tank to set the barrel angle and the
@@ -24,6 +24,8 @@ export const POWER_STEP = 0.5;
 /** Power (m/s) per metre pulled back. */
 export const POWER_PER_METRE = 2.5;
 export const GRAB_RADIUS = 6;
+/** How close to a practice target a shell must land to count, m. */
+export const PRACTICE_HIT = 2.5;
 
 export interface ShellType {
   readonly id: string;
@@ -79,6 +81,8 @@ export interface TankState {
   readonly shots: number;
   readonly turns: number;
   readonly winner: Side | null;
+  /** Hits on a practice range: targets knocked over, and which kinds of arc have hit. */
+  readonly practised: { readonly hits: number; readonly low: boolean; readonly high: boolean };
   readonly message: string;
   readonly computer: { readonly search: Search; readonly wait: number } | null;
   readonly events: readonly Sound3D[];
@@ -90,8 +94,9 @@ export function createTanks(level: number, match?: MatchSetup): TankState {
   const index = match ? match.arena : level;
   const field = battlefieldOf(index);
   const ground = createGround(FIELD_LENGTH, 0.5, field.ground);
-  const tank = (side: Side): Tank => ({ x: TANK_X[side], y: groundHeight(ground, TANK_X[side]), health: FULL_HEALTH, angle: 45, power: 20, shell: 0, used: SHELLS.map(() => 0) });
-  return { match: match ?? null, field: index, ground, tanks: [tank(0), tank(1)], turn: 0, phase: "aim", shot: null, flight: 0, trail: [], blast: null, aiming: false, shots: 0, turns: 0, winner: null, message: match ? turnText(match, 0) : field.goal, computer: null, events: [] };
+  const at = (side: Side) => (side === 1 ? (field.practice?.targets[0] ?? TANK_X[1]) : TANK_X[0]);
+  const tank = (side: Side): Tank => ({ x: at(side), y: groundHeight(ground, at(side)), health: FULL_HEALTH, angle: 45, power: 20, shell: 0, used: SHELLS.map(() => 0) });
+  return { match: match ?? null, field: index, ground, tanks: [tank(0), tank(1)], turn: 0, phase: "aim", shot: null, flight: 0, trail: [], blast: null, aiming: false, shots: 0, turns: 0, winner: null, practised: { hits: 0, low: false, high: false }, message: match ? turnText(match, 0) : field.goal, computer: null, events: [] };
 }
 
 export function airOf(field: Battlefield, shell: ShellType): Air {
@@ -173,7 +178,37 @@ export function fire(state: TankState, angle: number, power: number): TankState 
   };
 }
 
+/** A shell landing on a practice range: nothing is damaged, the hit is counted and the target may move on. */
+function practiceShot(state: TankState, impact: Impact, practice: NonNullable<Battlefield["practice"]>): TankState {
+  const shell = SHELLS[state.tanks[0].shell]!;
+  const target = state.tanks[1];
+  const miss = impact.x - target.x;
+  const hit = !impact.lost && (impact.tank === 1 || Math.hypot(miss, impact.y - target.y - 0.9) <= PRACTICE_HIT);
+  const ground = impact.lost ? state.ground : crater(state.ground, impact.x, impact.y, shell.radius);
+  let { hits, low, high } = state.practised;
+  let tanks = state.tanks;
+  let message = impact.lost ? "The shell flew off the range." : `Missed by ${Math.abs(miss).toFixed(0)} m: ${miss > 0 ? "too far" : "too short"}.`;
+  if (hit && practice.bothArcs) {
+    const angle = state.tanks[0].angle;
+    low ||= angle < 45;
+    high ||= angle > 45;
+    hits = Number(low) + Number(high);
+    message = angle === 45 ? "A hit at exactly 45°! Now find one below it and one above." : `A hit at ${angle.toFixed(0)}°!${low && high ? "" : ` Now hit it ${low ? "above" : "below"} 45°.`}`;
+  } else if (hit) {
+    hits += 1;
+    const next = practice.targets[hits];
+    if (next !== undefined) tanks = [state.tanks[0], { ...target, x: next, y: groundHeight(ground, next) }];
+    message = next === undefined ? "The last target is down!" : `Hit! The next target stands ${(next - state.tanks[0].x).toFixed(0)} m away.`;
+  }
+  return { ...state, ground, tanks, practised: { hits, low, high }, phase: "settling", shot: null, blast: impact.lost ? null : { x: impact.x, y: impact.y, radius: shell.radius, age: 0 }, message, events: impact.lost ? state.events : sound(state.events, hit ? "star" : "splash", impact, 1, 80) };
+}
+
+/** Hits a practice range asks for. */
+export const hitsNeeded = (practice: NonNullable<Battlefield["practice"]>): number => (practice.bothArcs ? 2 : practice.targets.length);
+
 function explode(state: TankState, impact: Impact): TankState {
+  const practice = battlefieldOf(state.field).practice;
+  if (practice && !state.match) return practiceShot(state, impact, practice);
   const shell = SHELLS[state.tanks[state.turn].shell]!;
   const other = otherSide(state.turn);
   if (impact.lost) return { ...state, phase: "settling", shot: null, message: "The shell flew off the battlefield." };
@@ -190,6 +225,13 @@ function endTurn(state: TankState): TankState {
   const field = battlefieldOf(state.field);
   let winner: Side | null = null;
   let message = state.message;
+  const practice = state.match ? undefined : field.practice;
+  if (practice) {
+    const done = state.practised.hits >= hitsNeeded(practice);
+    const spent = mine.used.reduce((sum, n) => sum + n, 0) >= field.shells;
+    if (done || spent) return { ...state, phase: "done", winner: done ? 0 : 1, message: done ? message : `${message} That was your last shell.` };
+    return { ...state, tanks: withTank(state, 0, { ...mine, shell: stockLeft(mine, mine.shell) > 0 ? mine.shell : 0 }), turns: state.turns + 1, phase: "aim" };
+  }
   if (mine.health === 0 || theirs.health === 0) {
     // If one shell knocks out both, whoever fired it loses.
     winner = mine.health === 0 && theirs.health === 0 ? otherSide(state.turn) : mine.health === 0 ? 1 : 0;
@@ -313,7 +355,8 @@ export function tankVerdict(state: TankState) {
   if (state.phase !== "done") return { status: "playing" as const, message: state.message };
   const winner = state.winner ?? 1;
   const name = sideName(state.match, winner);
-  const headline = name === "You" ? "You win the duel!" : `${name === "Computer" ? "The red tank" : name} wins the duel.`;
+  const practice = !state.match && battlefieldOf(state.field).practice !== undefined;
+  const headline = practice ? (winner === 0 ? "Range cleared!" : "Out of shells.") : name === "You" ? "You win the duel!" : `${name === "Computer" ? "The red tank" : name} wins the duel.`;
   return { status: winner === 0 || state.match?.opponent === "player" ? ("won" as const) : ("lost" as const), message: `${headline} ${state.message}` };
 }
 
@@ -358,7 +401,7 @@ export const tankDuel: GameDefinition3D<TankState> = {
   music: "sunny",
   howToPlay: "Press on your tank and pull back to aim: the direction sets the barrel angle and the distance sets the power. Let go to fire. Keys: Up and Down set the angle, Left and Right the power, T changes shell, Space fires.",
   levels: BATTLEFIELDS.map((field) => ({ id: field.id, title: field.title, goal: field.goal })),
-  match: { summary: "Take turns firing until one tank is knocked out. The ground craters as you go.", arenas: BATTLEFIELDS.map((field) => `${field.title} (${WORLDS[field.world].name}, ${windText(field)})`) },
+  match: { summary: "Take turns firing until one tank is knocked out. The ground craters as you go.", arenas: ARENAS.map((field) => `${field.title} (${WORLDS[field.world].name}, ${windText(field)})`) },
   actions: [
     { id: "angle-down", label: "▼ Barrel", keys: ["ArrowDown", "s", "S"], touchButton: true },
     { id: "angle-up", label: "▲ Barrel", keys: ["ArrowUp", "w", "W"], touchButton: true },
@@ -372,7 +415,12 @@ export const tankDuel: GameDefinition3D<TankState> = {
   create: createTanks,
   step: stepTanks,
   verdict: tankVerdict,
-  stars: (state) => (state.tanks[0].health >= 75 ? 3 : state.tanks[0].health >= 35 ? 2 : 1),
+  stars: (state) => {
+    const practice = state.match ? undefined : battlefieldOf(state.field).practice;
+    if (!practice) return state.tanks[0].health >= 75 ? 3 : state.tanks[0].health >= 35 ? 2 : 1;
+    const spare = state.shots - hitsNeeded(practice);
+    return spare <= 3 ? 3 : spare <= 6 ? 2 : 1;
+  },
   hud: (state) => {
     const tank = state.tanks[state.turn];
     return { meter: { label: "Power", value: tank.power / MAX_POWER, text: `${tank.angle.toFixed(0)}° · ${tank.power.toFixed(1)}` } };
@@ -383,7 +431,7 @@ export const tankDuel: GameDefinition3D<TankState> = {
     const shell = SHELLS[tank.shell]!;
     const left = stockLeft(tank, tank.shell);
     return [
-      `${sideName(state.match, 0)} ♥${state.tanks[0].health} · ${sideName(state.match, 1)} ♥${state.tanks[1].health}`,
+      !state.match && field.practice ? `Hits ${state.practised.hits} of ${hitsNeeded(field.practice)} · target ${(state.tanks[1].x - state.tanks[0].x).toFixed(0)} m away` : `${sideName(state.match, 0)} ♥${state.tanks[0].health} · ${sideName(state.match, 1)} ♥${state.tanks[1].health}`,
       `${turnText(state.match, state.turn)} · ${shell.name} shell${left === Infinity ? "" : ` ×${left}`}${state.match ? "" : ` · ${field.shells - state.tanks[0].used.reduce((sum, n) => sum + n, 0)} left`}`,
       `${WORLDS[field.world].name}: ${windText(field)}`,
     ];

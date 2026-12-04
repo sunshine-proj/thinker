@@ -4,7 +4,7 @@ import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcad
 import { POINTER_DOWN, POINTER_UP, type ArcadeGameDefinition } from "../../src/game-engine/arcade/arcadeTypes";
 import { CRASH_TESTS, CRUMPLE_ORDER, crashOutcome, createCrashTest, eggCrashBuddies, setupCost, stepCrash, type CarSetup, type EggState } from "../../src/features/arcade-games/eggCrashBuddies";
 import { BLOCKS, MUSEUMS, createSpy, sensorSpyRobot, startWallSpot, stepSpy, type BlockId, type SpyState } from "../../src/features/arcade-games/sensorSpyRobot";
-import { BRIDGE_SITES, createBridge, pegIndex, pegsOf, referenceDesign, stepBridge, testBridge, treehouseBridges, type BridgeState } from "../../src/features/arcade-games/treehouseBridges";
+import { BRIDGE_SITES, createBridge, pegIndex, pegsOf, referenceDesign, stepBridge, testBridge, treehouseBridges, type BridgeState } from "../../src/features/games3d/treehouse-bridges/rules";
 
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");
 const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(), guess: null };
@@ -13,8 +13,8 @@ const press = (...ids: string[]) => ({ ...idle, pressed: new Set(ids) });
 describe("arcade catalog for the everyday games", () => {
   it("lists the 2D everyday games with the right level counts", () => {
     const entries = ARCADE_GAMES.filter((game) => game.worldId === "everyday" && !isLiveArcadeGame(game.id) && !game.engine);
-    expect(entries.map((game) => game.id).sort()).toEqual(["egg-crash-buddies", "sensor-spy-robot", "treehouse-bridges"]);
-    for (const definition of [eggCrashBuddies, sensorSpyRobot, treehouseBridges] as const) {
+    expect(entries.map((game) => game.id).sort()).toEqual(["egg-crash-buddies", "sensor-spy-robot"]);
+    for (const definition of [eggCrashBuddies, sensorSpyRobot] as const) {
       expect(entries.find((game) => game.id === definition.id)?.levelCount, definition.id).toBe(definition.levels.length);
     }
   });
@@ -244,6 +244,5 @@ describe("drawing the everyday games", () => {
   it("draws, describes and explains every level while playing", () => {
     playAndDraw(eggCrashBuddies, ["seatbelt", "crash", "crumple"]);
     playAndDraw(sensorSpyRobot, ["add-forward", "add-echo-near", "run", "add-left"]);
-    playAndDraw(treehouseBridges, ["pick", "right", "pick", "up", "pick", "test"]);
   });
 });

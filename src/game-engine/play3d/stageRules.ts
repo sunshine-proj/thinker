@@ -76,6 +76,7 @@ export function fromStageRules<State>(rules: ArcadeRules<State>, extras: StageEx
       start: () => stageToPlan(plane, guess.start),
       goodWithin: guess.goodWithin / STAGE_UNIT,
       answer: (state, level) => stageToPlan(plane, guess.answer(state, level)),
+      applies: guess.applies && ((level) => guess.applies!(level)),
     },
     controlHint: extras.hint
       ? (state, level) => {

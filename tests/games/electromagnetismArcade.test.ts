@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
-import { APPLIANCES, PARTIES, WORKING_MAX, dynamoDisco, loadOf, voltageOf } from "../../src/features/games3d/dynamo-disco/rules";
-import { MATCHES, NO_CHARGE_RADIUS, createMatch, cycleCharge, sparkSoccer, type PlacedCharge } from "../../src/features/arcade-games/sparkSoccer";
+import { APPLIANCES, LEVEL_COUNT, PARTIES, STATIONS, WORKING_MAX, dynamoDisco, judgePlant, loadOf, voltageOf, type DiscoState } from "../../src/features/games3d/dynamo-disco/rules";
+import { MATCHES, NO_CHARGE_RADIUS, createMatch, cycleCharge, sparkSoccer, type PlacedCharge } from "../../src/features/games3d/spark-soccer/rules";
 import { MAX_FIELD, STORMS, auroraGuardians, stormParticles } from "../../src/features/games3d/aurora-guardians/rules";
 import { calculateDynamoDecayRate } from "../../src/physics/electromagnetism";
 import { DYNAMO } from "../../src/features/games3d/dynamo-disco/rules";
@@ -39,6 +39,33 @@ describe("Dynamo Disco", () => {
     expect(voltageOf(result.state)).toBeGreaterThan(WORKING_MAX);
   });
 
+  /** With the keys: pick the coil, turn the dial to the wanted value, run the turbine. */
+  const engineer = (coil: number, value: number) => (_t: number, s: DiscoState) => {
+    const plant = s.plant!;
+    if (plant.run !== null) return {};
+    if (plant.coil !== coil) return { press: ["coil"] };
+    if (Math.abs(plant.dial - value) > 1e-6) return { press: [plant.dial < value ? "faster" : "slower"] };
+    return { press: ["run"] };
+  };
+  const WINNING: readonly (readonly [number, number])[] = [[0, 100], [1, 235], [2, 0.19]];
+
+  it("runs all three power stations with the keys", () => {
+    expect(LEVEL_COUNT).toBe(PARTIES.length + STATIONS.length);
+    WINNING.forEach(([coil, value], i) => {
+      const result = runArcadeLevel(dynamoDisco, PARTIES.length + i, engineer(coil, value), 30);
+      won(result, STATIONS[i]!.id);
+      expect(result.stars).toBe(3);
+    });
+  });
+
+  it("wastes too much in a long coil, and loses a station after three poor runs", () => {
+    expect(judgePlant(STATIONS[1]!, { coil: 3, dial: 120 }).message).toMatch(/waste/);
+    let runs = 0;
+    const result = runArcadeLevel(dynamoDisco, PARTIES.length, (_t, s) => (s.plant!.run === null ? { press: ["run"] } : s.plant!.run >= 2 ? (runs++ % 2 === 0 ? { press: ["faster"] } : {}) : {}), 60);
+    expect(result.verdict.status).toBe("lost");
+    expect(result.state.plant!.tries).toBe(3);
+  });
+
   it("not pedalling at all fizzles out", () => {
     expect(runArcadeLevel(dynamoDisco, 0, () => ({ press: ["lights"] }), 41).verdict.status).toBe("lost");
   });
@@ -55,6 +82,8 @@ describe("Spark Soccer", () => {
     "the-wall": [{ x: 4, y: 9, sign: -1 }, { x: 16, y: 11, sign: 1 }],
     "double-trouble": [{ x: 4, y: 3, sign: -1 }],
     "cup-final": [{ x: 2, y: 8, sign: 1 }, { x: 12, y: 7, sign: -1 }],
+    "from-below": [{ x: 1, y: 5, sign: -1 }, { x: 14, y: 10, sign: -1 }],
+    "pull-past-the-keeper": [{ x: 1, y: 6, sign: 1 }, { x: 1, y: 9, sign: -1 }],
   };
 
   /** Taps the pitch once for a plus charge, twice for a minus one, then kicks. */

@@ -109,6 +109,8 @@ export interface GuessSpec<State> {
   /** Distance (m) within which a guess counts as good. */
   readonly goodWithin: number;
   answer(state: State, level: number): PlanPoint;
+  /** The levels that ask for the guess; absent means all of them. */
+  applies?(level: number): boolean;
 }
 
 export interface GameDefinition3D<State> {

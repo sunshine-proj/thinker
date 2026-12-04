@@ -19,7 +19,6 @@ export const ARCADE_GAPS: readonly ArcadeGap[] = Object.freeze([
     reason: "Things only grow by millimetres when they warm up, so an action game would have to fake it. The Thermal Expansion experiment shows the real sizes.",
     games: ["thermal-expansion-lab"],
   },
-  { topicId: "doppler-effect", reason: "Doppler Chase already turns it into a game in Physics Worlds, so a copy in the arcade would teach nothing new.", games: ["doppler-chase"] },
   {
     topicId: "optical-interference",
     reason: "The Thin-Film Colours experiment shows how light waves add up in a thin film. Double-Slit Paintball shows the same adding-up of waves, but with electrons.",

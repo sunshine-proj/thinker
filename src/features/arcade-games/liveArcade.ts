@@ -26,11 +26,7 @@ const MUSIC: Readonly<Record<ArcadeThemeId, MusicMood>> = Object.freeze({ day: "
 /** Stage layout per game where the default (levers bottom left, host bottom right) would cover the scene. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const LAYOUTS: Readonly<Record<string, Partial<LiveArcadeProfile<any>>>> = Object.freeze({
-  // The screen the light lands on is at the right edge.
-  "rainbow-painter": { hostSpot: { x: 780, y: 440 } },
-  "shadow-puppets": { hostSpot: { x: 780, y: 440 } },
   // The balloons hang to the bottom of the scene, where the four rubbing buttons sit.
-  "balloon-static-party": { sceneHeight: 420 },
 });
 
 export function liveArcadeLoader(baseId: string, flagship: boolean): () => Promise<ArcadeGameDefinition<unknown>> {

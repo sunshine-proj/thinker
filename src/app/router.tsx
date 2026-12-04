@@ -10,32 +10,8 @@ const PhysicsWorldsPage = lazy(() => import("../features/physics-worlds/PhysicsW
 const ProfilePage = lazy(() => import("../features/profile/ProfilePage").then((module) => ({ default: module.ProfilePage })));
 // Pages are loaded on demand so the first visit downloads only the shell and the page being opened.
 const ElectronTrajectoryLabPage = lazy(() => import("../features/experiments/ElectronTrajectoryLabPage").then((module) => ({ default: module.ElectronTrajectoryLabPage })));
-const ProjectileMasterPage = lazy(() => import("../features/games/projectile-master/ProjectileMasterPage").then((module) => ({ default: module.ProjectileMasterPage })));
-const BalanceChallengePage = lazy(() => import("../features/games/balance-challenge/BalanceChallengePage").then((module) => ({ default: module.BalanceChallengePage })));
-const CircuitBuilderPage = lazy(() => import("../features/games/circuit-builder/CircuitBuilderPage").then((module) => ({ default: module.CircuitBuilderPage })));
 const AchievementsPage = lazy(() => import("../features/achievements/AchievementsPage").then((module) => ({ default: module.AchievementsPage })));
 const ChallengesPage = lazy(() => import("../features/challenges/ChallengesPage").then((module) => ({ default: module.ChallengesPage })));
-const BridgeBuilderPage = lazy(() => import("../features/games/bridge-builder/BridgeBuilderPage").then((module) => ({ default: module.BridgeBuilderPage })));
-const ElectricDetectivePage = lazy(() => import("../features/games/electric-detective/ElectricDetectivePage").then((module) => ({ default: module.ElectricDetectivePage })));
-const LaserMazePage = lazy(() => import("../features/games/laser-maze/LaserMazePage").then((module) => ({ default: module.LaserMazePage })));
-const IceMeltingPage = lazy(() => import("../features/games/ice-melting/IceMeltingPage").then((module) => ({ default: module.IceMeltingPage })));
-const TemperatureControlPage = lazy(() => import("../features/games/temperature-control/TemperatureControlPage").then((module) => ({ default: module.TemperatureControlPage })));
-const OrbitSimulatorPage = lazy(() => import("../features/games/orbit-simulator/OrbitSimulatorPage").then((module) => ({ default: module.OrbitSimulatorPage })));
-const RollerCoasterPage = lazy(() => import("../features/games/roller-coaster/RollerCoasterPage").then((module) => ({ default: module.RollerCoasterPage })));
-const PowerPlantPage = lazy(() => import("../features/games/power-plant/PowerPlantPage").then((module) => ({ default: module.PowerPlantPage })));
-const MaterialDetectivePage = lazy(() => import("../features/games/material-detective/MaterialDetectivePage").then((module) => ({ default: module.MaterialDetectivePage })));
-const SolarCookerPage = lazy(() => import("../features/games/solar-cooker/SolarCookerPage").then((module) => ({ default: module.SolarCookerPage })));
-const RainbowCreatorPage = lazy(() => import("../features/games/rainbow-creator/RainbowCreatorPage").then((module) => ({ default: module.RainbowCreatorPage })));
-const MicroscopeBuilderPage = lazy(() => import("../features/games/microscope-builder/MicroscopeBuilderPage").then((module) => ({ default: module.MicroscopeBuilderPage })));
-const VirtualGuitarPage = lazy(() => import("../features/games/virtual-guitar/VirtualGuitarPage").then((module) => ({ default: module.VirtualGuitarPage })));
-const EchoExplorerPage = lazy(() => import("../features/games/echo-explorer/EchoExplorerPage").then((module) => ({ default: module.EchoExplorerPage })));
-const PlanetDesignerPage = lazy(() => import("../features/games/planet-designer/PlanetDesignerPage").then((module) => ({ default: module.PlanetDesignerPage })));
-const SolarSystemBuilderPage = lazy(() => import("../features/games/solar-system-builder/SolarSystemBuilderPage").then((module) => ({ default: module.SolarSystemBuilderPage })));
-const BlackHoleExplorerPage = lazy(() => import("../features/games/black-hole-explorer/BlackHoleExplorerPage").then((module) => ({ default: module.BlackHoleExplorerPage })));
-const AtomBuilderPage = lazy(() => import("../features/games/atom-builder/AtomBuilderPage").then((module) => ({ default: module.AtomBuilderPage })));
-const ParticleDetectivePage = lazy(() => import("../features/games/particle-detective/ParticleDetectivePage").then((module) => ({ default: module.ParticleDetectivePage })));
-const WaveOrParticlePage = lazy(() => import("../features/games/wave-or-particle/WaveOrParticlePage").then((module) => ({ default: module.WaveOrParticlePage })));
-const QuantumPuzzlePage = lazy(() => import("../features/games/quantum-puzzle/QuantumPuzzlePage").then((module) => ({ default: module.QuantumPuzzlePage })));
 const ShipDesignerPage = lazy(() => import("../features/games/ship-designer/ShipDesignerPage").then((module) => ({ default: module.ShipDesignerPage })));
 const WaterPressurePage = lazy(() => import("../features/games/water-pressure/WaterPressurePage").then((module) => ({ default: module.WaterPressurePage })));
 const FlightSimulatorPage = lazy(() => import("../features/games/flight-simulator/FlightSimulatorPage").then((module) => ({ default: module.FlightSimulatorPage })));
@@ -52,15 +28,6 @@ const TennisPhysicsPage = lazy(() => import("../features/games/tennis-physics/Te
 const CarSafetyEngineerPage = lazy(() => import("../features/games/car-safety-engineer/CarSafetyEngineerPage").then((module) => ({ default: module.CarSafetyEngineerPage })));
 const SmartphoneDetectivePage = lazy(() => import("../features/games/smartphone-detective/SmartphoneDetectivePage").then((module) => ({ default: module.SmartphoneDetectivePage })));
 const AmusementParkPhysicsPage = lazy(() => import("../features/games/amusement-park-physics/AmusementParkPhysicsPage").then((module) => ({ default: module.AmusementParkPhysicsPage })));
-const MirrorIllusionsPage = lazy(() => import("../features/games/mirror-illusions/MirrorIllusionsPage").then((module) => ({ default: module.MirrorIllusionsPage })));
-const IcePuckPilotPage = lazy(() => import("../features/games/ice-puck-pilot/IcePuckPilotPage").then((module) => ({ default: module.IcePuckPilotPage })));
-const SledSlopePage = lazy(() => import("../features/games/sled-slope/SledSlopePage").then((module) => ({ default: module.SledSlopePage })));
-const CartColliderPage = lazy(() => import("../features/games/cart-collider/CartColliderPage").then((module) => ({ default: module.CartColliderPage })));
-const RollingRacePage = lazy(() => import("../features/games/rolling-race/RollingRacePage").then((module) => ({ default: module.RollingRacePage })));
-const EntropyShufflePage = lazy(() => import("../features/games/entropy-shuffle/EntropyShufflePage").then((module) => ({ default: module.EntropyShufflePage })));
-const ResonanceSwingPage = lazy(() => import("../features/games/resonance-swing/ResonanceSwingPage").then((module) => ({ default: module.ResonanceSwingPage })));
-const DopplerChasePage = lazy(() => import("../features/games/doppler-chase/DopplerChasePage").then((module) => ({ default: module.DopplerChasePage })));
-const StarClassifierPage = lazy(() => import("../features/games/star-classifier/StarClassifierPage").then((module) => ({ default: module.StarClassifierPage })));
 const HoneyDropRacePage = lazy(() => import("../features/games/honey-drop-race/HoneyDropRacePage").then((module) => ({ default: module.HoneyDropRacePage })));
 const ReactorOperatorPage = lazy(() => import("../features/games/reactor-operator/ReactorOperatorPage").then((module) => ({ default: module.ReactorOperatorPage })));
 const LiveGameRoute = lazy(() => import("../features/live-games/LiveGameRoute").then((module) => ({ default: module.LiveGameRoute })));
@@ -95,106 +62,6 @@ export const router = createBrowserRouter([
       { path: "games", element: <GamesHubPage /> },
       { path: "games/:gameId", element: <ArcadeGameRoute /> },
       { path: "worlds", element: <PhysicsWorldsPage /> },
-      {
-        path: "worlds/mechanics/projectile-master",
-        element: <ProjectileMasterPage />,
-      },
-      {
-        path: "worlds/mechanics/balance-challenge",
-        element: <BalanceChallengePage />,
-      },
-      {
-        path: "worlds/mechanics/bridge-builder",
-        element: <BridgeBuilderPage />,
-      },
-      {
-        path: "worlds/electromagnetism/circuit-builder",
-        element: <CircuitBuilderPage />,
-      },
-      {
-        path: "worlds/electromagnetism/electric-detective",
-        element: <ElectricDetectivePage />,
-      },
-      {
-        path: "worlds/optics/laser-maze",
-        element: <LaserMazePage />,
-      },
-      {
-        path: "worlds/thermodynamics/ice-melting",
-        element: <IceMeltingPage />,
-      },
-      {
-        path: "worlds/thermodynamics/temperature-control",
-        element: <TemperatureControlPage />,
-      },
-      {
-        path: "worlds/astronomy/orbit-simulator",
-        element: <OrbitSimulatorPage />,
-      },
-      {
-        path: "worlds/mechanics/roller-coaster",
-        element: <RollerCoasterPage />,
-      },
-      {
-        path: "worlds/electromagnetism/power-plant",
-        element: <PowerPlantPage />,
-      },
-      {
-        path: "worlds/thermodynamics/material-detective",
-        element: <MaterialDetectivePage />,
-      },
-      {
-        path: "worlds/thermodynamics/solar-cooker",
-        element: <SolarCookerPage />,
-      },
-      {
-        path: "worlds/optics/rainbow-creator",
-        element: <RainbowCreatorPage />,
-      },
-      {
-        path: "worlds/optics/mirror-illusions",
-        element: <MirrorIllusionsPage />,
-      },
-      {
-        path: "worlds/optics/microscope-builder",
-        element: <MicroscopeBuilderPage />,
-      },
-      {
-        path: "worlds/waves/virtual-guitar",
-        element: <VirtualGuitarPage />,
-      },
-      {
-        path: "worlds/waves/echo-explorer",
-        element: <EchoExplorerPage />,
-      },
-      {
-        path: "worlds/astronomy/planet-designer",
-        element: <PlanetDesignerPage />,
-      },
-      {
-        path: "worlds/astronomy/solar-system-builder",
-        element: <SolarSystemBuilderPage />,
-      },
-      {
-        path: "worlds/astronomy/black-hole-explorer",
-        element: <BlackHoleExplorerPage />,
-      },
-      {
-        path: "worlds/modern-physics/atom-builder",
-        element: <AtomBuilderPage />,
-      },
-      {
-        path: "worlds/modern-physics/particle-detective",
-        element: <ParticleDetectivePage />,
-      },
-      {
-        path: "worlds/modern-physics/wave-or-particle",
-        element: <WaveOrParticlePage />,
-      },
-      {
-        path: "worlds/modern-physics/quantum-puzzle",
-        element: <QuantumPuzzlePage />,
-      },
       {
         path: "worlds/fluids/ship-designer",
         element: <ShipDesignerPage />,
@@ -258,38 +125,6 @@ export const router = createBrowserRouter([
       {
         path: "worlds/everyday/amusement-park-physics",
         element: <AmusementParkPhysicsPage />,
-      },
-      {
-        path: "worlds/mechanics/ice-puck-pilot",
-        element: <IcePuckPilotPage />,
-      },
-      {
-        path: "worlds/mechanics/sled-slope",
-        element: <SledSlopePage />,
-      },
-      {
-        path: "worlds/mechanics/cart-collider",
-        element: <CartColliderPage />,
-      },
-      {
-        path: "worlds/mechanics/rolling-race",
-        element: <RollingRacePage />,
-      },
-      {
-        path: "worlds/thermodynamics/entropy-shuffle",
-        element: <EntropyShufflePage />,
-      },
-      {
-        path: "worlds/waves/resonance-swing",
-        element: <ResonanceSwingPage />,
-      },
-      {
-        path: "worlds/waves/doppler-chase",
-        element: <DopplerChasePage />,
-      },
-      {
-        path: "worlds/astronomy/star-classifier",
-        element: <StarClassifierPage />,
       },
       {
         path: "worlds/fluids/honey-drop-race",

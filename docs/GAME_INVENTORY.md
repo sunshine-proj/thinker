@@ -1,9 +1,25 @@
 # Existing-game inventory (ROADMAP task 234)
 
-**Status: partly applied (2026-12-03).** The request to implement Phase 14 was taken as approval to apply this proposal;
+**Status: partly applied (2026-12-04).** The request to implement Phase 14 was taken as approval to apply this proposal;
 formal sign-off (task 235) is still open. Applied: both "Done" entries, all 20 "Convert" entries, and the 14 "Merge" entries
 whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel. Applied on 2026-12-04: 10 "Rebuild" entries
-(Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball, Mass Magic Market and Pendulum Wave Show). Not yet applied: 46 "Merge" and 64 "Rebuild"
+(Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball, Mass Magic Market and Pendulum Wave Show), and then the rest of Mechanics: 6 "Rebuild" entries
+(Roller Coaster Engineer, Rolling Race, Domino Rally, Space Hockey, Treehouse Bridges and Bike Downhill Race) and 7 "Merge"
+entries (Projectile Master twice, Balance Challenge, Bridge Builder, Ice Puck Pilot, Sled Slope and Cart Collider). Then the
+rest of Electricity & Magnetism: 5 "Rebuild" entries (Circuit Builder, Electric Detective, Light Up the City, Balloon Static
+Party and Spark Soccer) and 1 "Merge" entry (Power Plant). Then the rest of Thermodynamics: 7 "Rebuild" entries (Popcorn
+Party, Ice Palace Keeper, Molecule Mosh Pit, Ice Cream Rescue, Hot Air Balloon Race, Penguin Igloo Builder and Material
+Detective) and 5 "Merge" entries (Solar Cooker, Ice Melting Challenge, Temperature Control twice and Entropy Shuffle). Then
+the rest of Optics & Light: 7 "Rebuild" entries (Kingfisher Dive, Stage Light Show, Star Spotter Telescope, Kaleidoscope
+Studio, Laser Heist, Rainbow Painter and Shadow Puppet Theatre) and 5 "Merge" entries (Microscope Builder, Mirror
+Illusions, Rainbow Creator and Laser Maze twice). Then the rest of Waves & Sound: 7 "Rebuild" entries (Doppler Chase,
+Opera Glass Smash, Monster Hush, Whale Post, Bottle Band, Bat Night Hunt and Surf the Wave) and 4 "Merge" entries (Echo
+Explorer, Virtual Guitar and Resonance Swing twice). Then the rest of Astronomy: 6 "Rebuild" entries (Satellite Juggler,
+Eclipse Chaser, Star Garden, Black Hole Courier, Planet Bakery and Solar System Builder) and 4 "Merge" entries (Orbit
+Simulator, Star Classifier, Black Hole Explorer and Planet Designer). Then the rest of Modern Physics: 7 "Rebuild" entries
+(Atom Builder, Ghost Hide-and-Seek, Double-Slit Paintball, Particle Zoo, Atom Disco, Ghost Particle Maze and Solar Power
+Plant) and 4 "Merge" entries (Quantum Puzzle, Wave or Particle?, Particle Detective and the arcade Atom Builder).
+Not yet applied: 16 "Merge" and 19 "Rebuild"
 entries. The tables below record the plan and the original links; applied ids are listed in
 `src/game-engine/progression/mergedGames.ts`; the rest of the migration table is ready in `pendingMigrations.ts`.
 
@@ -21,7 +37,12 @@ Topics must stay taught by at least one game or experiment. Topics of a merged o
 Every entry still to be rebuilt or merged, grouped by the shared 3D mechanic it uses. **Stage** is the existing route for
 games whose arcade rules work on a flat stage; the others are modules in `src/game-engine/play3d`, drawn by
 `three/mechanics.ts`. A merged entry is listed under the mechanic of the levels it brings. The same lists are in
-`mechanics/groups.ts`.
+`mechanics/groups.ts`. Electric Detective, Light Up the City, Balloon Static Party and the Power Plant levels were built on
+the stage route instead of the module they are listed under, because their play needed only taps, drags and a dial. The
+same is true of Material Detective, Penguin Igloo Builder, Ice Cream Rescue, Hot Air Balloon Race and the Solar Cooker
+and Ice Melting levels, and of Laser Heist, Rainbow Painter, Shadow Puppet Theatre and the levels merged into them, and of Doppler Chase, Bottle
+Band, Bat Night Hunt, Surf the Wave and the guitar and echo levels, and of Planet Bakery, Solar System Builder and the
+Planet Designer and Star Classifier levels.
 
 | Mechanic | Module | Entries (result ids) |
 |---|---|---|

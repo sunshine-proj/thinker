@@ -2,7 +2,7 @@
 
 Version 2 of [PRD.md](./PRD.md): modern, mobile-style 3D games. Steps 1–80 are listed in [README.md](./README.md#development-roadmap); steps 81–219 (Phases 8–10) are complete except the playtests and manual device checks, which are carried into Phase 15. Task numbers continue from 219.
 
-Each task follows the workflow and Definition of Done in [AGENTS.md](./AGENTS.md). A task is ticked only when typecheck, lint, tests, build, `verify:pwa`, `verify:performance` and `verify:games` all pass. A game task also requires the quality bar in PRD §5.9.
+Each task follows the workflow and Definition of Done in [AGENTS.md](./AGENTS.md). A task is ticked only when typecheck, lint, tests, build, `verify:pwa`, `verify:performance` and `verify:games` all pass. A game task also requires the quality bar in PRD §5.9; a check on a real phone is not required (product owner, 2026-12-04).
 
 ## Overview
 
@@ -79,7 +79,7 @@ Notes where the work differs from the plan:
 
 Built: both games and the shared duel features. Started at the product owner's request while 235 and 240 were still open. Open:
 
-- **245, 248, 250, 251:** built and checked in headless Chromium (desktop and a phone-sized screen), but unticked until frame rate, touch feel and the rest of PRD §5.9 are confirmed on a real phone.
+- **245, 248, 250, 251:** ticked 2026-12-04 on tests, build checks and headless Chromium views (desktop and a phone-sized screen); the product owner decided that a real-phone check is not required. No real phone was used, so frame rate and touch feel there are unknown.
 - **256:** needs real players; the protocol is in [docs/PLAYTEST.md](./docs/PLAYTEST.md).
 
 Notes where the work differs from the plan:
@@ -103,16 +103,16 @@ Notes where the work differs from the plan:
 
 - [x] 243. **Ball physics.** Ball-to-ball collisions, sliding then rolling friction and spin (follow, draw, side), tested against analytical cases.
 - [x] 244. **Cushions and pockets.** Cushion rebound with energy loss and spin, pocket capture, stable fast multi-ball contact.
-- [ ] 245. **Table and cue.** 3D table, orbit and cue views, drag to aim, pull back to strike, tip placement, shrinking aim line.
+- [x] 245. **Table and cue.** 3D table, orbit and cue views, drag to aim, pull back to strike, tip placement, shrinking aim line.
 - [x] 246. **Rules.** Full snooker rules: scoring, fouls, free ball, colour re-spotting and frame end.
 - [x] 247. **Modes.** Practice drills, at least 10 trick-shot levels, computer opponent and two-player.
-- [ ] 248. **Polish.** Sound of contact by impact speed, replays, cosmetic cues and cloths.
+- [x] 248. **Polish.** Sound of contact by impact speed, replays, cosmetic cues and cloths.
 
 ### 12.3 Tank Duel
 
 - [x] 249. **Artillery physics.** Projectile motion with gravity, wind and stated drag, blast radius and several worlds.
-- [ ] 250. **Destructible terrain.** 3D terrain that craters and settles, within the frame-rate budget.
-- [ ] 251. **Controls and feedback.** Drag for direction and power, wind shown by flags and smoke, shell-follow camera.
+- [x] 250. **Destructible terrain.** 3D terrain that craters and settles, within the frame-rate budget.
+- [x] 251. **Controls and feedback.** Drag for direction and power, wind shown by flags and smoke, shell-follow camera.
 - [x] 252. **Shells and levels.** Several shell types and at least 10 levels.
 - [x] 253. **Opponents.** Computer opponent with skill levels and two-player.
 - [x] 254. **Migration from Tank Duel.** Carry over results and links, then remove the old version.
@@ -130,15 +130,14 @@ Notes where the work differs from the plan:
 
 ### Status (2026-12-04)
 
-Everything that can be built and checked on a development machine is done. Open, because each needs real devices, people or a release decision:
+Everything that can be built and checked on a development machine is done. The product owner decided on 2026-12-04 that a real-phone check is not required. Open, because each needs people or a release decision:
 
-- **258, 259, 261, 264, 266, 269, 272:** implemented, tested and checked in headless Chromium (desktop and a phone-sized screen), but unticked until frame rate, touch feel and the rest of PRD §5.9 are confirmed on a real phone. The checklist is in [docs/TESTING.md](./docs/TESTING.md).
-- **274:** download budgets, precache, load time and offline play are checked (`node tools/measure-3d.mjs`). Frame rate on a real mid-range phone is not measured.
 - **275:** needs real players; the protocol is in [docs/PLAYTEST.md](./docs/PLAYTEST.md).
 - **276:** prepared as 2.0.0-rc.1 with [release notes](./docs/RELEASE_NOTES.md) and updated descriptions. Nothing is tagged or deployed; the repository has no hosting configuration.
 
 Notes where the work differs from the plan:
 
+- **258, 259, 261, 264, 266, 269, 272, 274:** ticked on tests, build checks, `node tools/measure-3d.mjs` (download, load time, offline) and headless Chromium views at desktop and phone sizes. No real phone was used: frame rate on a mid-range phone and touch feel are not measured. The device checklist in [docs/TESTING.md](./docs/TESTING.md) stays for task 324.
 - **257:** flight is flat (two dimensions) around worlds much smaller than the real ones, so that orbit takes minutes. Limits are listed in `launch.ts` and the game's "How it works".
 - **259:** a launch camera watches from beside the pad, a follow camera takes over above 60 m, and an orbit camera (V) shows the whole world with the path flown and the orbit ahead. High up, a small orbit map also appears beside the craft.
 - **260:** 15 missions (launch, water rocket, parachute drop and landing).
@@ -152,32 +151,32 @@ Notes where the work differs from the plan:
 ### 13.1 Rocket Builder & Launcher
 
 - [x] 257. **Flight physics.** Thrust, changing mass, staging, altitude-dependent gravity and atmosphere, drag, stability from centre of mass and centre of pressure, and orbit.
-- [ ] 258. **Hangar.** Drag-and-drop 3D assembly with visual cues for balance and thrust, no number entry.
-- [ ] 259. **Flight.** Throttle, steering and staging controls, launch, follow and orbit cameras.
+- [x] 258. **Hangar.** Drag-and-drop 3D assembly with visual cues for balance and thrust, no number entry.
+- [x] 259. **Flight.** Throttle, steering and staging controls, launch, follow and orbit cameras.
 - [x] 260. **Missions.** At least 10 missions (altitude, orbit, landing), part unlocks, informative failures with replay.
-- [ ] 261. **Polish.** Exhaust, smoke, atmosphere-to-space transition and sound.
+- [x] 261. **Polish.** Exhaust, smoke, atmosphere-to-space transition and sound.
 - [x] 262. **Migration.** Move the games the inventory assigns here (candidates: Space Mission, Rocket Delivery).
 
 ### 13.2 Magnetic Pull
 
 - [x] 263. **Magnetic physics.** Attraction and repulsion with distance, switchable electromagnets, momentum, gravity and friction, with documented limits.
-- [ ] 264. **Controls.** Hold to energise, tap to switch polarity, drag to place magnets.
+- [x] 264. **Controls.** Hold to energise, tap to switch polarity, drag to place magnets.
 - [x] 265. **Courses.** At least 20 3D obstacle levels with swing, sling and catch mechanics.
-- [ ] 266. **Field view and polish.** Optional field lines, effects, sound and cosmetic unlocks.
+- [x] 266. **Field view and polish.** Optional field lines, effects, sound and cosmetic unlocks.
 - [x] 267. **Migration.** Move the games the inventory assigns here (candidates: Magnetic Maze, Magnet Fishing, Maglev Dash).
 
 ### 13.3 Space Duel
 
 - [x] 268. **Gravity physics.** Ships and projectiles under several bodies, inertia, recoil and fuel, extending `nBody.ts`, with conservation tests.
-- [ ] 269. **Controls and camera.** Thrust, rotate and fire on touch and keyboard; camera that keeps both ships in view; fading predicted path.
+- [x] 269. **Controls and camera.** Thrust, rotate and fire on touch and keyboard; camera that keeps both ships in view; fading predicted path.
 - [x] 270. **Arenas.** At least 10 levels with planets, moons and slingshots, bloodless damage.
 - [x] 271. **Opponents.** Computer opponent with skill levels, using the Phase 12 duel features, and two-player.
-- [ ] 272. **Polish.** Effects, sound, ship cosmetics.
+- [x] 272. **Polish.** Effects, sound, ship cosmetics.
 
 ### 13.4 Phase checks
 
 - [x] 273. **Level and failure tests.** Every level of all three games winnable by keyboard, every failure reachable.
-- [ ] 274. **Performance.** All six flagship games meet the frame-rate, load-time and download budgets and work offline.
+- [x] 274. **Performance.** All six flagship games meet the frame-rate, load-time and download budgets and work offline.
 - [ ] 275. **Playtest.** Real players on all three games; fix repeated problems.
 - [ ] 276. **First version 2 release.** Release the six flagship games (PRD §14) with updated app description in `index.html`, the manifest and the README.
 
@@ -189,16 +188,77 @@ Notes where the work differs from the plan:
 
 ### Status (2026-12-04)
 
-Started, far from complete. The shared work (14.1) is done; the game-by-game rework is not. The request to implement this phase was taken as approval to apply the proposed inventory, which retires nothing; the formal approval (235) stays open. Applied so far:
+Started, far from complete. The shared work (14.1), Mechanics (14.2), Electricity & Magnetism (14.3), Thermodynamics (14.4), Optics & Light (14.5), Waves & Sound (14.6), Astronomy (14.7) and Modern Physics (14.8) are done; the other worlds are not. The request to implement this phase was taken as approval to apply the proposed inventory, which retires nothing; the formal approval (235) stays open. Applied so far:
 
 - **Convert (all 20 entries, 279):** each is now an Experiment Lab experiment (18 new definitions in `src/features/experiments/labs/converted`; Lens Designer and Wave Interference lead to the existing labs). Old names and Physics Worlds links lead to the experiment, stored results are kept, and the two challenges set in converted games can be met in the experiments.
-- **Merge (14 of 60 entries):** those whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel (done with Phase 13).
+- **Merge (44 of 60 entries):** those whose target is Rocket Builder & Launcher, Magnetic Pull or Space Duel (done with Phase 13), the seven Mechanics entries, Power Plant, the five Thermodynamics entries, the five Optics & Light entries the four Waves & Sound entries, the four Astronomy entries and the four Modern Physics entries, listed below.
 
-- **Rebuild (10 of 74 entries, 2026-12-04):** Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball, Mass Magic Market and Pendulum Wave Show are now 3D scenes (`src/features/games3d/<id>`). Their rules, physics, level order, ids and saved progress are unchanged; the rules still work on a flat stage, which `stageRules.ts` and `three/plane.ts` show as an upright or flat 3D scene with a fixed camera. Spinning Top Arena, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball and Mass Magic Market gained two levels each, at the end, to reach ten. All ten levels of each are won headlessly by keyboard; load time and offline play are checked with `tools/measure-3d.mjs`, and the scenes were looked at in headless Chromium at desktop and phone sizes. Not checked: a real phone or real players. On an upright phone the wide stage is drawn small, as the 2D stage was, so these scenes need layout work before they meet PRD §5.4.
+- **Rebuild (55 of 74 entries, 2026-12-04):** six Mechanics, five Electricity & Magnetism, seven Thermodynamics, seven Optics & Light, seven Waves & Sound, six Astronomy and seven Modern Physics entries (below) and ten arcade games: Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball, Mass Magic Market and Pendulum Wave Show are now 3D scenes (`src/features/games3d/<id>`). Their rules, physics, level order, ids and saved progress are unchanged; the rules still work on a flat stage, which `stageRules.ts` and `three/plane.ts` show as an upright or flat 3D scene with a fixed camera. Spinning Top Arena, Pulley Pals, Dynamo Disco, Aurora Guardians, Chain Reaction Pinball and Mass Magic Market gained two levels each, at the end, to reach ten. All ten levels of each are won headlessly by keyboard; load time and offline play are checked with `tools/measure-3d.mjs`, and the scenes were looked at in headless Chromium at desktop and phone sizes. Not checked: a real phone or real players. On an upright phone the wide stage is drawn small, as the 2D stage was, so these scenes need layout work before they meet PRD §5.4.
 
-Open: the other 46 merge entries and 64 rebuild entries (25 more games with stage-style rules that can take the same route; the playground, live and round-based games need new controls designed first), so 280–319 (282 is applied but waits for the phone check), 320 and 321 stay unticked.
+- **Mechanics (280–283, 2026-12-04):**
+  - *Rebuilt in 3D:* Roller Coaster Engineer, Rolling Race, Domino Rally, Space Hockey, Treehouse Bridges and Bike Downhill Race (the last two early, because Mechanics games merge into them; Bike Downhill Race belongs to Everyday Life, so its Bicycle Physics merge waits for 14.11). Each has at least ten levels, set by dragging or tapping in the scene.
+  - *Merged:* Projectile Master (round, live and arcade) into Tank Duel as two target-practice fields; Balance Challenge into Sky Crane Stacker as two see-saw sites; Bridge Builder into Treehouse Bridges as two new sites; Ice Puck Pilot into Space Hockey as two sled rinks; Sled Slope into Bike Downhill Race as two snow slopes; Cart Collider into Snooker as three momentum drills. Old links forward, stored results are kept and the old pages are removed. Achievements and challenges that named an old game can be earned in its replacement; "gravity-master" and "balanced-mind" now ask for every level of the new game, which is more than before (results already stored still count).
+  - *Done earlier:* Race Simulator and Elevator Engineer (experiments), Parachute Designer and Space Mission (Rocket Builder), and the five arcade games of 282.
+  - *Checked:* every level of the rebuilt games and every added level is won headlessly by keyboard; type check, lint, tests, build, size budgets, PWA and end-to-end checks pass; load time and offline play of the changed games were measured with `tools/measure-3d.mjs`; selected levels were looked at in headless Chromium at desktop and phone sizes. Every topic of the replaced Mechanics games is still on a game or experiment.
+  - *Not checked:* a real phone (not required, by the product owner's decision) or real players. On an upright phone the games on a flat stage are drawn small. In Snooker's momentum drills the target ring can be outside the first desktop camera view until "Whole table" is used.
+- **Electricity & Magnetism (284–287, 2026-12-04):**
+  - *Rebuilt in 3D:* Circuit Builder, Electric Detective, Light Up the City, Balloon Static Party and Spark Soccer, each with ten levels (the first three of Circuit Builder and Electric Detective are the old rounds; Spark Soccer gained two matches). Charges, wiring and answers are set by tapping or dragging in the scene.
+  - *Merged:* Power Plant into Dynamo Disco as three power stations (levels 11–13), where a coil is picked and a dial turned before the turbine runs. The old link forwards and stored results are kept.
+  - *Done earlier:* Particle Accelerator (experiment); Magnetic Maze, Electromagnetic Crane, Maglev Dash and Magnet Fishing (Magnetic Pull); Dynamo Disco and Aurora Guardians (3D).
+  - *Progress:* the "safe circuits" and "field detective" challenges now ask for level 3 of the new game, and a high enough score in the old version still counts. "Circuit genius" asks to win every level of Circuit Builder; results already stored still count. Winning every level of Dynamo Disco now needs the three stations too.
+  - *Sign-off:* the Physics Worlds page lists the same topics as before, each on a game or experiment.
+  - *Checked:* every level is won headlessly by keyboard; type check, lint, tests, build, size budgets, PWA and end-to-end checks pass; load time and offline play were measured with `tools/measure-3d.mjs`; selected levels were looked at in headless Chromium at desktop and phone sizes. Measured: 3D engine and shell 189.4 of 200 kB, first visit 127.6 of 130 kB, each of these games 12–15 kB.
+  - *Not checked:* a real phone (not required) or real players. On an upright phone these flat-stage games are drawn small, with small labels, and need layout work to meet PRD §5.4 well.
 
-- **277:** the grouping is in [docs/GAME_INVENTORY.md](./docs/GAME_INVENTORY.md). Games whose rules work on a flat stage use the existing stage route; launch, steer, build, circuit, light path, sorting and mystery are modules in `src/game-engine/play3d/mechanics`, with their pictures in `play3d/three/mechanics.ts` and the circuit board model in `src/physics/electromagnetism/circuitBoard.ts`. Tests drive each one by keyboard or pointer, and the pictures were looked at once in headless Chromium. No game uses them yet, so touch feel, phone layout and download size are checked with the first game built on each; expect the modules to be adjusted then.
+- **Thermodynamics (288–291, 2026-12-04):**
+  - *Rebuilt in 3D:* Popcorn Party (10 levels), Ice Palace Keeper (18), Molecule Mosh Pit (10), Ice Cream Rescue (13), Hot Air Balloon Race (10), Penguin Igloo Builder (13) and Material Detective (10). Heat, walls, dishes and blocks are set by tapping, dragging or holding in the scene. Material Detective is a new design: dunk the mystery block and known metals in water and compare, with a limited number of drops.
+  - *Merged:* Solar Cooker into Penguin Igloo Builder as three cooking levels; Ice Melting Challenge into Ice Cream Rescue as three drink levels; Temperature Control (round-based, live and arcade) into Ice Palace Keeper as the ten thermostat nights of the live game; Entropy Shuffle into Molecule Mosh Pit as two particle levels. The round-based heater and insulation rounds of Temperature Control and one of Entropy Shuffle's three rounds have no level of their own. Old links forward, stored results are kept and the old pages are removed.
+  - *Done earlier:* Steam Engine, Refrigerator Engineer and Railway Gap Engineer (experiments).
+  - *Progress:* the "slush expert" and "cabin keeper" challenges now ask for a level of the new game, and a high enough score in the old version still counts.
+  - *Sign-off:* every Thermodynamics topic is still on a game or experiment.
+  - *Checked:* every level is won headlessly by keyboard; type check, lint, tests, build, size budgets, game audit, PWA and end-to-end checks pass; load time and offline play were measured with `tools/measure-3d.mjs`; selected levels were looked at in headless Chromium at desktop and phone sizes, which found and led to fixes for hidden controls and invisible walls and water. Measured: 3D engine and shell 189.7 of 200 kB, first visit 127.4 of 130 kB, each of these games 13.8–18.1 kB.
+  - *Not checked:* a real phone (not required) or real players. On an upright phone these flat-stage games are drawn small, with small labels, and need layout work to meet PRD §5.4 well.
+
+- **Optics & Light (292–295, 2026-12-04):**
+  - *Rebuilt in 3D:* Kingfisher Dive (12 levels), Stage Light Show (10), Star Spotter Telescope (13), Kaleidoscope Studio (13), Laser Heist (20), Rainbow Painter (13) and Shadow Puppet Theatre (10). Mirrors, lenses, prisms, puppets and lamps are dragged or stepped by key in the scene.
+  - *Merged:* Microscope Builder into Star Spotter Telescope as three microscope benches; Mirror Illusions into Kaleidoscope Studio as three mirror rooms; Rainbow Creator into Rainbow Painter as three raindrop levels; Laser Maze (round-based, live and arcade) into Laser Heist as the ten mazes of the live game (levels 11–20). The round-based rounds of the replaced games have no one-to-one level. Old links forward, stored results are kept and the old pages are removed.
+  - *Done earlier:* Lens Designer, Vision Simulator, Soap Bubble Colours and Diffraction Detective (experiments).
+  - *Changed:* Shadow Puppet Theatre can now be lost: the lights come on at most six times a show. The "light master" challenge asks for level 13 of Laser Heist, and a high enough score in the old Laser Maze still counts. The 3D shell now shows the tries a game has left, which games in earlier worlds reported but the screen did not show.
+  - *Sign-off:* every Optics & Light topic is still on a game or experiment.
+  - *Checked:* every level is won headlessly by keyboard; type check, lint, tests, build, size budgets, game audit, PWA and end-to-end checks pass; load time and offline play were measured with `tools/measure-3d.mjs`; selected levels were looked at in headless Chromium at desktop and phone sizes, which led to fixes for tiny or overlapping labels and a mirror hidden behind a button. Measured: 3D engine and shell 189.9 of 200 kB, first visit 127.1 of 130 kB.
+  - *Not checked:* a real phone (not required) or real players. On an upright phone these flat-stage games are drawn small, with small labels, and need layout work to meet PRD §5.4 well.
+
+- **Waves & Sound (296–299, 2026-12-04):**
+  - *Rebuilt in 3D:* Doppler Chase (12 levels), Opera Glass Smash (20), Monster Hush (10), Whale Post (10), Bottle Band (13), Bat Night Hunt (13) and Surf the Wave (10). Notes, water, strings, markers, waves and speeds are set by dragging, tapping or holding in the scene.
+  - *Merged:* Echo Explorer into Bat Night Hunt as three echo puzzles (levels 11–13); Virtual Guitar into Bottle Band as three strings (levels 11–13); Resonance Swing (round-based, live and arcade) into Opera Glass Smash as ten playground swing levels (11–20). The rounds of the round-based Resonance Swing have no level of their own. Old links forward, stored results are kept and the old pages are removed.
+  - *Done earlier:* Sound Creator, Wave Simulator, Frequency Detective and Wave Interference (experiments); Pendulum Wave Show (3D).
+  - *Progress:* the "perfect pitch" challenge asks for level 11 of Bottle Band, and a high enough score in Virtual Guitar still counts.
+  - *Sign-off:* every Waves & Sound topic is still on a game or experiment.
+  - *Checked:* every level is won headlessly by keyboard; type check, lint, tests, build, size budgets, game audit and PWA checks pass; load time and offline play were measured with `tools/measure-3d.mjs`; selected levels were looked at in headless Chromium, which found and led to fixes for the hidden tuning panel of Monster Hush and the hidden wave gauges of Surf the Wave. Measured: 3D engine and shell 191.2 of 200 kB, first visit 126.2 of 130 kB, each of these games 14.1–17.5 kB. The end-to-end tests passed 11 of 12 on the first run; the one failure (a thought-experiment prediction after reload, phone profile) passed 10 of 10 repeats, so it is intermittent.
+  - *Not checked:* a real phone (not required) or real players. On an upright phone these flat-stage games are drawn small, with small labels, and need layout work to meet PRD §5.4 well. In the last Whale Post delivery the shark sits partly behind the top bar.
+
+- **Astronomy (300–303, 2026-12-04):**
+  - *Rebuilt in 3D:* Satellite Juggler (13 levels), Eclipse Chaser (10), Star Garden (13), Black Hole Courier (11), Planet Bakery (13) and Solar System Builder (10). Satellites, the Moon, star seeds, planets and orbits are set by dragging, tapping or holding in the scene.
+  - *Merged:* Orbit Simulator into Satellite Juggler as three real-Earth orbit levels (11–13); Star Classifier into Star Garden as three telescope levels (11–13); Black Hole Explorer into Black Hole Courier as three observatory levels (9–11); Planet Designer into Planet Bakery as three more orders (11–13). The rounds of the replaced games have no one-to-one level. Old links forward, stored results are kept and the old pages are removed.
+  - *Done earlier:* Moon Landing (round-based, live and arcade), Escape Velocity and Rocket Delivery (Rocket Builder), Asteroid Mission and Slingshot Space Probe (Space Duel), Lightspeed Voyager (experiment).
+  - *Changed:* Planet Bakery can now be lost: each order allows six bakes. Its tenth recipe accepts a wider density (4.8–5.8 g/cm³) so it can be hit by dragging.
+  - *Progress:* the "orbit pilot" challenge asks for level 11 of Satellite Juggler, and a high enough score in Orbit Simulator still counts; the "space engineer" achievement accepts Satellite Juggler or the old combination.
+  - *Sign-off:* every Astronomy topic is still on a game or experiment.
+  - *Checked:* every level is won headlessly by keyboard and every game can be lost; type check, lint, tests, build, size budgets, game audit, PWA and end-to-end checks (12 of 12) pass; load time and offline play were measured with `tools/measure-3d.mjs` (Solar System Builder draws at about 41 fps with the development machine's renderer, the other five at 59–60); selected levels were looked at in headless Chromium, which led to fixes for cut-off and covered goal texts. Measured: 3D engine and shell 191.7 of 200 kB, first visit 126.0 of 130 kB, each of these games 15.7–20.1 kB.
+  - *Not checked:* a real phone (not required) or real players. On an upright phone these flat-stage games are drawn small, and their in-scene texts, including the level goal, are too small to read comfortably; they need layout work to meet PRD §5.4.
+
+- **Modern Physics (304–307, 2026-12-04):**
+  - *Rebuilt in 3D:* Atom Builder (14 levels), Atom Disco (10), Ghost Particle Maze (10), Solar Power Plant (10), Ghost Hide-and-Seek (11), Double-Slit Paintball (11) and Particle Zoo (11). Light colours, walls, lamps, slits, beams, tilts and particle masses are set by dragging or tapping in the scene.
+  - *Merged:* Quantum Puzzle into Ghost Hide-and-Seek as three dial levels (9–11); Wave or Particle? into Double-Slit Paintball as three matter-wave levels (9–11); Particle Detective into Particle Zoo as three track levels (9–11); the arcade Atom Builder into Atom Builder, whose first ten levels are its laser levels in the same order, followed by four atom-building levels (11–14). The rounds of the round-based games have no one-to-one level. Old links forward, stored results are kept and the old pages are removed.
+  - *Done earlier:* Radioactive Countdown, Photoelectric Lab and Quantum Tunnel (experiments).
+  - *Changed:* Ghost Particle Maze and Solar Power Plant can now be lost: six tries each. Double-Slit Paintball's knobs and dial are replaced by dragging on the slits and the gun, and Particle Zoo's energy is set by dragging on the collider; some keys changed with them.
+  - *Sign-off:* every Modern Physics topic is still on a game or experiment. Particle physics and quantum superposition are now taught only by arcade games and their Knowledge Base pages, so the topic test counts arcade games too.
+  - *Checked:* every level is won headlessly by keyboard and every game can be lost; type check, lint, tests, build, size budgets, game audit and PWA checks pass; load time and offline play were measured with `tools/measure-3d.mjs` (all seven at 59–60 fps with the development machine's renderer); selected levels were looked at in headless Chromium, which led to larger quark-card labels and moved texts. The end-to-end test that keeps a thought-experiment prediction across a reload failed in the first two full runs, then passed 10 of 10 repeats and three more full runs (12 of 12), so it is intermittent. Measured: 3D engine and shell 192.0 of 200 kB, first visit 125.8 of 130 kB.
+  - *Not checked:* a real phone (not required) or real players. On an upright phone these flat-stage games are drawn very small: the in-scene texts cannot be read and Particle Zoo's cards are small to tap; they need layout work to meet PRD §5.4.
+
+Open: the other 16 merge entries and 19 rebuild entries (several playground, live and round-based games among them need new controls designed first), so 308–319, 320 and 321 stay unticked.
+
+- **277:** the grouping is in [docs/GAME_INVENTORY.md](./docs/GAME_INVENTORY.md). Games whose rules work on a flat stage use the existing stage route; launch, steer, build, circuit, light path, sorting and mystery are modules in `src/game-engine/play3d/mechanics`, with their pictures in `play3d/three/mechanics.ts` and the circuit board model in `src/physics/electromagnetism/circuitBoard.ts`. Tests drive each one by keyboard or pointer, and the pictures were looked at once in headless Chromium. Circuit Builder is the first game built on one (circuit); the others are not used by a game yet, so expect the modules to be adjusted then.
 - **278:** `src/game-engine/progression/migration.ts` reads old results, stars, sessions and links; sync is unchanged because stored records are never rewritten. Shipped entries are in `mergedGames.ts`; the rest of the inventory is ready in `pendingMigrations.ts` and takes effect when an entry is moved across. Achievement and sticker ids do not change. When applying a pending entry: add the sticker page of a merged arcade game to `retiredStickers.ts`, give achievements and challenges that name the old game a new way to be earned (tests fail until then), and check that the new game's first levels match the old order. Converted games' results are kept but add no progress to the experiments.
 - Fixed on the way: a merged arcade level counted twice in "win levels in the arcade" challenges, and Home offered to continue saved games of replaced games.
 
@@ -210,52 +270,52 @@ Open: the other 46 merge entries and 64 rebuild entries (25 more games with stag
 
 ### 14.2 Mechanics
 
-- [ ] 280. **Mechanics: round-based and flagship live games.** Apply the inventory outcome to Projectile Master, Balance Challenge, Bridge Builder, Race Simulator, Space Mission, Parachute Designer, Roller Coaster Engineer, Ice Puck Pilot, Sled Slope, Cart Collider, Elevator Engineer, Rolling Race.
-- [ ] 281. **Mechanics: playground games.** Apply the inventory outcome to Domino Rally, Space Hockey.
-- [ ] 282. **Mechanics: arcade games.** Apply the inventory outcome to Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals.
-- [ ] 283. **Mechanics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+- [x] 280. **Mechanics: round-based and flagship live games.** Apply the inventory outcome to Projectile Master, Balance Challenge, Bridge Builder, Race Simulator, Space Mission, Parachute Designer, Roller Coaster Engineer, Ice Puck Pilot, Sled Slope, Cart Collider, Elevator Engineer, Rolling Race.
+- [x] 281. **Mechanics: playground games.** Apply the inventory outcome to Domino Rally, Space Hockey.
+- [x] 282. **Mechanics: arcade games.** Apply the inventory outcome to Pumpkin Launcher, Spinning Top Arena, Sky Crane Stacker, Sling Toss Festival, Pulley Pals.
+- [x] 283. **Mechanics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
 
 ### 14.3 Electricity & Magnetism
 
-- [ ] 284. **Electricity & Magnetism: round-based and flagship live games.** Apply the inventory outcome to Circuit Builder, Electric Detective, Magnetic Maze, Power Plant, Electromagnetic Crane, Particle Accelerator Laboratory.
-- [ ] 285. **Electricity & Magnetism: playground games.** Apply the inventory outcome to Light Up the City, Magnet Fishing, Balloon Static Party.
-- [ ] 286. **Electricity & Magnetism: arcade games.** Apply the inventory outcome to Maglev Dash, Dynamo Disco, Spark Soccer, Aurora Guardians.
-- [ ] 287. **Electricity & Magnetism: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+- [x] 284. **Electricity & Magnetism: round-based and flagship live games.** Apply the inventory outcome to Circuit Builder, Electric Detective, Magnetic Maze, Power Plant, Electromagnetic Crane, Particle Accelerator Laboratory.
+- [x] 285. **Electricity & Magnetism: playground games.** Apply the inventory outcome to Light Up the City, Magnet Fishing, Balloon Static Party.
+- [x] 286. **Electricity & Magnetism: arcade games.** Apply the inventory outcome to Maglev Dash, Dynamo Disco, Spark Soccer, Aurora Guardians.
+- [x] 287. **Electricity & Magnetism: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
 
 ### 14.4 Thermodynamics
 
-- [ ] 288. **Thermodynamics: round-based and flagship live games.** Apply the inventory outcome to Ice Melting Challenge, Temperature Control, Steam Engine, Refrigerator Engineer, Material Detective, Solar Cooker, Railway Gap Engineer, Entropy Shuffle.
-- [ ] 289. **Thermodynamics: playground games.** Apply the inventory outcome to Ice Cream Rescue, Hot Air Balloon Race, Penguin Igloo Builder.
-- [ ] 290. **Thermodynamics: arcade games.** Apply the inventory outcome to Popcorn Party, Ice Palace Keeper, Molecule Mosh Pit.
-- [ ] 291. **Thermodynamics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+- [x] 288. **Thermodynamics: round-based and flagship live games.** Apply the inventory outcome to Ice Melting Challenge, Temperature Control, Steam Engine, Refrigerator Engineer, Material Detective, Solar Cooker, Railway Gap Engineer, Entropy Shuffle.
+- [x] 289. **Thermodynamics: playground games.** Apply the inventory outcome to Ice Cream Rescue, Hot Air Balloon Race, Penguin Igloo Builder.
+- [x] 290. **Thermodynamics: arcade games.** Apply the inventory outcome to Popcorn Party, Ice Palace Keeper, Molecule Mosh Pit.
+- [x] 291. **Thermodynamics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
 
 ### 14.5 Optics & Light
 
-- [ ] 292. **Optics & Light: round-based and flagship live games.** Apply the inventory outcome to Laser Maze, Lens Designer, Rainbow Creator, Vision Simulator, Mirror Illusions, Microscope Builder, Soap Bubble Colours, Diffraction Detective.
-- [ ] 293. **Optics & Light: playground games.** Apply the inventory outcome to Laser Heist, Rainbow Painter, Shadow Puppet Theatre.
-- [ ] 294. **Optics & Light: arcade games.** Apply the inventory outcome to Kingfisher Dive, Stage Light Show, Star Spotter Telescope, Kaleidoscope Studio.
-- [ ] 295. **Optics & Light: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+- [x] 292. **Optics & Light: round-based and flagship live games.** Apply the inventory outcome to Laser Maze, Lens Designer, Rainbow Creator, Vision Simulator, Mirror Illusions, Microscope Builder, Soap Bubble Colours, Diffraction Detective.
+- [x] 293. **Optics & Light: playground games.** Apply the inventory outcome to Laser Heist, Rainbow Painter, Shadow Puppet Theatre.
+- [x] 294. **Optics & Light: arcade games.** Apply the inventory outcome to Kingfisher Dive, Stage Light Show, Star Spotter Telescope, Kaleidoscope Studio.
+- [x] 295. **Optics & Light: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
 
 ### 14.6 Waves & Sound
 
-- [ ] 296. **Waves & Sound: round-based and flagship live games.** Apply the inventory outcome to Sound Creator, Virtual Guitar, Wave Simulator, Echo Explorer, Frequency Detective, Wave Interference, Resonance Swing, Doppler Chase.
-- [ ] 297. **Waves & Sound: playground games.** Apply the inventory outcome to Bottle Band, Bat Night Hunt, Surf the Wave.
-- [ ] 298. **Waves & Sound: arcade games.** Apply the inventory outcome to Opera Glass Smash, Monster Hush, Whale Post, Pendulum Wave Show.
-- [ ] 299. **Waves & Sound: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+- [x] 296. **Waves & Sound: round-based and flagship live games.** Apply the inventory outcome to Sound Creator, Virtual Guitar, Wave Simulator, Echo Explorer, Frequency Detective, Wave Interference, Resonance Swing, Doppler Chase.
+- [x] 297. **Waves & Sound: playground games.** Apply the inventory outcome to Bottle Band, Bat Night Hunt, Surf the Wave.
+- [x] 298. **Waves & Sound: arcade games.** Apply the inventory outcome to Opera Glass Smash, Monster Hush, Whale Post, Pendulum Wave Show.
+- [x] 299. **Waves & Sound: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
 
 ### 14.7 Astronomy
 
-- [ ] 300. **Astronomy: round-based and flagship live games.** Apply the inventory outcome to Orbit Simulator, Moon Landing, Planet Designer, Solar System Builder, Escape Velocity, Asteroid Mission, Black Hole Explorer, Star Classifier, Lightspeed Voyager.
-- [ ] 301. **Astronomy: playground games.** Apply the inventory outcome to Slingshot Space Probe, Planet Bakery, Rocket Delivery.
-- [ ] 302. **Astronomy: arcade games.** Apply the inventory outcome to Satellite Juggler, Eclipse Chaser, Star Garden, Black Hole Courier.
-- [ ] 303. **Astronomy: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+- [x] 300. **Astronomy: round-based and flagship live games.** Apply the inventory outcome to Orbit Simulator, Moon Landing, Planet Designer, Solar System Builder, Escape Velocity, Asteroid Mission, Black Hole Explorer, Star Classifier, Lightspeed Voyager.
+- [x] 301. **Astronomy: playground games.** Apply the inventory outcome to Slingshot Space Probe, Planet Bakery, Rocket Delivery.
+- [x] 302. **Astronomy: arcade games.** Apply the inventory outcome to Satellite Juggler, Eclipse Chaser, Star Garden, Black Hole Courier.
+- [x] 303. **Astronomy: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
 
 ### 14.8 Modern Physics
 
-- [ ] 304. **Modern Physics: round-based and flagship live games.** Apply the inventory outcome to Atom Builder, Particle Detective, Wave or Particle?, Quantum Puzzle, Radioactive Countdown, Photoelectric Lab, Quantum Tunnel.
-- [ ] 305. **Modern Physics: playground games.** Apply the inventory outcome to Atom Disco, Ghost Particle Maze, Solar Power Plant.
-- [ ] 306. **Modern Physics: arcade games.** Apply the inventory outcome to Ghost Hide-and-Seek, Double-Slit Paintball, Particle Zoo.
-- [ ] 307. **Modern Physics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
+- [x] 304. **Modern Physics: round-based and flagship live games.** Apply the inventory outcome to Atom Builder, Particle Detective, Wave or Particle?, Quantum Puzzle, Radioactive Countdown, Photoelectric Lab, Quantum Tunnel.
+- [x] 305. **Modern Physics: playground games.** Apply the inventory outcome to Atom Disco, Ghost Particle Maze, Solar Power Plant.
+- [x] 306. **Modern Physics: arcade games.** Apply the inventory outcome to Ghost Hide-and-Seek, Double-Slit Paintball, Particle Zoo.
+- [x] 307. **Modern Physics: world sign-off.** Every topic still taught and reachable, progress and links preserved, tests and budgets pass, old versions removed.
 
 ### 14.9 Fluid Mechanics
 

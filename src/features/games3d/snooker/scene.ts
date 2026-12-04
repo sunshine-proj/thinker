@@ -147,9 +147,11 @@ export function createSnookerView({ canvas, quality, cosmetics }: ViewOptions): 
   ghost.rotation.x = Math.PI / 2;
   const ring = new Mesh(new RingGeometry(0.94, 1, 56), new MeshBasicMaterial({ color: "#ffd23f" }));
   ring.rotation.x = -Math.PI / 2;
+  const park = new Mesh(new RingGeometry(0.94, 1, 56), new MeshBasicMaterial({ color: "#ff8fb1" }));
+  park.rotation.x = -Math.PI / 2;
   const held = new Mesh(new TorusGeometry(R * 1.8, 0.004, 8, 32), new MeshBasicMaterial({ color: "#ffd23f" }));
   held.rotation.x = Math.PI / 2;
-  stage.scene.add(cue, dots, trail, ghost, ring, held);
+  stage.scene.add(cue, dots, trail, ghost, ring, park, held);
 
   let lastEvent = 0;
   let lastLevel = -1;
@@ -234,6 +236,11 @@ export function createSnookerView({ canvas, quality, cosmetics }: ViewOptions): 
       if (spec?.leave) {
         ring.position.set(spec.leave.x, 0.003, spec.leave.y);
         ring.scale.setScalar(spec.leave.radius);
+      }
+      park.visible = spec?.park !== undefined;
+      if (spec?.park) {
+        park.position.set(spec.park.x, 0.004, spec.park.y);
+        park.scale.setScalar(spec.park.radius);
       }
       if (current.phase === "rolling") {
         const last = path.at(-1);
