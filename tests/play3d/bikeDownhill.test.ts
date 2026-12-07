@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
 import { HILLS, LEVEL_COUNT, bikeDownhill, cornerLimit, gearFacts, judgeSled, nextBend, pieceAt, runSled, sledRange, snowOf, type BikeState } from "../../src/features/games3d/bike-downhill/rules";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
 

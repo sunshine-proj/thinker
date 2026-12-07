@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
-import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, POINTER_UP, type ArcadeGameDefinition, type ArcadeRules } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN, POINTER_UP, type ArcadeRules } from "../../src/game-engine/play3d/arcadeTypes";
 import { NUCLEAR_REACTIONS, calculateQValueMeV, type NuclearReaction, type Particle } from "../../src/physics/nuclear";
 import { CORE, MELTDOWN, REACTOR_LEVELS, chainReactionPinball, createReactor, meterY, powerOf, stepReactor, untouched, type ReactorState } from "../../src/features/games3d/chain-reaction-pinball/rules";
 import {
@@ -255,32 +255,13 @@ describe("Mass Magic Market", () => {
   });
 });
 
-describe("drawing the nuclear games", () => {
-  function fakeContext(): CanvasRenderingContext2D {
-    const gradient = { addColorStop: () => undefined };
-    const target: Record<string, unknown> = {};
-    return new Proxy(target, {
-      get: (object, key) => {
-        if (key in object) return object[key as string];
-        if (key === "createLinearGradient" || key === "createRadialGradient") return () => gradient;
-        if (key === "measureText") return (text: string) => ({ width: text.length * 7 });
-        return () => undefined;
-      },
-      set: (object, key, value) => {
-        object[key as string] = value;
-        return true;
-      },
-    }) as unknown as CanvasRenderingContext2D;
-  }
-
-  /** Games on a 3D stage have rules only; their pictures are checked with the other 3D games. */
-  function playAndDraw<State>(definition: ArcadeRules<State> & { readonly draw?: ArcadeGameDefinition<State>["draw"] }, presses: readonly string[], held: readonly string[] = []) {
+describe("playing the nuclear games", () => {
+  function playThrough<State>(definition: ArcadeRules<State>, presses: readonly string[], held: readonly string[] = []) {
     for (let level = 0; level < definition.levels.length; level += 1) {
       let state = definition.create(level);
       for (let i = 0; i < 300; i += 1) {
         const input = { ...idle, held: new Set(i % 90 < 45 ? held : []), pressed: new Set(i % 20 === 0 ? [presses[(i / 20) % presses.length]!] : []) };
         state = definition.step(state, input, definition.timing.fixedTimeStepSeconds, level);
-        if (i % 25 === 0) for (const reducedMotion of [false, true]) expect(() => definition.draw?.(fakeContext(), state, input, { time: i / 60, reducedMotion }, level)).not.toThrow();
       }
       expect(definition.describe(state, idle, level).length).toBeGreaterThan(20);
       expect(definition.science.explain(state, level).length).toBeGreaterThan(0);
@@ -288,9 +269,9 @@ describe("drawing the nuclear games", () => {
     }
   }
 
-  it("draws, describes and explains every level while playing", () => {
-    playAndDraw(chainReactionPinball, ["left-rods"], ["left-rods", "right-rods"]);
-    playAndDraw(radiationGoalie, ["pick-paper", "place", "lane-down", "start", "pick-lead", "place"]);
-    playAndDraw(massMagicMarket, ["zap", "clear", "add", "next", "add", "zap"]);
+  it("describes and explains every level while playing", () => {
+    playThrough(chainReactionPinball, ["left-rods"], ["left-rods", "right-rods"]);
+    playThrough(radiationGoalie, ["pick-paper", "place", "lane-down", "start", "pick-lead", "place"]);
+    playThrough(massMagicMarket, ["zap", "clear", "add", "next", "add", "zap"]);
   });
 });

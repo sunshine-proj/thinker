@@ -11,8 +11,8 @@ import { DIVES, NEUTRAL_BALLAST, submarineExplorer, type SubState } from "../../
 import { CONTESTS, THROWS, glide, paperPlaneContest, type PlaneState } from "../../src/features/games3d/paper-plane-contest/rules";
 import { FLIGHTS, flightSimulator, type FlyState } from "../../src/features/games3d/flight-simulator/rules";
 import { PIPE_LEVELS, TRIES, pipePuzzle, runPipes, type PipeState } from "../../src/features/games3d/pipe-puzzle/rules";
-import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, type ArcadeRules } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN, type ArcadeRules } from "../../src/game-engine/play3d/arcadeTypes";
 import { CASE_TRIES, type CaseState, type TuneCase } from "../../src/game-engine/play3d/tuneCase";
 import { DIAMOND_KITE, LIGHT_PLANE, calculateKiteEquilibriumTension, calculateLiftSlope, calculateRequiredLiftCoefficient } from "../../src/physics/fluids";
 

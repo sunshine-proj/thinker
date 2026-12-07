@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import type { HubGame } from "../../data/games/gamesHub";
-import { CastPortrait } from "../../game-engine/arcade/art/ArtSvg";
+import { CastPortrait } from "../../components/art/ArtSvg";
 import type { CastId } from "../../data/games/arcadeCatalog";
 import { GameCard } from "./GameCard";
 import { useGameProgress } from "./useGameProgress";

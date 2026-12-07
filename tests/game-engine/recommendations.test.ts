@@ -3,6 +3,7 @@ import { PHYSICS_WORLDS, findCatalogEntry } from "../../src/data/games/gameCatal
 import {
   continueLearning,
   featuredExperiment,
+  playedGameIds,
   recentActivities,
   recommendGames,
 } from "../../src/game-engine/progression/recommendations";
@@ -13,16 +14,30 @@ const result = (gameId: string, completedAt: string, score = 200): GameResult =>
 });
 
 describe("continue learning", () => {
-  it("lists known in-progress games, newest first", () => {
+  const session = (gameId: string, savedAt: string) => ({ gameId, savedAt, data: {} });
+
+  it("lists saved matches and unfinished games, newest first, each once", () => {
     const items = continueLearning(
-      [
-        { gameId: "laser-maze", savedAt: "2026-11-01T10:00:00.000Z", data: {} },
-        { gameId: "unknown-game", savedAt: "2026-11-03T10:00:00.000Z", data: {} },
-        { gameId: "roller-coaster", savedAt: "2026-11-02T10:00:00.000Z", data: {} },
-      ],
+      [session("snooker", "2026-11-02T10:00:00.000Z"), session("unknown-game", "2026-11-09T10:00:00.000Z")],
+      [result("roller-coaster@1", "2026-11-03T10:00:00.000Z"), result("roller-coaster@2", "2026-11-04T10:00:00.000Z"), result("snooker@1", "2026-11-01T10:00:00.000Z")],
+      [],
       findCatalogEntry,
     );
-    expect(items.map((item) => item.entry.id)).toEqual(["roller-coaster", "laser-maze"]);
+    expect(items.map((item) => [item.entry.id, item.kind])).toEqual([["roller-coaster", "levels"], ["snooker", "match"]]);
+  });
+
+  it("leaves out games whose every level is won, and games that were replaced", () => {
+    const items = continueLearning(
+      [],
+      [result("roller-coaster@1", "2026-11-03T10:00:00.000Z"), result("moon-landing-arcade@1", "2026-11-04T10:00:00.000Z")],
+      [result("roller-coaster", "2026-11-05T10:00:00.000Z")],
+      findCatalogEntry,
+    );
+    expect(items).toEqual([]);
+  });
+
+  it("counts a game with only some levels won as played", () => {
+    expect([...playedGameIds([result("tank-duel", "x")], [result("snooker@2", "x")])].sort()).toEqual(["snooker", "tank-duel"]);
   });
 });
 
@@ -30,7 +45,7 @@ describe("recommended games", () => {
   const worldOf = (id: string) => PHYSICS_WORLDS.find((world) => world.entries.some((entry) => entry.id === id))?.id;
 
   it("suggests the easiest game of each unexplored world for a new learner", () => {
-    const picks = recommendGames([], PHYSICS_WORLDS);
+    const picks = recommendGames(new Set(), PHYSICS_WORLDS);
     expect(picks).toHaveLength(3);
     expect(picks.every((entry) => entry.kind === "game")).toBe(true);
     expect(picks.map((entry) => worldOf(entry.id))).toEqual(["mechanics", "electromagnetism", "optics"]);
@@ -38,7 +53,7 @@ describe("recommended games", () => {
   });
 
   it("skips worlds the learner has already played", () => {
-    const picks = recommendGames([result("roller-coaster", "2026-11-01T10:00:00.000Z")], PHYSICS_WORLDS);
+    const picks = recommendGames(new Set(["roller-coaster"]), PHYSICS_WORLDS);
     expect(picks.some((entry) => worldOf(entry.id) === "mechanics")).toBe(false);
   });
 
@@ -46,10 +61,10 @@ describe("recommended games", () => {
     const allButOne = PHYSICS_WORLDS.flatMap((world) => world.entries)
       .filter((entry) => entry.kind === "game")
       .slice(1)
-      .map((entry, i) => result(entry.id, `2026-11-01T10:00:${String(i % 60).padStart(2, "0")}.000Z`));
-    const picks = recommendGames(allButOne, PHYSICS_WORLDS);
+      .map((entry) => entry.id);
+    const picks = recommendGames(new Set(allButOne), PHYSICS_WORLDS);
     expect(picks).toHaveLength(1);
-    expect(allButOne.some((r) => r.gameId === picks[0]?.id)).toBe(false);
+    expect(allButOne.includes(picks[0]!.id)).toBe(false);
   });
 });
 

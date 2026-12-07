@@ -1,6 +1,6 @@
 import { stageDrag, type StageGrip } from "../../../game-engine/play3d/stageDrag";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
-import { type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/play3d/motion";
+import { type ArcadeRules, type ArcadeInput } from "../../../game-engine/play3d/arcadeTypes";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { DIAMOND_KITE, calculateKiteCoefficients, calculateKiteEquilibrium, calculateKiteForces, calculateStallAngle, stepKite, type KiteState } from "../../../physics/fluids";
 

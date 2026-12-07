@@ -1,4 +1,4 @@
-import { STAGE_HEIGHT, STAGE_WIDTH, type ArcadeInput, type ArcadePoint, type ArcadeRules } from "../arcade/arcadeTypes";
+import { STAGE_HEIGHT, STAGE_WIDTH, type ArcadeInput, type ArcadePoint, type ArcadeRules } from "./arcadeTypes";
 import type { Cosmetic, GameDefinition3D, Input3D, PlanPoint } from "./types";
 
 /**

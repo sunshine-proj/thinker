@@ -4,7 +4,7 @@ import { Group } from "three";
 import { describe, expect, it, vi } from "vitest";
 import { GAMES_3D } from "../../src/data/games/games3d";
 import { CONVERTED_GAMES, MERGED_GAMES } from "../../src/game-engine/progression/mergedGames";
-import { POINTER_DOWN, POINTER_UP, type ArcadeAction } from "../../src/game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeAction } from "../../src/game-engine/play3d/arcadeTypes";
 import { CAMERA_KEYS } from "../../src/game-engine/play3d/Game3DPage";
 import { BUILD_ACTIONS, createBuild, remaining, stepBuild, type BuildSpec } from "../../src/game-engine/play3d/mechanics/build";
 import { CIRCUIT_ACTIONS, readCircuit, stepCircuit, type CircuitSpec } from "../../src/game-engine/play3d/mechanics/circuit";

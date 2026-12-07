@@ -1,5 +1,5 @@
 import { solveCircuitBoard, type BoardReading } from "../../../physics/electromagnetism/circuitBoard";
-import type { ArcadeAction } from "../../arcade/arcadeTypes";
+import type { ArcadeAction } from "../arcadeTypes";
 import type { Input3D, PlanPoint } from "../types";
 import { BUILD_ACTIONS, stepBuild, type Build, type BuildEvent, type BuildSpec, type Part } from "./build";
 

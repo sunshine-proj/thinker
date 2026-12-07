@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { BALL_RACK, FLOOR_Y, PX_PER_M, RALLIES, createRally, dominoRally, runRally, stepRally, type RallyState } from "../../src/features/games3d/domino-rally/rules";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
 

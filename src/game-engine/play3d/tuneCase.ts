@@ -1,4 +1,4 @@
-import type { ArcadeInput, ArcadeScienceItem } from "../arcade/arcadeTypes";
+import type { ArcadeInput, ArcadeScienceItem } from "./arcadeTypes";
 import type { SoundEffect } from "../../services/audio/arcadeAudio";
 import { createTuning, stepTuning, type Knobs, type Tuning, type Values } from "./stageTune";
 

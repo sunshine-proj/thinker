@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, POINTER_UP } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN, POINTER_UP } from "../../src/game-engine/play3d/arcadeTypes";
 import { GAME_3D_LOADERS } from "../../src/features/games3d/loaders";
 import {
   CATCH_RADIUS,

@@ -1,6 +1,6 @@
 import { holdSteps } from "../../../game-engine/play3d/holdSteps";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules, type ArcadeTone } from "../../../game-engine/arcade/arcadeTypes";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/play3d/motion";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules, type ArcadeTone } from "../../../game-engine/play3d/arcadeTypes";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { calculateJarFrequency, calculateSpeedOfSound, calculateWaterDepthForFrequency } from "../../../physics/waves";
 import { STRING_ROUNDS, adjustString, createString, stringProblem, stringHz, type StringSetting } from "./strings";

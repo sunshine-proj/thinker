@@ -21,7 +21,7 @@ import {
   type GridSetup,
   type QuarkCard,
 } from "../../src/physics/quantum";
-import { createRandom } from "../../src/game-engine/arcade/art/motion";
+import { createRandom } from "../../src/game-engine/play3d/motion";
 
 /** A balanced Mach–Zehnder interferometer on a 9 × 5 grid; doors A (right) and B (bottom). */
 function machZehnder(extra: Record<string, GridPiece | null> = {}): GridSetup {

@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
-import { ARCADE_TITLES } from "../../src/data/games/arcadeTitles";
-import { findCatalogEntry } from "../../src/data/games/gameCatalog";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import type { ArcadeGameDefinition, ArcadeInput } from "../../src/game-engine/arcade/arcadeTypes";
-import { ARCADE_GAME_LOADERS } from "../../src/features/arcade-games/loaders";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import type { ArcadeInput } from "../../src/game-engine/play3d/arcadeTypes";
 import { FIELDS, PIN_MAX, PIN_MIN, TREBUCHET_BASE, pumpkinLauncher, throwOutcome, toStage as fieldToStage } from "../../src/features/games3d/pumpkin-launcher/rules";
 import { BOUTS, CORD_LENGTH, RIMS, SIZES, bestStandingTime, fullPullStandingTime, myStandingTime, rivalStandingTime, spinningTopArena } from "../../src/features/games3d/spinning-top-arena/rules";
 import { BASE_X, SITES, netMoment, predictDrop, skyCraneStacker } from "../../src/features/games3d/sky-crane-stacker/rules";
@@ -13,31 +9,6 @@ import { JOBS, PULLEY_EFFICIENCY, batteryFor, fewestSegments, pulleyPals } from 
 
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");
 const NO_INPUT: ArcadeInput = { pointer: null, held: new Set(), pressed: new Set(), guess: null };
-
-describe("arcade catalog for the mechanics games", () => {
-  it("matches every loaded game's id, title, world, host, theme and level count, and the title index", async () => {
-    // The 3D games are checked the same way in tests/quality/games3d.test.ts.
-    for (const entry of ARCADE_GAMES.filter((game) => !game.engine)) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const definition: ArcadeGameDefinition<any> = await ARCADE_GAME_LOADERS[entry.id]!();
-      expect(definition.id).toBe(entry.id);
-      expect(definition.title).toBe(entry.title);
-      expect(definition.worldId).toBe(entry.worldId);
-      expect(definition.host).toBe(entry.host);
-      expect(definition.theme).toBe(entry.theme);
-      expect(definition.levels).toHaveLength(entry.levelCount);
-      expect(definition.science.assumptions.length).toBeGreaterThan(80);
-      // Games moved from the playground keep their world catalog entry (now pointing at the arcade); every other
-      // arcade title comes from the small first-visit title index, or from its lab for a flagship's arcade version.
-      expect(findCatalogEntry(entry.id)).toMatchObject({ title: entry.title, path: entry.path });
-      expect(ARCADE_TITLES[entry.id]).toBe(entry.title);
-    }
-    // Tank Duel and the three Phase 13 flagships have world catalog entries, so their titles live there.
-    const inWorldCatalog = ["egg-crash-buddies", "sensor-spy-robot", "skate-park", "water-balloon-fight", "basketball-challenge", "tennis-physics", "isotope-puzzle", "fossil-detective", "star-furnace", "reactor-operator", "pirate-cargo-ship", "pipe-puzzle", "flight-simulator", "submarine-explorer", "paper-plane-contest", "opera-glass-smash", "bottle-band", "bat-night-hunt", "surf-the-wave", "doppler-chase", "star-spotter", "kaleidoscope-studio", "laser-heist", "rainbow-painter", "shadow-puppets", "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo", "material-detective", "ice-palace-keeper", "molecule-mosh-pit", "dynamo-disco", "circuit-builder", "electric-detective", "balloon-static-party", "light-up-the-city", "bike-downhill", "rolling-race", "roller-coaster", "domino-rally", "space-hockey", "treehouse-bridges", "sky-crane-stacker", "snooker", "tank-duel", "rocket-builder", "magnetic-pull", "space-duel"];
-    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !inWorldCatalog.includes(game.id)).map((game) => game.id).sort());
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !game.engine).map((game) => game.id)).toEqual([]);
-  });
-});
 
 describe("Pumpkin Launcher", () => {
   const dt = pumpkinLauncher.timing.fixedTimeStepSeconds;

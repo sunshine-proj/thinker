@@ -38,7 +38,7 @@ if (existsSync(join(dist, "sw.js"))) {
   }
   // ROADMAP task 217: the Games hub and the game route work offline.
   const source = new URL("../src/features/", import.meta.url).pathname;
-  for (const name of ["GamesHubPage", "ArcadeGameRoute"]) {
+  for (const name of ["GamesHubPage", "GameRoute"]) {
     const chunk = assets.find((asset) => asset.startsWith(`${name}-`) && asset.endsWith(".js"));
     check(chunk && precached.has(`assets/${chunk}`), `${name} has no precached chunk`);
   }

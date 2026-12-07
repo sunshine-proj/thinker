@@ -1,6 +1,6 @@
 import { useId } from "react";
-import type { ArcadeThemeId, CardSpriteId, CastId } from "../../../data/games/arcadeCatalog";
-import { CAST, characterArt, type CastMood } from "../cast";
+import type { ArcadeThemeId, CardSpriteId, CastId } from "../../data/games/arcadeCatalog";
+import { CAST, characterArt, type CastMood } from "./cast";
 import type { Art, ArtPart } from "./shapes";
 import { CARD_SPRITES } from "./sprites";
 import { themeOf } from "./themes";

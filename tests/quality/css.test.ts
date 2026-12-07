@@ -72,8 +72,8 @@ describe("responsive design", () => {
     expect(breakpoints.some((w) => w >= 1000)).toBe(true);
   });
 
-  it("keeps charts and diagrams fluid instead of fixed width", () => {
-    for (const selector of [".balance-plot", ".line-chart svg"]) {
+  it("keeps charts fluid instead of fixed width", () => {
+    for (const selector of [".line-chart svg"]) {
       const rule = rules().find((r) => r.selector.split(",").map((s) => s.trim()).includes(selector));
       expect(rule, `${selector} rule`).toBeDefined();
       expect(rule!.body).toMatch(/width:\s*100%|max-width:\s*100%/);
@@ -84,7 +84,7 @@ describe("responsive design", () => {
     expect(css).toMatch(/min-height:\s*44px/);
     // Status badges are not interactive; everything else that sets a minimum height must be touch-sized.
     const small = rules()
-      .filter((rule) => !/^\.(lab|game)-status\b/.test(rule.selector))
+      .filter((rule) => !/^\.lab-status\b/.test(rule.selector))
       .map((rule) => ({ rule, height: Number(rule.body.match(/min-height:\s*(\d+)px/)?.[1] ?? 99) }))
       .filter(({ height }) => height < 40)
       .map(({ rule, height }) => `${rule.selector}: ${height}px`);

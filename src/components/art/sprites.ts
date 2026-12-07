@@ -1,4 +1,4 @@
-import type { CardSpriteId } from "../../../data/games/arcadeCatalog";
+import type { CardSpriteId } from "../../data/games/arcadeCatalog";
 import type { Art } from "./shapes";
 
 /**

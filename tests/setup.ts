@@ -14,8 +14,8 @@ afterEach(async () => {
  * headless arcade run records the game, level, outcome and whether its plan used the pointer, so a script
  * can check that every level is won with the keyboard alone and every game can be lost.
  */
-vi.mock("../src/game-engine/arcade/arcadeModel", async (importOriginal) => {
-  const original = await importOriginal<typeof import("../src/game-engine/arcade/arcadeModel")>();
+vi.mock("../src/game-engine/play3d/arcadeModel", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../src/game-engine/play3d/arcadeModel")>();
   const file = process.env.ARCADE_AUDIT;
   if (!file) return original;
   const { appendFileSync } = await import("node:fs");

@@ -26,7 +26,7 @@ This protocol is for a teacher or researcher running a playtest; it has **not be
 | Quits | Activity and round where they stopped |
 | Replays | Activity, and whether they were chasing stars |
 | Predictions | Did they predict thoughtfully or type anything to get past? |
-| Language | Words or sentences they did not understand (try younger learner mode too) |
+| Language | Words or sentences they did not understand |
 
 ## Afterwards
 

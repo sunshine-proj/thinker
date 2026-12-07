@@ -1,5 +1,5 @@
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
-import type { ArcadeInput, ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/play3d/motion";
+import type { ArcadeInput, ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import { WAVELENGTH_ACTIONS, WAVELENGTH_KNOB, colourName } from "../../../game-engine/play3d/photonKnob";
 import { createTuning, stepTuning, type Knobs, type Tuning } from "../../../game-engine/play3d/stageTune";
 import { calculateBohrEnergy, calculatePhotonEnergyEv, calculateTransitionWavelengthNm, findAbsorption } from "../../../physics/quantum";

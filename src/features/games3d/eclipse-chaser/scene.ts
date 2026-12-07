@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, CircleGeometry, DoubleSide } from "three";
-import { createRandom } from "../../../game-engine/arcade/art/motion";
+import { createRandom } from "../../../game-engine/play3d/motion";
 import { createPlaneView, type Kit, type StagePoint } from "../../../game-engine/play3d/three/plane";
 import type { FrameView, ViewOptions } from "../../../game-engine/play3d/types";
 import { MOON_ORBIT_TILT_RADIANS, calculateIlluminatedFraction, calculateMoonLatitude, calculateMoonShadowOnEarth, isWaxing } from "../../../physics/astronomy";

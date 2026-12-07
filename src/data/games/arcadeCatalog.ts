@@ -4,16 +4,16 @@ import type { StickerDefinition } from "../../game-engine/progression/arcadeProg
  * Games arcade entries (ROADMAP Phase 10): the `arcade` kind of catalog entry. They are
  * plain data, so the Games hub, the world pages, the Knowledge Base and the sticker album
  * can list them without downloading any game code. Each game's code is loaded only when
- * its page opens (`src/features/arcade-games/loaders.ts`).
+ * its page opens (`src/features/games3d/loaders.ts`).
  */
 
-/** The four original hosts of the arcade (`src/game-engine/arcade/cast.ts`). */
+/** The four original hosts of the arcade (`src/components/art/cast.ts`). */
 export type CastId = "pip" | "nova" | "bubbles" | "ember";
 
-/** Backdrops of the art kit (`src/game-engine/arcade/art/themes.ts`). */
+/** Backdrops of the art kit (`src/components/art/themes.ts`). */
 export type ArcadeThemeId = "day" | "night" | "space" | "underwater";
 
-/** Vector sprites of the art kit that can illustrate a card (`src/game-engine/arcade/art/sprites.ts`). */
+/** Vector sprites of the art kit that can illustrate a card (`src/components/art/sprites.ts`). */
 export type CardSpriteId = "popcorn" | "palace" | "molecules" | "maglev" | "dynamo" | "soccer" | "aurora" | "pumpkin" | "top" | "crate" | "beanbag" | "pulley" | "kingfisher" | "fish" | "ball" | "bolt" | "flame" | "prism" | "wave" | "planet" | "atom" | "drop" | "nucleus" | "gear" | "spotlight" | "telescope" | "kaleidoscope" | "wineglass" | "monster" | "whale" | "pendulums" | "satellite" | "eclipse" | "supernova" | "blackhole" | "ghost" | "slits" | "quarks" | "rocket" | "fountain" | "kite" | "potion" | "pinball" | "shield" | "scale" | "golf" | "egg" | "robot" | "bridge";
 
 export interface AgeRange {

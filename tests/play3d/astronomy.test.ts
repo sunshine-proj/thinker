@@ -10,8 +10,8 @@ import { TELESCOPE_LEVELS, TELESCOPE_TRIES, judgeStar } from "../../src/features
 import { OBSERVATIONS, OBSERVATION_LEVELS, horizonKm, observe } from "../../src/features/games3d/black-hole-courier/observatory";
 import { BAKES, RECIPES, createBakery, judgePlanet, jumpHeight, massRange, planetBakery, radiusRange, stepBakery, type BakeryState } from "../../src/features/games3d/planet-bakery/rules";
 import { SYSTEM_LEVELS, controlSpot, createSystem, runSystem, solarSystemBuilder, stepSystem, tidy, type SystemState } from "../../src/features/games3d/solar-system-builder/rules";
-import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../src/game-engine/play3d/arcadeTypes";
 import {
   CIRCLE_SPEED,
   ESCAPE_SPEED,

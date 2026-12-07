@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP } from "../../../game-engine/play3d/arcadeTypes";
 import type { GameDefinition3D, Input3D, PlanPoint, Sound3D } from "../../../game-engine/play3d/types";
 import {
   CHUTE_RIP_SPEED,

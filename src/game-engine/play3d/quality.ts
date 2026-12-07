@@ -1,4 +1,4 @@
-import { createFrameMonitor, initialDetail, type FrameMonitor } from "../arcade/frameMonitor";
+import { createFrameMonitor, initialDetail, type FrameMonitor } from "./frameMonitor";
 
 /**
  * Graphics quality for 3D games (ROADMAP task 228). "Auto" starts from a guess about the device and steps down one

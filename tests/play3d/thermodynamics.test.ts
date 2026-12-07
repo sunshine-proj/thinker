@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { BATCHES, GOLDEN_HIGH, popcornParty, type PopcornState } from "../../src/features/games3d/popcorn-party/rules";
 import { DAYS, EMPTY_PLACEMENT, PALACE, costOf, cycleSlot, icePalaceKeeper, palaceHeat, type PalaceState, type Slot } from "../../src/features/games3d/ice-palace-keeper/rules";
 import { BAND, DIAL, NIGHTS as CABIN_NIGHTS, createCabin, heatLoss, nightOf, stepCabin } from "../../src/features/games3d/ice-palace-keeper/nights";

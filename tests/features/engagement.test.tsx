@@ -1,14 +1,11 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
-import { ListenButtons } from "../../src/components/common";
+import { describe, expect, it } from "vitest";
 import { PHYSICS_WORLDS, suggestedPath } from "../../src/data/games/gameCatalog";
 import { HomePage } from "../../src/features/home/HomePage";
 import { PhysicsWorldsPage } from "../../src/features/physics-worlds/PhysicsWorldsPage";
-import { ProfilePage } from "../../src/features/profile/ProfilePage";
 import { calculateStreak, pickSurprise } from "../../src/game-engine/progression/streak";
 import * as audio from "../../src/services/audio/tonePlayer";
-import { readPreferences } from "../../src/services/preferences";
 import { useProgressStore } from "../../src/store/progressStore";
 
 describe("streak", () => {
@@ -75,34 +72,10 @@ describe("world map", () => {
   });
 });
 
-describe("younger learner preference", () => {
-  it("is switched on from the Profile page", () => {
-    render(<MemoryRouter><ProfilePage /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("checkbox", { name: /Younger learner mode/ }));
-    expect(readPreferences().youngerLearner).toBe(true);
-    fireEvent.click(screen.getByRole("checkbox", { name: /Younger learner mode/ }));
-    expect(readPreferences().youngerLearner).toBe(false);
-  });
-});
-
 describe("sound", () => {
-  it("plays tones on request, respects mute and explains when audio is missing", () => {
-    const play = vi.spyOn(audio, "playTone").mockReturnValue(true);
-    vi.spyOn(audio, "isAudioSupported").mockReturnValue(true);
-    render(<ListenButtons tones={[{ label: "Play A", frequency: 440 }]} />);
-    fireEvent.click(screen.getByRole("button", { name: /Play A \(440\.0 Hz\)/ }));
-    expect(play).toHaveBeenCalledWith(expect.objectContaining({ frequency: 440 }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Mute sounds" }));
-    expect(audio.isMuted()).toBe(true);
-    expect((screen.getByRole("button", { name: /Play A/ }) as HTMLButtonElement).disabled).toBe(true);
-    audio.setMuted(false);
-  });
-
   it("does nothing without Web Audio (as in this test browser)", () => {
     expect(audio.isAudioSupported()).toBe(false);
     expect(audio.playTone({ frequency: 440 })).toBe(false);
     expect(audio.playEffect("success")).toBe(false);
-    render(<ListenButtons tones={[{ label: "Play A", frequency: 440 }]} />);
-    expect(screen.getByText(/Sound is not available/)).toBeTruthy();
   });
 });

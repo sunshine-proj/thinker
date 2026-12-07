@@ -1,6 +1,6 @@
 import { Vector2 } from "../../../physics/core";
 import { traceRay, type OpticalElement, type TargetDisc, type TraceResult } from "../../../physics/optics/rayTracer";
-import type { ArcadeAction } from "../../arcade/arcadeTypes";
+import type { ArcadeAction } from "../arcadeTypes";
 import type { Input3D, PlanPoint } from "../types";
 import { axis, cycle, draggedTo, nearest, pressedAt } from "./pointer";
 

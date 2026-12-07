@@ -1,4 +1,4 @@
-import type { ArcadeInput, ArcadeScienceItem } from "../../../game-engine/arcade/arcadeTypes";
+import type { ArcadeInput, ArcadeScienceItem } from "../../../game-engine/play3d/arcadeTypes";
 import { holdSteps } from "../../../game-engine/play3d/holdSteps";
 import { dragged, stageDrag, type StageGrip } from "../../../game-engine/play3d/stageDrag";
 import { SOLAR_MASS, calculateIscoRadius, calculateSchwarzschildRadius, calculateTimeDilationFactor, classifyCircularOrbit } from "../../../physics/astronomy";

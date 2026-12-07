@@ -24,7 +24,7 @@ import {
   type BufferGeometry,
   type Object3D,
 } from "three";
-import type { Particle } from "../../arcade/art/motion";
+import type { Particle } from "../motion";
 import { QUALITY } from "../quality";
 import { STAGE_UNIT, stageToPlan, type StagePlane } from "../stageRules";
 import type { FrameView, GameView, Sound3D, ViewOptions } from "../types";

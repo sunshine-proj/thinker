@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeScienceItem } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeScienceItem } from "../../../game-engine/play3d/arcadeTypes";
 import { holdSteps } from "../../../game-engine/play3d/holdSteps";
 import { calculateOrbitalElements, integrateOrbit, type OrbitalElements } from "../../../physics/astronomy";
 import { EARTH_GRAVITATIONAL_PARAMETER as MU, EARTH_MEAN_RADIUS, Vector2 } from "../../../physics/core";

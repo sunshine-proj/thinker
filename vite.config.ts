@@ -6,7 +6,7 @@ export default defineConfig(({ mode }) => ({
   build: {
     // Three.js is one chunk of its own: it is downloaded only when a 3D game opens and cached once for all of them.
     // Only the library is listed: a group also takes its modules' dependencies, so naming shared app code here would
-    // make the 2D games download the engine. Budgets are checked by `npm run verify:performance`.
+    // make other pages download the engine. Budgets are checked by `npm run verify:performance`.
     rolldownOptions: {
       output: { codeSplitting: { groups: [{ name: "engine3d", test: /node_modules[\\/]three[\\/]/ }] } },
     },

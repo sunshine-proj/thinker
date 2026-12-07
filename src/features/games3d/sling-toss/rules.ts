@@ -1,5 +1,5 @@
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
-import { type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/play3d/motion";
+import { type ArcadeRules, type ArcadeInput } from "../../../game-engine/play3d/arcadeTypes";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { STANDARD_GRAVITY } from "../../../physics/core";
 import { advanceProjectile, calculateCentripetalForce, calculateTangentialVelocity, type ProjectileState } from "../../../physics/mechanics";

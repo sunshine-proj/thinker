@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { TOWNS, checkCity, createCity, lightUpTheCity, stepCity, tileSpot, type CityState } from "../../src/features/games3d/light-up-the-city/rules";
 
 /** With the keys: take houses off (or add them to) each street, then throw the switch. */

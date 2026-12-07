@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { calculateRoomTemperature, calculateThermalConductance } from "../../../physics/thermodynamics";
 import { AMBIENT, IRRADIANCE, MEALS, REFLECTIVITY, SUN_ELEVATION, WRAPS, runCooker, type Cooker, type Meal } from "./cooker";

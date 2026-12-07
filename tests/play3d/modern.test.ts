@@ -13,8 +13,8 @@ import { CASES, ELECTRON_ENERGY_MEV, judgeCase } from "../../src/features/games3
 import { RING, STACKS, ZOO_LEVELS, missingCards, particleZoo, remainingOrders, type ZooState } from "../../src/features/games3d/particle-zoo/rules";
 import { ROBOTS, lampKnobs, panelOutput, solarPowerPlant } from "../../src/features/games3d/solar-power-plant/rules";
 import { GAME_3D_LOADERS } from "../../src/features/games3d/loaders";
-import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, POINTER_UP, type ArcadeRules } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN, POINTER_UP, type ArcadeRules } from "../../src/game-engine/play3d/arcadeTypes";
 import { WAVELENGTH_KNOB } from "../../src/game-engine/play3d/photonKnob";
 import type { Knob } from "../../src/game-engine/play3d/stageTune";
 import { MIGRATIONS, retiredWorldLinks } from "../../src/game-engine/progression/migration";

@@ -1,5 +1,5 @@
 import { createTuning, stepTuning, type Knobs, type Tuning } from "../../../game-engine/play3d/stageTune";
-import type { ArcadeInput, ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import type { ArcadeInput, ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import { addSound } from "../../../game-engine/play3d/tuneCase";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { calculateDragCoefficient, calculateLevelFlightSpeed, calculateLiftCoefficient } from "../../../physics/fluids";

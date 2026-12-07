@@ -4,9 +4,9 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "tour-of-physics",
     title: "Tour of physics",
-    description: "Complete any game.",
+    description: "Win every level of any game.",
     requirement: { kind: "any-game" },
-    path: "/worlds",
+    path: "/games",
   },
   {
     id: "sharpshooter",

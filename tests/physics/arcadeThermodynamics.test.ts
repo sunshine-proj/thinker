@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRandom } from "../../src/game-engine/arcade/art/motion";
+import { createRandom } from "../../src/game-engine/play3d/motion";
 import { LATENT_HEAT_FUSION_WATER, STEFAN_BOLTZMANN_CONSTANT } from "../../src/physics/core";
 import {
   calculateAirConvectionCoefficient,

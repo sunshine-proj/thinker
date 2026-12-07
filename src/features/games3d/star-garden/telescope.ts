@@ -1,4 +1,4 @@
-import type { ArcadeInput, ArcadeScienceItem } from "../../../game-engine/arcade/arcadeTypes";
+import type { ArcadeInput, ArcadeScienceItem } from "../../../game-engine/play3d/arcadeTypes";
 import { dragged, stageDrag, type StageGrip } from "../../../game-engine/play3d/stageDrag";
 import { calculatePeakWavelength, calculateSolarLuminosity, calculateSolarRadius, calculateTemperatureFromPeak, classifySpectralType } from "../../../physics/astronomy";
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARENAS } from "../../src/features/games3d/space-duel/arenas";
 import { CANDIDATES, FIXED_STEP, FUEL, FUEL_PER_BURN, aimPath, createDuel, fire, previewSeconds, restoreDuel, simulateShot, spaceDuel, stepDuel, thrust, type DuelState } from "../../src/features/games3d/space-duel/game";
-import { POINTER_DOWN, POINTER_UP } from "../../src/game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP } from "../../src/game-engine/play3d/arcadeTypes";
 import { runGame3DLevel, type PlanStep3D } from "../../src/game-engine/play3d/model";
 import { POINTER_TAP, type Input3D, type MatchSetup } from "../../src/game-engine/play3d/types";
 

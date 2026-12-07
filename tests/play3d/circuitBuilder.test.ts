@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { socketPoints } from "../../src/game-engine/play3d/mechanics/circuit";
 import { planToStage } from "../../src/game-engine/play3d/stageRules";
 import { ATTEMPTS, BOARDS, circuitBuilder, createBuilder, judgeBoard, specOf, stepBuilder, traySpot, type BuilderState } from "../../src/features/games3d/circuit-builder/rules";

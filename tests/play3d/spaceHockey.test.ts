@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { PUFF_IMPULSE, RINKS, createRink, spaceHockey, stepRink, toStage, type HockeyState } from "../../src/features/games3d/space-hockey/rules";
 
 const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(), guess: null };

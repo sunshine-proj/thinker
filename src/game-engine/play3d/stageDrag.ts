@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "./arcadeTypes";
 
 /**
  * Dragging on the flat stage to change a value (PRD §5.2: direct manipulation, no typed numbers or sliders). The drag

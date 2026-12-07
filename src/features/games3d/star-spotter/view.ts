@@ -1,4 +1,4 @@
-import { createRandom } from "../../../game-engine/arcade/art/motion";
+import { createRandom } from "../../../game-engine/play3d/motion";
 import type { SkyTarget } from "./rules";
 import type { Bench, viewBench } from "./microscope";
 

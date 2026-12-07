@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { STANDARD_GRAVITY } from "../../../physics/core";
 import { SLED_ON_SNOW, calculateBicycleSpeed, calculateCriticalAngle, calculateDriveForce, calculateResistiveForce, calculateRunOutDistance, calculateSlopeAcceleration, calculateSpeedAtBottom, calculateWheelTorque } from "../../../physics/mechanics";

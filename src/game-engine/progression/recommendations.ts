@@ -8,20 +8,41 @@ import type { GameResult, GameSession, RecordedPrediction } from "../../types/pr
 
 export interface ContinueItem {
   readonly entry: CatalogEntry;
-  readonly savedAt: string;
+  /** A saved match to resume, or a game with levels still to win. */
+  readonly kind: "match" | "levels";
+  readonly at: string;
 }
 
-/** In-progress games, most recently saved first. Sessions for unknown games are ignored. */
+const baseId = (gameId: string): string => gameId.split("@")[0] ?? gameId;
+
+/** Every game the learner has touched: finished, or with at least one level won or skipped. */
+export function playedGameIds(results: readonly GameResult[], levelResults: readonly GameResult[]): Set<string> {
+  return new Set([...results, ...levelResults].map((result) => baseId(result.gameId)));
+}
+
+/**
+ * What to pick up again, most recent first: saved matches, and games with levels won but not yet all of them (winning
+ * the last level records the whole game). Unknown and replaced games are ignored.
+ */
 export function continueLearning(
   sessions: readonly GameSession[],
+  levelResults: readonly GameResult[],
+  results: readonly GameResult[],
   findEntry: (id: string) => CatalogEntry | undefined,
   limit = 3,
 ): ContinueItem[] {
-  return [...sessions]
-    .sort((a, b) => b.savedAt.localeCompare(a.savedAt))
-    .flatMap((session) => {
-      const entry = findEntry(session.gameId);
-      return entry ? [{ entry, savedAt: session.savedAt }] : [];
+  const finished = new Set(results.filter((result) => result.completionStatus === "completed").map((result) => result.gameId));
+  const candidates = [
+    ...sessions.map((session) => ({ id: session.gameId, kind: "match" as const, at: session.savedAt })),
+    ...levelResults.filter((result) => !finished.has(baseId(result.gameId))).map((result) => ({ id: baseId(result.gameId), kind: "levels" as const, at: result.completedAt })),
+  ].sort((a, b) => b.at.localeCompare(a.at));
+  const seen = new Set<string>();
+  return candidates
+    .flatMap(({ id, kind, at }) => {
+      const entry = findEntry(id);
+      if (!entry || entry.kind !== "game" || seen.has(id)) return [];
+      seen.add(id);
+      return [{ entry, kind, at }];
     })
     .slice(0, limit);
 }
@@ -34,11 +55,10 @@ const DIFFICULTY_ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 } as const;
  * been visited, it suggests the easiest unplayed games anywhere.
  */
 export function recommendGames(
-  results: readonly GameResult[],
+  played: ReadonlySet<string>,
   worlds: readonly PhysicsWorld[],
   limit = 3,
 ): CatalogEntry[] {
-  const played = new Set(results.map((result) => result.gameId));
   const easiestUnplayed = (entries: readonly CatalogEntry[]) =>
     entries
       .filter((entry) => entry.kind === "game" && !played.has(entry.id))
@@ -99,26 +119,4 @@ export function recentActivities(
         : [];
     });
   return [...games, ...thoughts].sort((a, b) => b.at.localeCompare(a.at)).slice(0, limit);
-}
-
-const ORDER = { Beginner: 0, Intermediate: 1, Advanced: 2 } as const;
-
-/**
- * A harder game to try after finishing one: a game of higher difficulty in the same
- * world (unplayed first), otherwise any unplayed game in that world.
- */
-export function suggestHarderChallenge(
-  gameId: string,
-  worlds: readonly PhysicsWorld[],
-  playedGameIds: ReadonlySet<string> = new Set(),
-): CatalogEntry | null {
-  const world = worlds.find((candidate) => candidate.entries.some((entry) => entry.id === gameId));
-  const current = world?.entries.find((entry) => entry.id === gameId);
-  if (!world || !current) {
-    return null;
-  }
-  const games = world.entries.filter((entry) => entry.kind === "game" && entry.id !== gameId);
-  const harder = games.filter((entry) => ORDER[entry.difficulty] > ORDER[current.difficulty]);
-  const pick = (list: readonly CatalogEntry[]) => list.find((entry) => !playedGameIds.has(entry.id)) ?? list[0];
-  return pick(harder) ?? pick(games.filter((entry) => !playedGameIds.has(entry.id))) ?? null;
 }

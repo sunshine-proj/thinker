@@ -6,7 +6,6 @@ import { PHYSICS_WORLDS, findCatalogEntry } from "../../data/games/gameCatalog";
 import { summarizeWorldProgress } from "../../game-engine/progression/progress";
 import { StarRating } from "../../game-engine/components/StarRating";
 import { bestStarsByGame } from "../../game-engine/scoring/stars";
-import { useLearnerPreferences } from "../../services/preferences";
 import { useProgressStore } from "../../store/progressStore";
 import { StickerAlbum } from "../arcade/StickerAlbum";
 
@@ -28,7 +27,6 @@ export function ProfilePage() {
   const achievementCount = useProgressStore((state) => state.achievements.length);
   const level = useProgressLevel();
   const results = useProgressStore((state) => state.results);
-  const [preferences, setPreferences] = useLearnerPreferences();
   const stars = bestStarsByGame(results);
   const maxStars = Object.fromEntries(results.filter((result) => result.maxStars).map((result) => [result.gameId, result.maxStars as number]));
 
@@ -66,23 +64,6 @@ export function ProfilePage() {
       )}
 
       {status === "ready" && <StickerAlbum />}
-
-      <section aria-labelledby="preferences-title" className="world-section">
-        <h2 id="preferences-title">How the app talks to you</h2>
-        <div className="profile-preference">
-          <input
-            aria-describedby="younger-learner-help"
-            checked={preferences.youngerLearner}
-            id="younger-learner"
-            onChange={(event) => setPreferences({ youngerLearner: event.currentTarget.checked })}
-            type="checkbox"
-          />
-          <span>
-            <label htmlFor="younger-learner">Younger learner mode</label>
-            <span id="younger-learner-help">Shorter explanations, and the first hint is already open on beginner rounds. The physics and scoring stay the same.</span>
-          </span>
-        </div>
-      </section>
 
       {status === "ready" && (
         <section aria-labelledby="world-progress-title" className="world-section">

@@ -1,4 +1,4 @@
-import { POINTER_DOWN, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, type ArcadeInput } from "../../../game-engine/play3d/arcadeTypes";
 import { calculateRoomTemperature } from "../../../physics/thermodynamics";
 
 /**

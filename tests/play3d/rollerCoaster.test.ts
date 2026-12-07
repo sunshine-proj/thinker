@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { COASTERS, FLOOR_Y, HEIGHT_STEP, MAX_HEIGHT, MAX_RADIUS, MIN_HEIGHT, MIN_RADIUS, PX_PER_M, RADIUS_STEP, checkRide, createCoaster, rollerCoaster, stepCoaster, type CoasterState } from "../../src/features/games3d/roller-coaster/rules";
 import { STANDARD_GRAVITY as g } from "../../src/physics/core";
 

@@ -2,8 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
-import { ARCADE_TITLES } from "../../src/data/games/arcadeTitles";
-import { PHYSICS_WORLDS, findCatalogEntry } from "../../src/data/games/gameCatalog";
+import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { GAMES_3D } from "../../src/data/games/games3d";
 import { GAME_3D_LOADERS } from "../../src/features/games3d/loaders";
 import { CAMERA_KEYS } from "../../src/game-engine/play3d/Game3DPage";
@@ -44,7 +43,6 @@ describe("every 3D game", () => {
       const { definition } = await GAME_3D_LOADERS[game.id]!();
       expect(definition).toMatchObject({ id: game.id, title: game.title, worldId: game.worldId, host: game.host });
       // A title is kept once: in the world catalog if the game is listed there, else in the small title index.
-      if (!PHYSICS_WORLDS.some((world) => world.entries.some((entry) => entry.id === game.id))) expect(ARCADE_TITLES[game.id]).toBe(game.title);
       expect(findCatalogEntry(game.id)).toMatchObject({ title: game.title, path: game.path });
       expect(definition.levels).toHaveLength(game.levelCount);
       expect(definition.levels.length).toBeGreaterThanOrEqual(10);

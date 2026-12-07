@@ -1,8 +1,8 @@
-// Game audit (ROADMAP task 215): runs the game tests with every headless arcade run recorded, then checks that
-// every level of every arcade game is won by a keyboard-only plan and that every game can be lost.
+// Game audit (ROADMAP task 215): runs the game tests with every headless run recorded, then checks that
+// every level of every game is won by a keyboard-only plan and that every game can be lost.
 //   npm run verify:games
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -31,8 +31,10 @@ for (const [id, game] of rows) {
   if (missing.length) failures.push(`${id}: no keyboard-only win for level ${missing.map((level) => level + 1).join(", ")}`);
   if (game.losses.size === 0) failures.push(`${id}: no test loses a level`);
 }
-console.log(`${rows.length} arcade games audited from ${runs.length} recorded runs.`);
-if (rows.length < 30) failures.push(`only ${rows.length} games were recorded; is the audit mock in tests/setup.ts active?`);
+console.log(`${rows.length} games audited from ${runs.length} recorded runs.`);
+const folders = readdirSync(new URL("../src/features/games3d/", import.meta.url), { withFileTypes: true }).filter((item) => item.isDirectory()).map((item) => item.name);
+const unaudited = folders.filter((id) => !games.has(id));
+if (unaudited.length) failures.push(`no recorded run for ${unaudited.join(", ")}; is the game tested, and the audit mock in tests/setup.ts active?`);
 if (failures.length) {
   console.error("Game audit failed:\n - " + failures.join("\n - "));
   process.exit(1);

@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../../game-engine/play3d/arcadeTypes";
 import { calculateDeviation, calculateMinimumDeviationIncidence, calculateRainbowAngle, calculateRefractionAngle, calculateWaterRefractiveIndex } from "../../../physics/optics";
 
 /**

@@ -1,4 +1,4 @@
-import { POINTER_DOWN, type ArcadeInput, type ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, type ArcadeInput, type ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import { addSound } from "../../../game-engine/play3d/tuneCase";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { FRESH_WATER_DENSITY } from "../../../physics/core";

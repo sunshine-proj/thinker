@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { RouterProvider, createMemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import axe from "axe-core";
@@ -125,6 +125,70 @@ describe("3D game shell", () => {
     await progressRepository.saveGameResult({ gameId: "mini-golf-planet@1", score: 200, difficulty: "Beginner", completionStatus: "completed", completedAt: "2026-11-01T00:00:00.000Z", stars: 2, maxStars: 3 });
     await useProgressStore.getState().reload();
     expect(useProgressStore.getState().levelResults.map((result) => result.gameId)).toEqual(["mini-golf@1"]);
+  });
+});
+
+describe("levels in the 3D shell", () => {
+  /** Mini Golf cut to two holes that end the moment they start. */
+  const instant = (outcome: "won" | "lost"): GameModule3D<GolfState> => ({
+    ...fakeModule().module,
+    definition: {
+      ...miniGolf,
+      id: `instant-${outcome}`,
+      levels: miniGolf.levels.slice(0, 2),
+      guess: undefined,
+      verdict: () => ({ status: outcome, message: outcome === "won" ? "In the hole." : "Missed." }),
+      stars: () => 2,
+    },
+  });
+  const levelResults = () => useProgressStore.getState().levelResults;
+
+  it("opens only the first level at the start", () => {
+    open(instant("won"));
+    fireEvent.click(screen.getByRole("button", { name: "Level map" }));
+    expect(screen.getByRole("button", { name: /^Level 1:/ })).toHaveProperty("disabled", false);
+    expect(screen.getByRole("button", { name: /Level 2: locked/ })).toHaveProperty("disabled", true);
+  });
+
+  it("records each won level, and the whole game once every level is won", async () => {
+    open(instant("won"));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Go/ }));
+    expect(await screen.findByRole("heading", { name: "Level complete!" })).toBeTruthy();
+    await waitFor(() => expect(levelResults().map((result) => result.gameId)).toEqual(["instant-won@1"]));
+    expect(useProgressStore.getState().results).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Next level" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Go/ }));
+    await waitFor(() => expect(useProgressStore.getState().results.map((result) => result.gameId)).toEqual(["instant-won"]));
+    expect(useProgressStore.getState().results[0]).toMatchObject({ stars: 4, maxStars: 6 });
+  });
+
+  it("offers to skip a level after three lost tries, saving the skip so the next level opens", async () => {
+    open(instant("lost"));
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    for (let attempt = 1; attempt <= 3; attempt += 1) {
+      fireEvent.click(screen.getByRole("button", { name: /^Go/ }));
+      expect(await screen.findByRole("heading", { name: "Not this time" })).toBeTruthy();
+      if (attempt < 3) {
+        expect(screen.queryByRole("button", { name: "Skip this level" })).toBeNull();
+        fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+      }
+    }
+    fireEvent.click(screen.getByRole("button", { name: "Skip this level" }));
+    await waitFor(() => expect(levelResults()[0]).toMatchObject({ gameId: "instant-lost@1", completionStatus: "abandoned", stars: 0 }));
+  });
+
+  it("pauses with a menu holding How it works and the sound settings", async () => {
+    open(fakeModule().module);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    fireEvent.click(screen.getByRole("button", { name: "Go without a guess" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
+    const menu = await screen.findByRole("dialog", { name: "Paused" });
+    fireEvent.click(within(menu).getByRole("button", { name: "How it works" }));
+    expect(within(menu).getByRole("region", { name: "How it works" })).toBeTruthy();
+    expect(within(menu).getByLabelText("Mute all sound")).toBeTruthy();
+    fireEvent.click(within(menu).getByRole("button", { name: "Resume" }));
+    expect(screen.queryByRole("dialog", { name: "Paused" })).toBeNull();
   });
 });
 

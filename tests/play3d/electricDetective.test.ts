@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import {
   CASES, MINIMUM_PROBE_DISTANCE_CM, caseOf, createCase, electricDetective, evaluateDetective, fewestProbes, measureForce, probeRefusal, readingFor, stepCase, toStage,
   type DetectiveCase, type DetectiveState, type Point,

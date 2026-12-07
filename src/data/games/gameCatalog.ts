@@ -1,11 +1,10 @@
 import { CONVERTED_GAMES, MERGED_GAMES } from "../../game-engine/progression/mergedGames";
 import type { GameDifficulty } from "../../types/progress";
-import { ARCADE_TITLES } from "./arcadeTitles";
 
 export interface CatalogEntry {
   readonly id: string;
   readonly title: string;
-  /** "arcade" entries live in `ARCADE_GAMES` (the Games section), never in a world's entries. */
+  /** "arcade" marks a game that was merged into another, found only through old results. */
   readonly kind: "game" | "experiment" | "arcade";
   readonly path: string;
   readonly summary: string;
@@ -30,7 +29,7 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
     id: "mechanics",
     story: {
       title: "The Mountain Rescue Station",
-      premise: "Snow has cut off a mountain village, and the rescue station needs engineers who understand forces and motion. Every chapter is a job for the rescue team: launching supplies, braking sleds, lifting loads and building bridges.",
+      premise: "Snow has cut off a mountain village, and the rescue station needs engineers who understand forces and motion. Every chapter is a job for the team: launching supplies, lifting loads, building bridges and getting things rolling.",
       guide: "Station chief Ama Okoro",
     },
     title: "Mechanics",
@@ -153,6 +152,42 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         difficulty: "Beginner",
         topics: ["newtons-laws", "velocity", "momentum", "forces"],
       },
+      {
+        id: "pumpkin-launcher",
+        title: "Pumpkin Launcher",
+        kind: "game",
+        path: "/games/pumpkin-launcher",
+        summary: "Load the counterweight, set the pin and knock over scarecrow forts.",
+        difficulty: "Beginner",
+        topics: ["energy", "rotation", "motion"],
+      },
+      {
+        id: "spinning-top-arena",
+        title: "Spinning Top Arena",
+        kind: "game",
+        path: "/games/spinning-top-arena",
+        summary: "Pick a rim and size, pull the cord and outspin your rival.",
+        difficulty: "Intermediate",
+        topics: ["rotation", "momentum", "friction"],
+      },
+      {
+        id: "sling-toss",
+        title: "Sling Toss Festival",
+        kind: "game",
+        path: "/games/sling-toss",
+        summary: "Whirl a beanbag and let go at the right moment: it flies off along the tangent.",
+        difficulty: "Beginner",
+        topics: ["circular-motion", "velocity", "newtons-laws"],
+      },
+      {
+        id: "pulley-pals",
+        title: "Pulley Pals",
+        kind: "game",
+        path: "/games/pulley-pals",
+        summary: "Thread pulleys to lift heavy crates: less force, more rope.",
+        difficulty: "Intermediate",
+        topics: ["work-power", "forces"],
+      },
     ],
     comingSoon: [],
   },
@@ -160,7 +195,7 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
     id: "electromagnetism",
     story: {
       title: "The Power Grid Blackout",
-      premise: "A storm has knocked out the town's power. Rewire circuits, rebuild generators and steer charged particles in the repair lab to bring the lights back street by street.",
+      premise: "A storm has knocked out the town's power. Rewire circuits, turn generators, tame magnets and static sparks, and guard the sky from solar particles to bring the lights back street by street.",
       guide: "Grid engineer Tomasz Wren",
     },
     title: "Electricity & Magnetism",
@@ -246,6 +281,24 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         summary: "Rub 3D party balloons on hair or plastic to charge them, then make them push apart or pull together.",
         difficulty: "Beginner",
         topics: ["electric-charge", "electric-fields"],
+      },
+      {
+        id: "spark-soccer",
+        title: "Spark Soccer",
+        kind: "game",
+        path: "/games/spark-soccer",
+        summary: "Place charges to bend a charged ball past defenders into the goal.",
+        difficulty: "Intermediate",
+        topics: ["electric-charge", "electric-fields"],
+      },
+      {
+        id: "aurora-guardians",
+        title: "Aurora Guardians",
+        kind: "game",
+        path: "/games/aurora-guardians",
+        summary: "Turn a magnetic field so solar particles spiral to the polar sky.",
+        difficulty: "Intermediate",
+        topics: ["lorentz-force", "magnetic-fields"],
       },
     ],
     comingSoon: [],
@@ -341,6 +394,24 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         difficulty: "Beginner",
         topics: ["optical-instruments"],
       },
+      {
+        id: "kingfisher-dive",
+        title: "Kingfisher Dive",
+        kind: "game",
+        path: "/games/kingfisher-dive",
+        summary: "Dive for fish that look shallower than they really are.",
+        difficulty: "Beginner",
+        topics: ["refraction"],
+      },
+      {
+        id: "stage-light-show",
+        title: "Stage Light Show",
+        kind: "game",
+        path: "/games/stage-light-show",
+        summary: "Mix three spotlights until the dancer's costume matches the sketch.",
+        difficulty: "Beginner",
+        topics: ["light-spectrum", "human-vision"],
+      },
     ],
     comingSoon: [],
   },
@@ -348,7 +419,7 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
     id: "thermodynamics",
     story: {
       title: "The Polar Research Base",
-      premise: "Life at a research base near the South Pole depends on heat: keeping cabins warm, running engines and fridges, and stopping the rails of the supply train from buckling in the summer sun.",
+      premise: "Life at a research base near the South Pole depends on heat: keeping cabins and igloos warm, saving the ice cream, flying a hot-air balloon and popping corn for the neighbours.",
       guide: "Base physicist Leilani Hart",
     },
     title: "Thermodynamics",
@@ -444,6 +515,15 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         difficulty: "Beginner",
         topics: ["thermal-equilibrium", "heat-transfer", "heat"],
       },
+      {
+        id: "popcorn-party",
+        title: "Popcorn Party",
+        kind: "game",
+        path: "/games/popcorn-party",
+        summary: "Heat a pan and shake it to pop corn for hungry animals.",
+        difficulty: "Beginner",
+        topics: ["heat", "specific-heat", "temperature"],
+      },
     ],
     comingSoon: [],
   },
@@ -451,7 +531,7 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
     id: "astronomy",
     story: {
       title: "The Starship Academy",
-      premise: "Cadets at the Starship Academy learn to fly by the laws of gravity: orbits, transfers, landings, black holes and journeys close to the speed of light.",
+      premise: "Cadets at the Starship Academy learn to fly by the laws of gravity: building rockets, juggling satellites, chasing eclipses, tending stars and delivering parcels past a black hole.",
       guide: "Flight instructor Kofi Asante",
     },
     title: "Astronomy & Astrophysics",
@@ -537,6 +617,15 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         summary: "Knead a planet's mass and size, bake it, and see how high an astronaut jumps.",
         difficulty: "Beginner",
         topics: ["gravity", "density", "escape-velocity"],
+      },
+      {
+        id: "eclipse-chaser",
+        title: "Eclipse Chaser",
+        kind: "game",
+        path: "/games/eclipse-chaser",
+        summary: "Move the Moon through its phases and fly into its racing shadow.",
+        difficulty: "Intermediate",
+        topics: ["planetary-motion", "gravity"],
       },
     ],
     comingSoon: [],
@@ -632,6 +721,33 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         difficulty: "Beginner",
         topics: ["wave-interference", "amplitude", "frequency", "wavelength"],
       },
+      {
+        id: "monster-hush",
+        title: "Monster Hush",
+        kind: "game",
+        path: "/games/monster-hush",
+        summary: "Cancel a monster's roar with a wave that fills its dips.",
+        difficulty: "Beginner",
+        topics: ["wave-interference", "amplitude"],
+      },
+      {
+        id: "whale-post",
+        title: "Whale Post",
+        kind: "game",
+        path: "/games/whale-post",
+        summary: "Pick the pitch of a whale's song so it reaches distant friends.",
+        difficulty: "Intermediate",
+        topics: ["wave-propagation", "wavelength", "sound"],
+      },
+      {
+        id: "pendulum-wave-show",
+        title: "Pendulum Wave Show",
+        kind: "game",
+        path: "/games/pendulum-wave-show",
+        summary: "Set each string so the swinging balls make snakes and ripples.",
+        difficulty: "Intermediate",
+        topics: ["frequency", "wave-propagation"],
+      },
     ],
     comingSoon: [],
   },
@@ -708,6 +824,33 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         difficulty: "Beginner",
         topics: ["photoelectric-effect"],
       },
+      {
+        id: "ghost-hide-and-seek",
+        title: "Ghost Hide-and-Seek",
+        kind: "game",
+        path: "/games/ghost-hide-and-seek",
+        summary: "Steer a ghost that goes both ways at once out of the right door.",
+        difficulty: "Advanced",
+        topics: ["quantum-superposition", "quantum-mechanics"],
+      },
+      {
+        id: "double-slit-paintball",
+        title: "Double-Slit Paintball",
+        kind: "game",
+        path: "/games/double-slit-paintball",
+        summary: "Fire electrons one by one until their dots paint stripes.",
+        difficulty: "Intermediate",
+        topics: ["wave-particle-duality", "diffraction"],
+      },
+      {
+        id: "particle-zoo",
+        title: "Particle Zoo",
+        kind: "game",
+        path: "/games/particle-zoo",
+        summary: "Build particles from quarks and identify them by their curved tracks.",
+        difficulty: "Advanced",
+        topics: ["particle-physics", "atomic-structure", "lorentz-force"],
+      },
     ],
     comingSoon: [],
   },
@@ -715,7 +858,7 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
     id: "fluids",
     story: {
       title: "The Harbour Design Bureau",
-      premise: "The harbour is growing, and the design bureau needs barges, dams, pipes and aircraft that work with water and air rather than against them.",
+      premise: "The harbour festival is coming, and the design bureau needs ships, submarines, pipes, fountains and things that fly, all working with water and air rather than against them.",
       guide: "Chief designer Rafael Moyo",
     },
     title: "Fluid Mechanics",
@@ -775,6 +918,33 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         difficulty: "Beginner",
         topics: ["aerodynamics"],
       },
+      {
+        id: "splash-fountain-park",
+        title: "Splash Fountain Park",
+        kind: "game",
+        path: "/games/splash-fountain-park",
+        summary: "Raise the tank and pick pipes so the fountains reach their bells.",
+        difficulty: "Beginner",
+        topics: ["pressure", "fluid-dynamics"],
+      },
+      {
+        id: "kite-festival",
+        title: "Kite Festival",
+        kind: "game",
+        path: "/games/kite-festival",
+        summary: "Tilt your kite for lift without stalling it or snapping the line.",
+        difficulty: "Beginner",
+        topics: ["aerodynamics", "bernoulli"],
+      },
+      {
+        id: "potion-racers",
+        title: "Potion Racers",
+        kind: "game",
+        path: "/games/potion-racers",
+        summary: "Pour real liquids so the marbles finish in the right order.",
+        difficulty: "Intermediate",
+        topics: ["viscosity", "density"],
+      },
     ],
     comingSoon: [],
   },
@@ -824,6 +994,33 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         difficulty: "Beginner",
         topics: ["nuclear-fusion"],
       },
+      {
+        id: "chain-reaction-pinball",
+        title: "Chain Reaction Pinball",
+        kind: "game",
+        path: "/games/chain-reaction-pinball",
+        summary: "Keep a chain reaction steady with control-rod flippers.",
+        difficulty: "Intermediate",
+        topics: ["nuclear-fission"],
+      },
+      {
+        id: "radiation-goalie",
+        title: "Radiation Goalie",
+        kind: "game",
+        path: "/games/radiation-goalie",
+        summary: "Stop alpha, beta and gamma rays with paper, aluminium and lead.",
+        difficulty: "Beginner",
+        topics: ["radioactive-decay"],
+      },
+      {
+        id: "mass-magic-market",
+        title: "Mass Magic Market",
+        kind: "game",
+        path: "/games/mass-magic-market",
+        summary: "Fuse and split nuclei: the missing mass becomes energy.",
+        difficulty: "Intermediate",
+        topics: ["mass-energy", "nuclear-fusion", "nuclear-fission"],
+      },
     ],
     comingSoon: [],
   },
@@ -831,7 +1028,7 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
     id: "everyday",
     story: {
       title: "The Science Fair Week",
-      premise: "It is science fair week at school. Every stall is everyday physics: sports, bikes, kitchens, phones and fairground rides. Win the judges over with real measurements.",
+      premise: "It is science fair week at school. Every stall is everyday physics: ball sports, skating and cycling, car safety, robot sensors and a crazy-golf course. Win the judges over.",
       guide: "Fair organiser Jonah Pereira",
     },
     title: "Physics in Everyday Life",
@@ -909,6 +1106,15 @@ export const PHYSICS_WORLDS: readonly PhysicsWorld[] = Object.freeze([
         difficulty: "Beginner",
         topics: ["sports-physics"],
       },
+      {
+        id: "mini-golf",
+        title: "Mini Golf",
+        kind: "game",
+        path: "/games/mini-golf",
+        summary: "Putt over hills, sand, ice and moving obstacles.",
+        difficulty: "Beginner",
+        topics: ["sports-physics", "friction", "momentum"],
+      },
     ],
     comingSoon: [],
   },
@@ -925,16 +1131,13 @@ export function findCatalogEntry(id: string): CatalogEntry | undefined {
   if (entry) {
     return entry;
   }
-  // A flagship's arcade version, `<game>-arcade`, shares its lab's title.
   // A merged game keeps its name in old results and leads to the game that replaced it.
   const merged = MERGED_GAMES[id];
   if (merged) return { id, title: merged.title, kind: "arcade", path: `/games/${merged.to}`, summary: "", difficulty: "Beginner", topics: [] };
   // A game that became an experiment keeps its name too.
   const converted = CONVERTED_GAMES[id];
   if (converted) return { id, title: converted.title, kind: "experiment", path: `/experiments/${converted.lab}`, summary: "", difficulty: "Beginner", topics: [] };
-  const base = id.endsWith("-arcade") ? findCatalogEntry(id.slice(0, -7)) : undefined;
-  const title = ARCADE_TITLES[id] ?? base?.title;
-  return title ? { id, title, kind: "arcade", path: `/games/${id}`, summary: "", difficulty: "Beginner", topics: base?.topics ?? [] } : undefined;
+  return undefined;
 }
 
 /** Every catalog entry that teaches the given topic. */

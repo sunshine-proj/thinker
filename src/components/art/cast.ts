@@ -1,6 +1,6 @@
 import type { CastId } from "../../data/games/arcadeCatalog";
 import { WORLD_LOOKS } from "../../data/games/gamesHub";
-import type { Art } from "./art/shapes";
+import type { Art } from "./shapes";
 
 /**
  * The arcade's original cast (ROADMAP task 172). Each host has a look, a short voice and

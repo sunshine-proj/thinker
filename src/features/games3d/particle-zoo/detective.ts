@@ -1,4 +1,4 @@
-import type { ArcadeInput, ArcadeScienceItem } from "../../../game-engine/arcade/arcadeTypes";
+import type { ArcadeInput, ArcadeScienceItem } from "../../../game-engine/play3d/arcadeTypes";
 import { createTuning, stepTuning, type Knobs, type Tuning, type Values } from "../../../game-engine/play3d/stageTune";
 import { ELECTRON_MASS, ELEMENTARY_CHARGE, PROTON_MASS, SPEED_OF_LIGHT } from "../../../physics/core";
 import {

@@ -1,4 +1,4 @@
-import { POINTER_DOWN, type ArcadeInput, type ArcadeScienceItem } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, type ArcadeInput, type ArcadeScienceItem } from "../../../game-engine/play3d/arcadeTypes";
 import { classifyLightNucleus, elementSymbol } from "../../../physics/nuclear";
 import { electronShells } from "../../../physics/quantum";
 

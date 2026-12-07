@@ -10,7 +10,7 @@ export const projectileLab: LabDefinition = {
   name: "Projectile Motion",
   eyebrow: "EXPERIMENT LAB · MECHANICS",
   introduction: "Launch a projectile with any speed, angle, gravity and launch height. See its path, range and landing, and compare it with the same launch on Earth.",
-  assumptions: "The same ideal model as Projectile Master: uniform gravity, no air resistance and no wind, a flat landing surface at height zero, and a point projectile. Real objects, especially light or fast ones, are slowed noticeably by drag, so ranges are overestimates.",
+  assumptions: "The ideal projectile model: uniform gravity, no air resistance and no wind, a flat landing surface at height zero, and a point projectile. Real objects, especially light or fast ones, are slowed noticeably by drag, so ranges are overestimates.",
   controls: [
     { kind: "number", key: "speed", label: "Launch speed", unit: "m/s", minimum: 1, maximum: 100, step: 1, initial: 20 },
     { kind: "number", key: "angle", label: "Launch angle", unit: "°", minimum: 0, maximum: 90, step: 1, initial: 45 },

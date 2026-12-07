@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { PHYSICS_WORLDS } from "../../data/games/gameCatalog";
 import type { HubGame } from "../../data/games/gamesHub";
-import { GameCardArt } from "../../game-engine/arcade/art/ArtSvg";
+import { GameCardArt } from "../../components/art/ArtSvg";
 import { StarRating } from "../../game-engine/components/StarRating";
 
 const worldTitle = (worldId: string) => PHYSICS_WORLDS.find((world) => world.id === worldId)?.title ?? worldId;

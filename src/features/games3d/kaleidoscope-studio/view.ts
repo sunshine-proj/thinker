@@ -1,4 +1,4 @@
-import { drawArt, type Art } from "../../../game-engine/arcade/art/shapes";
+import { drawArt, type Art } from "../../../components/art/shapes";
 import { findMirrorImages, type MirrorPoint } from "../../../physics/optics";
 import { MIRROR_REFLECTANCE, STICKER_SIZE, stickerPoint, type KaleidoscopeState } from "./rules";
 

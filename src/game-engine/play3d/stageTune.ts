@@ -1,4 +1,4 @@
-import type { ArcadeInput } from "../arcade/arcadeTypes";
+import type { ArcadeInput } from "./arcadeTypes";
 import { holdSteps } from "./holdSteps";
 import { stageDrag, type StageGrip } from "./stageDrag";
 

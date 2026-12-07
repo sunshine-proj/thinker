@@ -1,4 +1,4 @@
-import type { ArcadeThemeId } from "../../../data/games/arcadeCatalog";
+import type { ArcadeThemeId } from "../../data/games/arcadeCatalog";
 
 /**
  * The arcade palette and its four backdrops. It extends the Phase 9 colours in

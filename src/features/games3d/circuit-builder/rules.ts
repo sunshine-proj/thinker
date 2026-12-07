@@ -1,4 +1,4 @@
-import { POINTER_DOWN, type ArcadeInput, type ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, type ArcadeInput, type ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import { createBuild, type Build } from "../../../game-engine/play3d/mechanics/build";
 import { CIRCUIT_ACTIONS, readCircuit, stepCircuit, type CircuitReading, type CircuitSpec, type Component } from "../../../game-engine/play3d/mechanics/circuit";
 import { stageToPlan } from "../../../game-engine/play3d/stageRules";

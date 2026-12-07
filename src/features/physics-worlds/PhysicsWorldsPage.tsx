@@ -5,7 +5,7 @@ import { StarRating } from "../../game-engine/components/StarRating";
 import { bestStarsByGame } from "../../game-engine/scoring/stars";
 import { useProgressStore } from "../../store/progressStore";
 import { hubGamesForWorld, WORLD_LOOKS } from "../../data/games/gamesHub";
-import { worldGreeting } from "../../game-engine/arcade/cast";
+import { worldGreeting } from "../../components/art/cast";
 import { PlayGameStrip } from "../arcade/PlayGameStrip";
 
 /**

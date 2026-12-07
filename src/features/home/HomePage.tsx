@@ -6,12 +6,13 @@ import { PHYSICS_WORLDS, findCatalogEntry } from "../../data/games/gameCatalog";
 import {
   continueLearning,
   featuredExperiment,
+  playedGameIds,
   recentActivities,
   recommendGames,
-  type ContinueItem,
 } from "../../game-engine/progression/recommendations";
 import { calculateStreak, pickSurprise } from "../../game-engine/progression/streak";
 import { useProgressStore } from "../../store/progressStore";
+import type { GameSession } from "../../types/progress";
 import { useChallengeStatus } from "../challenges/useChallengeStatus";
 import { useProgressLevel } from "../profile/useProgressLevel";
 import { findThoughtExperimentTitle } from "../../data/thoughtExperimentTitles";
@@ -31,14 +32,14 @@ function useHomeProgress() {
   const experiments = useProgressStore((state) => state.experiments);
   const status = useProgressStore((state) => state.status);
   const listSessions = useProgressStore((state) => state.listSessions);
-  const [continueItems, setContinueItems] = useState<ContinueItem[]>([]);
+  const [sessions, setSessions] = useState<readonly GameSession[]>([]);
   const [today] = useState(() => new Date());
 
   useEffect(() => {
     let cancelled = false;
-    void listSessions().then((sessions) => {
+    void listSessions().then((saved) => {
       if (!cancelled) {
-        setContinueItems(continueLearning(sessions, findCatalogEntry));
+        setSessions(saved);
       }
     });
     return () => {
@@ -56,12 +57,14 @@ function useHomeProgress() {
     today,
   );
 
+  const played = playedGameIds(results, levelResults);
+
   return {
     ready: status === "ready",
     streak,
-    playedIds: new Set(results.map((result) => result.gameId)),
-    continueItems,
-    recommended: recommendGames(results, PHYSICS_WORLDS),
+    playedIds: played,
+    continueItems: continueLearning(sessions, levelResults, results, findCatalogEntry),
+    recommended: recommendGames(played, PHYSICS_WORLDS),
     featured: featuredExperiment(ALL_EXPERIMENTS, today),
     recent: recentActivities(results, predictions, findCatalogEntry, findThoughtExperimentTitle),
   };
@@ -116,9 +119,12 @@ export function HomePage() {
             discover how the world works — one question at a time.
           </p>
           <div className="welcome-panel__actions">
-            <Link className="button button--primary" to="/experiments">
-              Explore the Experiment Lab
+            <Link className="button button--primary" to="/games">
+              Play a game
               <AppIcon name="arrowRight" />
+            </Link>
+            <Link className="button button--quiet" to="/experiments">
+              Explore the Experiment Lab
             </Link>
             <Link className="button button--quiet" to="/worlds">
               Browse Physics Worlds
@@ -155,11 +161,11 @@ export function HomePage() {
         <section aria-labelledby="continue-title" className="home-strip">
           <h2 id="continue-title">Continue learning</h2>
           <ul className="world-section__list">
-            {continueItems.map(({ entry, savedAt }) => (
+            {continueItems.map(({ entry, kind, at }) => (
               <li key={entry.id}>
                 <Link className="world-card" to={entry.path}>
-                  <span className="world-card__meta">IN PROGRESS · SAVED {formatWhen(savedAt).toUpperCase()}</span>
-                  <strong>Resume {entry.title}</strong>
+                  <span className="world-card__meta">{kind === "match" ? "MATCH SAVED" : "LAST PLAYED"} {formatWhen(at).toUpperCase()}</span>
+                  <strong>{kind === "match" ? "Resume" : "Continue"} {entry.title}</strong>
                   <span>{entry.summary}</span>
                 </Link>
               </li>
@@ -235,7 +241,7 @@ export function HomePage() {
       <section aria-labelledby="recommended-title" className="home-strip">
         <h2 id="recommended-title">Recommended for you</h2>
         <p className="world-section__description">
-          {progressReady && recommended.length > 0 ? "Games from worlds you have not explored yet." : "You have played every game. Try beating your best scores."}
+          {!progressReady || recommended.length > 0 ? "Games from worlds you have not explored yet." : "You have played every game. Try beating your best scores."}
         </p>
         <ul className="world-section__list">
           {recommended.map((entry) => (

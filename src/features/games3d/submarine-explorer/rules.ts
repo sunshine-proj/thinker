@@ -1,4 +1,4 @@
-import type { ArcadeInput, ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import type { ArcadeInput, ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import { addSound } from "../../../game-engine/play3d/tuneCase";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { SEAWATER_DENSITY, STANDARD_GRAVITY } from "../../../physics/core";

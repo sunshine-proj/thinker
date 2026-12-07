@@ -10,8 +10,8 @@ import { pirateCargoShip } from "../../src/features/games3d/pirate-cargo-ship/ru
 import { POTIONS, RACES, RACE_TRIES, fallOf, judgeRace, potionOf, potionRacers, type PotionState } from "../../src/features/games3d/potion-racers/rules";
 import { PARKS, PIPE_ORDER, TANK_MAX, TANK_MIN, TANK_STEP, TRIES, createPark, judgePark, jetOf, splashFountainPark, stepPark, tankY, winningTanks, type ParkState, type PipeChoice } from "../../src/features/games3d/splash-fountain-park/rules";
 import { submarineExplorer } from "../../src/features/games3d/submarine-explorer/rules";
-import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, type ArcadeRules } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN, type ArcadeRules } from "../../src/game-engine/play3d/arcadeTypes";
 import { MIGRATIONS, retiredWorldLinks } from "../../src/game-engine/progression/migration";
 import { DIAMOND_KITE, calculateKiteEquilibriumTension } from "../../src/physics/fluids";
 

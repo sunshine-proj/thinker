@@ -1,5 +1,5 @@
 import type { SimulationModel } from "../../simulation/engine";
-import { POINTER_DOWN, POINTER_UP, type ArcadeVerdict } from "../arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeVerdict } from "./arcadeTypes";
 import type { Gesture } from "./gestures";
 import { POINTER_TAP, type GameDefinition3D, type Input3D, type MatchSetup, type PlanPoint, type Pointer3D } from "./types";
 

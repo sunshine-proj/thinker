@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { APPLIANCES, LEVEL_COUNT, PARTIES, STATIONS, WORKING_MAX, dynamoDisco, judgePlant, loadOf, voltageOf, type DiscoState } from "../../src/features/games3d/dynamo-disco/rules";
 import { MATCHES, NO_CHARGE_RADIUS, createMatch, cycleCharge, sparkSoccer, type PlacedCharge } from "../../src/features/games3d/spark-soccer/rules";
 import { MAX_FIELD, STORMS, auroraGuardians, stormParticles } from "../../src/features/games3d/aurora-guardians/rules";

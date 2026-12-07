@@ -19,6 +19,12 @@ All six work with touch, mouse or keyboard, and offline once the app has loaded.
 - Older games live on inside them: target practice in Tank Duel, see-saw balancing in Sky Crane Stacker, momentum drills in Snooker, new bridge sites in Treehouse Bridges, sled pushing in Space Hockey, snow slopes in Bike Downhill Race, power stations in Dynamo Disco, solar cooking in Penguin Igloo Builder, iced drinks in Ice Cream Rescue, thermostat nights in Ice Palace Keeper particle mixing in Molecule Mosh Pit, microscopes in Star Spotter Telescope, mirror rooms in Kaleidoscope Studio, raindrops in Rainbow Painter, laser mazes in Laser Heist, echo puzzles in Bat Night Hunt, guitar strings in Bottle Band a playground swing in Opera Glass Smash, real Earth orbits in Satellite Juggler, star measuring in Star Garden, black hole observations in Black Hole Courier, planet design orders in Planet Bakery, quantum dials in Ghost Hide-and-Seek, matter waves in Double-Slit Paintball, particle tracks in Particle Zoo, building atoms and ions in Atom Builder, barge loading and floating puzzles in Pirate Cargo Ship, water pressure in Splash Fountain Park, falling-marble measurements in Potion Racers, decay chains and binding energy in Isotope Puzzle, half-life puzzles in Fossil Detective, fusion fuel in Star Furnace E = mc² cases in Mass Magic Market, fairground rides in Roller Coaster Engineer, bicycle gears in Bike Downhill Race, car safety in Egg Crash Buddies and phone sensors in Sensor Spy Robot.
 - Ghost Particle Maze, Solar Power Plant and Paper Plane Contest now give six tries a level.
 
+## Finding games
+
+- Every game is now a chapter of a Physics Worlds story. Because the stories hold more games, the world and "every game" achievements ask for more than before; achievements you already have stay yours.
+- Home has a "Play a game" button and offers the games you have started under "Continue learning".
+- "Younger learner mode" has gone: it only changed the old games.
+
 ## Experiments
 
 Games that were mostly about working out numbers are now experiments in the Experiment Lab, where you can set exact values, predict, measure and save runs.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
-import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../src/game-engine/play3d/arcadeTypes";
 import {
   CONTROL_XS,
   CONTROL_Y,

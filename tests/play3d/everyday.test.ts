@@ -18,8 +18,8 @@ import { COURSES, KNOBS as SKATE, MAX_LOOP_G, courseOf, createSkate, dropInSpeed
 import { TENNIS_CASES } from "../../src/features/games3d/tennis-physics/cases";
 import { KNOBS as TENNIS, POINTS, playStroke, pointOf, tennisPhysics, type Stroke, type TennisState } from "../../src/features/games3d/tennis-physics/rules";
 import { GARDENS, KNOBS as WATER, simulateThrow, surfaceAt, waterBalloonFight, type WaterState } from "../../src/features/games3d/water-balloon-fight/rules";
-import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN, type ArcadeRules } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN, type ArcadeRules } from "../../src/game-engine/play3d/arcadeTypes";
 import { MIGRATIONS, replacementPath, retiredWorldLinks } from "../../src/game-engine/progression/migration";
 import { PENDING_MERGES, PENDING_REBUILDS } from "../../src/game-engine/progression/pendingMigrations";
 import type { Knob } from "../../src/game-engine/play3d/stageTune";

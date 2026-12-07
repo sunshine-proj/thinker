@@ -1,5 +1,5 @@
 import { Link, useInRouterContext } from "react-router-dom";
-import { SoundSettings } from "../arcade/ArcadeScreens";
+import { SoundSettings } from "../../components/common/SoundSettings";
 import type { QualityChoice } from "./quality";
 import { canVibrate, cosmeticKey, type Play3DSettings } from "./settings";
 import type { Cosmetic } from "./types";

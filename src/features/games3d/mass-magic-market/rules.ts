@@ -1,5 +1,5 @@
-import { createRandom, emitParticles, stepParticles, type Particle as Spark } from "../../../game-engine/arcade/art/motion";
-import { POINTER_DOWN, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import { createRandom, emitParticles, stepParticles, type Particle as Spark } from "../../../game-engine/play3d/motion";
+import { POINTER_DOWN, type ArcadeRules, type ArcadeInput } from "../../../game-engine/play3d/arcadeTypes";
 import { CASE_TRIES, caseStars, caseVerdict, createCase, stepCase, type CaseState } from "../../../game-engine/play3d/tuneCase";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { ATOMIC_MASS_UNIT_MEV } from "../../../physics/core";

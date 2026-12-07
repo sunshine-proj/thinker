@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { RACES, createRace, finishTime, judge, laneSpot, lanesOf, rackSpot, rangeOf, rollingRace, skaterInertia, skaterSpin, stepRace, type RaceState } from "../../src/features/games3d/rolling-race/rules";
 import { SHAPE_FACTORS } from "../../src/physics/mechanics";
 

@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { LUNAR_GRAVITY, STANDARD_GRAVITY } from "../../../physics/core";
 import { calculateBottomGForce, calculateSpeedSquared, calculateTopGForce } from "../../../physics/mechanics";

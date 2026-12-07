@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
-import { POINTER_DOWN } from "../../src/game-engine/arcade/arcadeTypes";
+import { runArcadeLevel } from "../../src/game-engine/play3d/arcadeModel";
+import { POINTER_DOWN } from "../../src/game-engine/play3d/arcadeTypes";
 import { PARTIES, SPOTS, balloonGap, balloonStaticParty, createParty, stepParty, type BalloonState } from "../../src/features/games3d/balloon-static-party/rules";
 
 /** Charges for both balloons that meet the goal within the rub limit (A can only gain hair charge). */

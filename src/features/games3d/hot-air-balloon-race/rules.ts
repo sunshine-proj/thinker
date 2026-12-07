@@ -1,4 +1,4 @@
-import type { ArcadeInput, ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import type { ArcadeInput, ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { STANDARD_GRAVITY, celsiusToKelvin } from "../../../physics/core";
 import { calculateAirDensity, calculateFloatTemperature } from "../../../physics/fluids";

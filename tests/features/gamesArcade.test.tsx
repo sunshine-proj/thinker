@@ -1,7 +1,7 @@
 import { GAME_3D_LOADERS } from "../../src/features/games3d/loaders";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, RouterProvider, createMemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { router } from "../../src/app/router";
 import { PRIMARY_NAVIGATION } from "../../src/components/navigation/navigationItems";
 import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
@@ -14,11 +14,7 @@ import {
   hubGamesForWorld,
 } from "../../src/data/games/gamesHub";
 import { PHYSICS_TOPICS } from "../../src/data/topics";
-import { ArcadeGamePage } from "../../src/game-engine/arcade/ArcadeGamePage";
-import type { ArcadeGameDefinition } from "../../src/game-engine/arcade/arcadeTypes";
 import { levelResultId } from "../../src/game-engine/progression/arcadeProgress";
-import { ghostHideAndSeek } from "../../src/features/games3d/ghost-hide-and-seek/rules";
-import { ARCADE_GAME_LOADERS } from "../../src/features/arcade-games/loaders";
 import { StickerAlbum } from "../../src/features/arcade/StickerAlbum";
 import { MemoryProgressRepository } from "../../src/services/storage/progressRepository";
 import { createProgressStore, useProgressStore } from "../../src/store/progressStore";
@@ -41,37 +37,6 @@ async function renderRoute(path: string) {
   await screen.findByRole("heading", { level: 1 }, { timeout: 10_000 });
 }
 
-/** A one-screen test game whose levels end the moment they start. */
-function instantGame(outcome: "won" | "lost", levels = 2): ArcadeGameDefinition<{ readonly done: boolean }> {
-  return {
-    id: `instant-${outcome}`,
-    title: `Instant ${outcome}`,
-    worldId: "mechanics",
-    host: "pip",
-    theme: "day",
-    music: "sunny",
-    howToPlay: "Press Go.",
-    levels: Array.from({ length: levels }, (_, index) => ({ id: `l${index}`, title: `Level title ${index + 1}`, goal: "Just press Go." })),
-    actions: [],
-    timing: { fixedTimeStepSeconds: 1 / 60 },
-    create: () => ({ done: true }),
-    step: (state) => state,
-    verdict: () => ({ status: outcome, message: outcome === "won" ? "You did it." : "That did not work." }),
-    stars: () => 2,
-    hud: () => ({}),
-    draw: () => undefined,
-    describe: () => "A test stage.",
-    science: { idea: "Test idea.", formula: "a = b", explain: () => [{ label: "Number", value: "1 m" }], assumptions: "Nothing at all is simulated in this test game." },
-  };
-}
-
-const renderGame = <State,>(definition: ArcadeGameDefinition<State>) =>
-  render(
-    <MemoryRouter>
-      <ArcadeGamePage definition={definition} />
-    </MemoryRouter>,
-  );
-
 describe("Games section data", () => {
   it("adds Games to the primary navigation, before Physics Worlds", () => {
     const labels = PRIMARY_NAVIGATION.map((item) => item.label);
@@ -81,7 +46,7 @@ describe("Games section data", () => {
   });
 
   it("has a loader for every arcade game, and the hub lists each once", () => {
-    expect([...Object.keys(ARCADE_GAME_LOADERS), ...Object.keys(GAME_3D_LOADERS)].sort()).toEqual(ARCADE_GAMES.map((game) => game.id).sort());
+    expect(Object.keys(GAME_3D_LOADERS).sort()).toEqual(ARCADE_GAMES.map((game) => game.id).sort());
     expect(HUB_GAMES).toHaveLength(ARCADE_GAMES.length);
     expect(new Set(HUB_GAMES.map((game) => game.id)).size).toBe(HUB_GAMES.length);
   });
@@ -154,85 +119,6 @@ describe("Games hub and strips", () => {
     await renderRoute("/knowledge/refraction");
     const strip = screen.getByRole("region", { name: "Play a game about this" });
     expect(within(strip).getByRole("link", { name: /Kingfisher Dive/ })).toBeTruthy();
-  });
-});
-
-describe("arcade shell", () => {
-  /** The 2D shell is exercised with a guessing game's rules and nothing drawn. */
-  const guessing = { ...ghostHideAndSeek, draw: () => undefined };
-  const first = guessing.levels[0]!.title;
-
-  it("opens on a title screen, then the level map and a level's guess banner", async () => {
-    renderGame(guessing);
-    expect(screen.getByRole("heading", { level: 1, name: "Ghost Hide-and-Seek" })).toBeTruthy();
-    expect(screen.getByRole("img", { name: /Pip/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Level map" }));
-    const map = screen.getByRole("dialog", { name: "Level map" });
-    expect(within(map).getByRole("button", { name: new RegExp(`Level 1: ${first}`) })).toHaveProperty("disabled", false);
-    expect(within(map).getByRole("button", { name: /Level 2: locked/ })).toHaveProperty("disabled", true);
-    fireEvent.click(within(map).getByRole("button", { name: new RegExp(`Level 1: ${first}`) }));
-    const banner = screen.getByRole("region", { name: first });
-    expect(within(banner).getByText(/which door will the ghost use the most/)).toBeTruthy();
-    expect(within(banner).getByRole("button", { name: "Go without a guess" })).toBeTruthy();
-    // Arrow keys place and move the guess marker.
-    fireEvent.keyDown(window, { key: "ArrowDown" });
-    expect(within(banner).getByText(/Guess placed!/)).toBeTruthy();
-    expect(within(banner).getByRole("button", { name: "Go!" })).toBeTruthy();
-  });
-
-  it("pauses with a menu holding How it works and the sound settings", async () => {
-    let handle = 0;
-    vi.stubGlobal("requestAnimationFrame", () => ++handle);
-    vi.stubGlobal("cancelAnimationFrame", () => undefined);
-    renderGame(guessing);
-    fireEvent.click(screen.getByRole("button", { name: "Play" }));
-    fireEvent.click(screen.getByRole("button", { name: "Go without a guess" }));
-    expect(screen.getByRole("img", { name: /tries left/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Pause" }));
-    const menu = screen.getByRole("dialog", { name: "Paused" });
-    fireEvent.click(within(menu).getByRole("button", { name: "How it works" }));
-    expect(within(menu).getByText("Releases so far")).toBeTruthy();
-    expect(within(menu).getAllByText(/% chance/)[0]).toBeTruthy();
-    expect(within(menu).getByLabelText("Mute all sound")).toBeTruthy();
-    fireEvent.click(within(menu).getByRole("button", { name: "Resume" }));
-    expect(screen.queryByRole("dialog", { name: "Paused" })).toBeNull();
-    vi.unstubAllGlobals();
-  });
-
-  it("records a won level, unlocks the next one, and records the game once every level is won", async () => {
-    const game = instantGame("won", 2);
-    renderGame(game);
-    fireEvent.click(screen.getByRole("button", { name: "Play" }));
-    fireEvent.click(screen.getByRole("button", { name: "Go!" }));
-    expect(await screen.findByRole("heading", { name: "Level complete!" })).toBeTruthy();
-    await waitFor(() => expect(useProgressStore.getState().levelResults.map((result) => result.gameId)).toEqual(["instant-won@1"]));
-    expect(useProgressStore.getState().results).toHaveLength(0);
-    fireEvent.click(screen.getByRole("button", { name: "Next level" }));
-    expect(screen.getByRole("region", { name: "Level title 2" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Go!" }));
-    await screen.findByRole("heading", { name: "Level complete!" });
-    await waitFor(() => expect(useProgressStore.getState().results.map((result) => result.gameId)).toEqual(["instant-won"]));
-    expect(useProgressStore.getState().results[0]).toMatchObject({ stars: 4, maxStars: 6 });
-    fireEvent.click(screen.getByRole("button", { name: "How it works" }));
-    expect(screen.getByText("a = b")).toBeTruthy();
-  });
-
-  it("offers to skip a level after three lost tries, saving the skip so the next level opens", async () => {
-    renderGame(instantGame("lost", 2));
-    fireEvent.click(screen.getByRole("button", { name: "Play" }));
-    for (let attempt = 1; attempt <= 3; attempt += 1) {
-      fireEvent.click(screen.getByRole("button", { name: /^Go/ }));
-      expect(await screen.findByRole("heading", { name: "Not this time" })).toBeTruthy();
-      if (attempt < 3) {
-        expect(screen.queryByRole("button", { name: "Skip this level" })).toBeNull();
-        fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-      }
-    }
-    fireEvent.click(screen.getByRole("button", { name: "Skip this level" }));
-    expect(screen.getByRole("region", { name: "Level title 2" })).toBeTruthy();
-    await waitFor(() => expect(useProgressStore.getState().levelResults[0]).toMatchObject({ gameId: "instant-lost@1", completionStatus: "abandoned", stars: 0 }));
-    fireEvent.click(screen.getByRole("button", { name: "Levels" }));
-    expect(screen.getByRole("button", { name: /Level 2: Level title 2/ })).toHaveProperty("disabled", false);
   });
 });
 

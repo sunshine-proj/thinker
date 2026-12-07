@@ -1,4 +1,4 @@
-import type { ArcadeAction } from "../../arcade/arcadeTypes";
+import type { ArcadeAction } from "../arcadeTypes";
 import type { Input3D, PlanPoint } from "../types";
 import { cycle, draggedTo, nearest, pressedAt, released } from "./pointer";
 

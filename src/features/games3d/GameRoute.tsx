@@ -1,27 +1,21 @@
 import { Suspense, lazy, type ReactElement } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { NotFoundPage } from "../../app/NotFoundPage";
-import { ArcadeGamePage } from "../../game-engine/arcade/ArcadeGamePage";
 import { replacementPath } from "../../game-engine/progression/migration";
-import { GAME_3D_LOADERS } from "../games3d/loaders";
-import { ARCADE_GAME_LOADERS } from "./loaders";
+import { GAME_3D_LOADERS } from "./loaders";
 
-/** One lazily loaded page per game; each game's code is its own chunk, and the 3D engine loads only for 3D games. */
-const PAGES: ReadonlyMap<string, ReactElement> = new Map([
-  ...Object.entries(ARCADE_GAME_LOADERS).map(([id, load]) => {
-    const Page = lazy(() => load().then((definition) => ({ default: () => <ArcadeGamePage definition={definition} key={definition.id} /> })));
-    return [id, <Page key={id} />] as const;
-  }),
-  ...Object.entries(GAME_3D_LOADERS).map(([id, load]) => {
+/** One lazily loaded page per game; each game's code is its own chunk, and the 3D engine loads with the first game. */
+const PAGES: ReadonlyMap<string, ReactElement> = new Map(
+  Object.entries(GAME_3D_LOADERS).map(([id, load]) => {
     const Page = lazy(async () => {
       const [{ Game3DPage }, module] = await Promise.all([import("../../game-engine/play3d/Game3DPage"), load()]);
       return { default: () => <Game3DPage key={id} module={module} /> };
     });
     return [id, <Page key={id} />] as const;
   }),
-]);
+);
 
-export function ArcadeGameRoute({ gameId }: { readonly gameId?: string }) {
+export function GameRoute({ gameId }: { readonly gameId?: string }) {
   const params = useParams();
   const id = gameId ?? params.gameId ?? "";
   const replacement = replacementPath(id);

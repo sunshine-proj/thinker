@@ -1,7 +1,7 @@
 import type { CastId } from "../../data/games/arcadeCatalog";
 import type { MusicMood, SoundEffect } from "../../services/audio/arcadeAudio";
 import type { AssetFile } from "./assets";
-import type { ArcadeAction, ArcadeHud, ArcadeTone, ArcadeLevel, ArcadeScienceItem, ArcadeVerdict } from "../arcade/arcadeTypes";
+import type { ArcadeAction, ArcadeHud, ArcadeTone, ArcadeLevel, ArcadeScienceItem, ArcadeVerdict } from "./arcadeTypes";
 import type { CameraPose } from "./camera";
 import type { Gesture } from "./gestures";
 import type { QualityLevel } from "./quality";

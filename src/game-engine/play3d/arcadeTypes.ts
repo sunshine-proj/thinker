@@ -2,13 +2,10 @@ import type { ArcadeThemeId, CastId } from "../../data/games/arcadeCatalog";
 import type { MusicMood, SoundEffect } from "../../services/audio/arcadeAudio";
 
 /**
- * Games arcade games (ROADMAP task 170). A game is a pure definition: create, step at a
- * fixed time step, judge and draw. The shell (`ArcadeGamePage`) owns the screens (title,
- * level map, guess, play, pause, results), the input, the HUD, sound and progress.
+ * The rules of a game played on a flat stage, without any drawing: what the 3D scenes of the former 2D arcade games keep
+ * (`stageRules.ts`). A game is a pure definition: create, step at a fixed time step and judge.
  *
- * Coordinates: every game draws on a fixed 960 × 540 stage (16:9, y downwards). The shell
- * scales that stage to the screen and maps pointer positions back to stage pixels, so a
- * game never needs to know the device size.
+ * Coordinates are those of a fixed 960 × 540 stage (16:9, y downwards), which the 3D scene maps into its world.
  */
 export const STAGE_WIDTH = 960;
 export const STAGE_HEIGHT = 540;
@@ -80,12 +77,6 @@ export interface ArcadeHud {
   readonly meter?: { readonly label: string; readonly value: number; readonly text: string };
 }
 
-export interface ArcadeFrame {
-  /** Simulated seconds since the level began. */
-  readonly time: number;
-  readonly reducedMotion: boolean;
-}
-
 export interface ArcadeScienceItem {
   readonly label: string;
   readonly value: string;
@@ -104,7 +95,7 @@ export interface ArcadeGuess<State> {
   applies?(level: number): boolean;
 }
 
-export interface ArcadeGameDefinition<State> {
+export interface ArcadeRules<State> {
   readonly id: string;
   readonly title: string;
   readonly worldId: string;
@@ -126,7 +117,6 @@ export interface ArcadeGameDefinition<State> {
    */
   stars(state: State, level: number, goodGuess: boolean): 1 | 2 | 3;
   hud(state: State, level: number): ArcadeHud;
-  draw(context: CanvasRenderingContext2D, state: State, input: ArcadeInput, frame: ArcadeFrame, level: number): void;
   /** The scene in words, for screen readers. */
   describe(state: State, input: ArcadeInput, level: number): string;
   /**
@@ -147,12 +137,6 @@ export interface ArcadeGameDefinition<State> {
     readonly assumptions: string;
   };
 }
-
-/**
- * A game's rules without any drawing: what the 3D rebuilds of arcade games keep (`play3d/stageRules.ts`). Coordinates
- * are still those of the 960 × 540 stage, which the 3D scene maps into its world.
- */
-export type ArcadeRules<State> = Omit<ArcadeGameDefinition<State>, "draw">;
 
 /** Engine parameters: everything the learner controls, as plain data. */
 export interface ArcadeParameters {

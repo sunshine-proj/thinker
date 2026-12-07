@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { POINTER_DOWN, POINTER_UP } from "../../src/game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP } from "../../src/game-engine/play3d/arcadeTypes";
 import { runGame3DLevel, type PlanStep3D } from "../../src/game-engine/play3d/model";
 import type { Input3D } from "../../src/game-engine/play3d/types";
 import {

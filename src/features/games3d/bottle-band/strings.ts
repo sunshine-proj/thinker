@@ -1,5 +1,5 @@
 import { holdSteps } from "../../../game-engine/play3d/holdSteps";
-import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeScienceItem } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeScienceItem } from "../../../game-engine/play3d/arcadeTypes";
 import { calculateFrettedFrequency, calculateNoteFrequency, calculateStringFrequency, calculateTouchedHarmonic } from "../../../physics/waves";
 
 /**

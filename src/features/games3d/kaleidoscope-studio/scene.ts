@@ -1,6 +1,6 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
-import { drawArt } from "../../../game-engine/arcade/art/shapes";
-import { CARD_SPRITES } from "../../../game-engine/arcade/art/sprites";
+import { drawArt } from "../../../components/art/shapes";
+import { CARD_SPRITES } from "../../../components/art/sprites";
 import { createPlaneView, type Kit, type StagePoint } from "../../../game-engine/play3d/three/plane";
 import type { ViewOptions } from "../../../game-engine/play3d/types";
 import { AXIS_Y, BENCH, BODY_HEIGHT, DIAL, EYE_HEIGHT, WALL, curvedImage, dialY, objectX, wallY } from "./mirrors";

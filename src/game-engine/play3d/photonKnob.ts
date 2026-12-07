@@ -1,4 +1,4 @@
-import type { ArcadeAction } from "../arcade/arcadeTypes";
+import type { ArcadeAction } from "./arcadeTypes";
 import type { Knob } from "./stageTune";
 
 /**

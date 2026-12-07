@@ -1,5 +1,5 @@
 import { clamp } from "../../../physics/core";
-import type { ArcadeAction } from "../../arcade/arcadeTypes";
+import type { ArcadeAction } from "../arcadeTypes";
 import type { Input3D, PlanPoint } from "../types";
 import { axis, cycle, distance, pressedAt } from "./pointer";
 

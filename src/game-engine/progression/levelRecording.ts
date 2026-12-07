@@ -1,7 +1,7 @@
 import type { GameDifficulty, GameResult } from "../../types/progress";
 import { isStickerEarned, levelResultId, summarizeArcadeGame, type StickerDefinition } from "./arcadeProgress";
 
-/** Level bookkeeping shared by the 2D arcade shell and the 3D game shell. */
+/** Level bookkeeping for the 3D game shell. */
 
 export function difficultyOfLevel(level: number, count: number): GameDifficulty {
   const third = level / Math.max(1, count);

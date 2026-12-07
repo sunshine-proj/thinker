@@ -1,5 +1,5 @@
-import { stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
-import type { ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import { stepParticles, type Particle } from "../../../game-engine/play3d/motion";
+import type { ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import { createTuning, stepTuning, type Knobs, type Tuning } from "../../../game-engine/play3d/stageTune";
 import { addSound } from "../../../game-engine/play3d/tuneCase";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";

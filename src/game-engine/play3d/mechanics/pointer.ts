@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP } from "../../arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP } from "../arcadeTypes";
 import type { Input3D, PlanPoint } from "../types";
 
 /**

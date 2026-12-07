@@ -1,5 +1,5 @@
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
-import type { ArcadeInput, ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/play3d/motion";
+import type { ArcadeInput, ArcadeRules } from "../../../game-engine/play3d/arcadeTypes";
 import { holdSteps } from "../../../game-engine/play3d/holdSteps";
 import { dragged, stageDrag, type StageGrip } from "../../../game-engine/play3d/stageDrag";
 import { calculatePlanetPropertiesFromEarthUnits, type PlanetProperties } from "../../../physics/astronomy";

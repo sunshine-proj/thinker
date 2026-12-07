@@ -85,6 +85,11 @@ function isOnDay(isoTimestamp: string, dateKey: string): boolean {
   return toLocalDateKey(new Date(isoTimestamp)) === dateKey;
 }
 
+/** A challenge that moved to a new activity was met on a day when the game it used to name was played well enough. */
+function metBeforeOnDay(before: { readonly gameId: string; readonly minimumScore: number } | undefined, context: ChallengeContext, dateKey: string): boolean {
+  return before !== undefined && getBestScore(context.results.filter((result) => isOnDay(result.completedAt, dateKey)), before.gameId) >= before.minimumScore;
+}
+
 /** True when the requirement is met by everything the learner has ever done. */
 export function isChallengeComplete(
   challenge: ChallengeDefinition,
@@ -149,8 +154,9 @@ export function isChallengeCompleteOnDay(
         ).length >= requirement.count
       );
     case "experiment-measurement":
-      return context.experiments.some(
-        (experiment) => isOnDay(experiment.createdAt, dateKey) && meetsMeasurement(experiment, requirement),
+      return (
+        context.experiments.some((experiment) => isOnDay(experiment.createdAt, dateKey) && meetsMeasurement(experiment, requirement)) ||
+        metBeforeOnDay(requirement.before, context, dateKey)
       );
     case "thought-experiments":
       return (
@@ -160,7 +166,10 @@ export function isChallengeCompleteOnDay(
     case "arcade-levels":
       return playedLevels(context).filter((result) => isOnDay(result.completedAt, dateKey)).length >= requirement.count;
     case "game-level":
-      return wonLevels(context).some((result) => result.gameId === `${requirement.gameId}@${requirement.level}` && isOnDay(result.completedAt, dateKey));
+      return (
+        wonLevels(context).some((result) => result.gameId === `${requirement.gameId}@${requirement.level}` && isOnDay(result.completedAt, dateKey)) ||
+        metBeforeOnDay(requirement.before, context, dateKey)
+      );
   }
 }
 

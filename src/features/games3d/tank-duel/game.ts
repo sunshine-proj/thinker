@@ -1,4 +1,4 @@
-import { POINTER_DOWN, POINTER_UP } from "../../../game-engine/arcade/arcadeTypes";
+import { POINTER_DOWN, POINTER_UP } from "../../../game-engine/play3d/arcadeTypes";
 import { NEW_SEARCH, SKILLS, advanceSearch, aimWithError, considered, searchDone, type Search } from "../../../game-engine/play3d/duel/opponent";
 import { isComputer, otherSide, sideName, turnText, type Side } from "../../../game-engine/play3d/duel/turns";
 import type { GameDefinition3D, Input3D, MatchSetup, PlanPoint, Skill, Sound3D } from "../../../game-engine/play3d/types";

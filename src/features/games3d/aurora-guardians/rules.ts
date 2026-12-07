@@ -1,5 +1,5 @@
-import { createRandom } from "../../../game-engine/arcade/art/motion";
-import { STAGE_HEIGHT, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import { createRandom } from "../../../game-engine/play3d/motion";
+import { STAGE_HEIGHT, type ArcadeRules, type ArcadeInput } from "../../../game-engine/play3d/arcadeTypes";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { Vector3 } from "../../../physics/core";
 import { advanceChargedParticleBoris, calculateParallelSpeed } from "../../../physics/electromagnetism";

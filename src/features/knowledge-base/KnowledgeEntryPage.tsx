@@ -5,7 +5,7 @@ import { findKnowledgeEntry } from "../../data/knowledge";
 import { findTopic } from "../../data/topics";
 import { THOUGHT_EXPERIMENTS } from "../thought-experiments/thoughtExperiments";
 import { hubGamesForTopic, WORLD_LOOKS } from "../../data/games/gamesHub";
-import { worldGreeting } from "../../game-engine/arcade/cast";
+import { worldGreeting } from "../../components/art/cast";
 import { PlayGameStrip } from "../arcade/PlayGameStrip";
 
 export function KnowledgeEntryPage() {

@@ -62,7 +62,7 @@ const wavesGames = [...gamesOf(PHYSICS_WORLDS.find((world) => world.id === "wave
 export const WORLD_ACHIEVEMENTS: readonly AchievementDefinition[] = PHYSICS_WORLDS.map((world) => ({
   id: `world-${world.id}`,
   title: `${world.title} Champion`,
-  description: `Complete every game in ${world.title}.`,
+  description: `Win every level of every game in ${world.title}.`,
   isUnlocked: completesAll(gamesOf(world)),
 }));
 
