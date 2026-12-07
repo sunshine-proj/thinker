@@ -520,6 +520,8 @@ Ensure the application works as an installable offline-capable web application.
 - Do not assume that all content is available offline until it has actually been cached.
 - Handle synchronization conflicts carefully.
 
+An installed app can stay open for days, and not every browser looks for a new version by itself: check on start and on return to the screen, and let the learner choose when to reload (`e2e/update.e2e.ts`).
+
 ## Skill 13: Data Persistence
 
 ### Purpose
@@ -609,6 +611,8 @@ Test:
 - Firefox.
 - Safari.
 - Mobile browsers.
+
+Check real layout and colours in a browser, on a phone held upright and sideways: jsdom sees neither (`e2e/layout.e2e.ts`).
 
 ## Skill 15: Performance Optimization
 

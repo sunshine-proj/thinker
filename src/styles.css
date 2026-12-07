@@ -164,7 +164,7 @@ a:focus-visible {
 
 .sidebar__label {
   margin: 43px 10px 12px;
-  color: #9da4b4;
+  color: #626a7d;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.25px;
@@ -302,7 +302,7 @@ a:focus-visible {
   align-items: center;
   gap: 11px;
   margin: 0;
-  color: #a0a6b5;
+  color: #626a7d;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -364,7 +364,7 @@ a:focus-visible {
   justify-content: space-between;
   padding: 17px clamp(26px, 4vw, 60px);
   border-top: 1px solid #e9ecf3;
-  color: #a0a6b5;
+  color: #626a7d;
   font-size: 10px;
 }
 
@@ -631,7 +631,7 @@ p {
 
 .section-heading__aside {
   padding-bottom: 3px;
-  color: #a0a6b5;
+  color: #626a7d;
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -703,7 +703,7 @@ p {
 }
 
 .start-card__eyebrow {
-  color: #9aa1b1;
+  color: #626a7d;
   font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.9px;
@@ -1192,7 +1192,7 @@ p {
 
 .trajectory-visual__slow-motion {
   width: 100%;
-  color: #9aa1b1;
+  color: #626a7d;
   font-size: 8px;
 }
 
@@ -1313,7 +1313,7 @@ p {
   display: flex;
   justify-content: space-between;
   margin-top: -6px;
-  color: #a0a6b5;
+  color: #626a7d;
   font-size: 8px;
   font-variant-numeric: tabular-nums;
 }
@@ -3945,5 +3945,83 @@ a.world-card:focus-visible {
   .play3d .arcade-hud .play3d-hud-button {
     padding: 0 9px;
     font-size: 12px;
+  }
+}
+
+.play3d-rotate {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .play3d-rotate {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .play3d-rotate svg {
+    flex: none;
+  }
+}
+
+/* A phone held sideways: little height, so the stage gets all of it. Pause and the level intro lead back out. */
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .arcade-shell .play3d-stage {
+    width: 100%;
+    height: calc(100dvh - 200px);
+    min-height: 180px;
+    aspect-ratio: auto;
+  }
+
+  /* So that Play is on screen; level 1 teaches the controls by doing. */
+  .play3d-stage .arcade-overlay--title .arcade-host,
+  .play3d-stage .arcade-overlay--title .arcade-overlay__lead {
+    display: none;
+  }
+
+  .arcade-shell--active {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    gap: 8px;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: #0b1030;
+  }
+
+  .arcade-shell--active .play3d-stage {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .arcade-shell--active .arcade-toolbar {
+    display: none;
+  }
+
+  /* The level intro and match setup sit beside the picture instead of below it. */
+  .arcade-shell--active > .arcade-panel {
+    width: min(300px, 42%);
+    max-height: 100%;
+    align-self: center;
+    overflow-y: auto;
+  }
+}
+
+/* An upright tablet has height to spare: a wide stage there would be too short for the top bar and the buttons. */
+@media (orientation: portrait) and (min-width: 701px) and (max-width: 1100px) {
+  .arcade-shell:not(.arcade-shell--fullscreen) .play3d-stage {
+    width: 100%;
+    height: 66vh;
+    aspect-ratio: auto;
+  }
+
+  .arcade-shell:not(.arcade-shell--fullscreen) .play3d-stage--intro {
+    height: 52vh;
   }
 }

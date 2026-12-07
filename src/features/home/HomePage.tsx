@@ -246,7 +246,7 @@ export function HomePage() {
         <ul className="world-section__list">
           {recommended.map((entry) => (
             <li key={entry.id}>
-              <Link aria-label={`Play ${entry.title}`} className="world-card" to={entry.path}>
+              <Link className="world-card" to={entry.path}>
                 <span className="world-card__meta">
                   {PHYSICS_WORLDS.find((world) => world.entries.includes(entry))?.title.toUpperCase()} · {entry.difficulty.toUpperCase()}
                 </span>

@@ -71,6 +71,27 @@ describe("3D game shell", () => {
     expect(panel.querySelector("input")).toBeNull();
   });
 
+  it("keeps a heading, and marks the shell to fill a sideways phone, once past the title", () => {
+    const { module } = fakeModule();
+    const { container } = open(module);
+    const shell = container.querySelector(".arcade-shell")!;
+    expect(shell.classList.contains("arcade-shell--active")).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    expect(shell.classList.contains("arcade-shell--active")).toBe(true);
+    expect(screen.getByRole("heading", { level: 1, name: "Mini Golf" })).toBeTruthy();
+  });
+
+  it("suggests turning the phone only for games on a wide, flat stage", () => {
+    const flat = fakeModule().module;
+    const { container, unmount } = open({ ...flat, definition: { ...flat.definition, fixedCamera: true } });
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    expect(container.querySelector(".play3d-rotate")?.textContent).toMatch(/sideways/);
+    unmount();
+    const other = open(fakeModule().module);
+    fireEvent.click(screen.getByRole("button", { name: "Play" }));
+    expect(other.container.querySelector(".play3d-rotate")).toBeNull();
+  });
+
   it("shows the tries a game has left", async () => {
     const { module } = fakeModule();
     const definition = { ...miniGolf, hud: (state: GolfState, level: number) => ({ ...miniGolf.hud(state, level), lives: 2, maxLives: 3 }) };
@@ -137,6 +158,7 @@ describe("levels in the 3D shell", () => {
       id: `instant-${outcome}`,
       levels: miniGolf.levels.slice(0, 2),
       guess: undefined,
+      hint: undefined,
       verdict: () => ({ status: outcome, message: outcome === "won" ? "In the hole." : "Missed." }),
       stars: () => 2,
     },
@@ -169,6 +191,8 @@ describe("levels in the 3D shell", () => {
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       fireEvent.click(screen.getByRole("button", { name: /^Go/ }));
       expect(await screen.findByRole("heading", { name: "Not this time" })).toBeTruthy();
+      // From the second loss on there is a hint; a game without its own gives the idea behind it.
+      expect(screen.queryByText("Hint:")?.parentElement?.textContent).toBe(attempt >= 2 ? `Hint: ${miniGolf.science.idea}` : undefined);
       if (attempt < 3) {
         expect(screen.queryByRole("button", { name: "Skip this level" })).toBeNull();
         fireEvent.click(screen.getByRole("button", { name: "Try again" }));

@@ -5,8 +5,8 @@
 | Property | Value |
 |---|---|
 | Version | 2.0 |
-| Status | 3D games rework in progress: shared 3D shell and the six flagship games built, not yet released; rework of the other games started (ROADMAP Phases 11–14) |
-| Updated | 2026-12-03 |
+| Status | Release candidate: every game is in 3D (ROADMAP Phases 11–14). Not released: playtests and real-device checks are open (Phase 15, [docs/ACCEPTANCE.md](./docs/ACCEPTANCE.md)) |
+| Updated | 2026-12-07 |
 
 ## 1. Product Vision
 

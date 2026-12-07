@@ -9,7 +9,7 @@ import { PRIMARY_NAVIGATION } from "../navigation/navigationItems";
 
 function Brand() {
   return (
-    <Link aria-label="Physics Playground home" className="brand" to="/">
+    <Link className="brand" to="/">
       <span className="brand__mark" aria-hidden="true">
         <span />
         <span />
@@ -17,8 +17,10 @@ function Brand() {
       </span>
       <span className="brand__text">
         <strong>physics</strong>
+        {" "}
         <span>PLAYGROUND</span>
       </span>
+      <span className="visually-hidden"> home</span>
     </Link>
   );
 }
@@ -65,7 +67,6 @@ export function AppShell() {
             <strong>{pageLabel}</strong>
           </p>
           <Link
-            aria-label="Go to your profile"
             className="topbar__profile"
             to="/profile"
           >
@@ -73,6 +74,7 @@ export function AppShell() {
               <AppIcon name="profile" />
             </span>
             <span>My space</span>
+            <span className="visually-hidden"> (your profile)</span>
           </Link>
         </header>
 

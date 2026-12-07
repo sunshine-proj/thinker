@@ -167,6 +167,8 @@ function verdict(state: WhaleState, level: number) {
 export const WHALE = Object.freeze({ x: 130, y: 230 });
 export const GAP = Object.freeze({ x: 470, y: 230, width: 70 });
 export const FAR = 180;
+/** The highest an eavesdropper is drawn: the top bar covers about the first 60 stage pixels. */
+const SPY_TOP = 105;
 export const friendSpot = (delivery: Delivery) => {
   const angle = (delivery.gap?.friendAngle ?? 0) * DEG;
   // Friends are drawn below the straight-ahead line and eavesdroppers above it.
@@ -174,7 +176,9 @@ export const friendSpot = (delivery: Delivery) => {
 };
 export const spySpot = (delivery: Delivery) => {
   const angle = (delivery.gap?.eavesdropper?.angle ?? 0) * DEG;
-  return { x: GAP.x + FAR * Math.cos(angle), y: GAP.y - FAR * Math.sin(angle) };
+  // Only the bearing matters to the physics, so a wide angle is drawn closer in, clear of the top bar.
+  const far = Math.min(FAR, (GAP.y - SPY_TOP) / Math.max(Math.sin(angle), 1e-6));
+  return { x: GAP.x + far * Math.cos(angle), y: GAP.y - far * Math.sin(angle) };
 };
 
 /** The middle of the band of pitches that deliver (log scale), for the guess. */

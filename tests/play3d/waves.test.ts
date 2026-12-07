@@ -14,7 +14,7 @@ import {
   stepGlasses,
 } from "../../src/features/games3d/opera-glass-smash/rules";
 import { HUSH_LEVELS, PANEL, QUIET, createHush, crestPoint, monsterHush, soundAtCradle, stepHush, totalRoar, upcomingRoar } from "../../src/features/games3d/monster-hush/rules";
-import { DELIVERIES, MEDIUM_BUTTONS, SLIDER as WHALE_SLIDER, SONGS, goodPitches, sliderX as whaleSliderX, songProblem, whalePost } from "../../src/features/games3d/whale-post/rules";
+import { DELIVERIES, MEDIUM_BUTTONS, SLIDER as WHALE_SLIDER, SONGS, goodPitches, sliderX as whaleSliderX, songProblem, spySpot, whalePost, GAP as WHALE_GAP } from "../../src/features/games3d/whale-post/rules";
 import { BAR_Y, SHOW_LEVELS, SHOWS, ballX, bobY, createShow, hintsFor, lengthOf, pendulumWaveShow, stepShow, workingSwings } from "../../src/features/games3d/pendulum-wave-show/rules";
 import { CHECKS, JAR, SONGS as JAR_SONGS, bottleBand, createBand, inTune, jarX, stepBand, waterForNote, waterY, type BandState } from "../../src/features/games3d/bottle-band/rules";
 import { E4_HZ, LINEAR_DENSITY, STRING_LENGTH, STRING_ROUNDS, stringProblem } from "../../src/features/games3d/bottle-band/strings";
@@ -595,5 +595,15 @@ describe("Doppler Chase", () => {
     expect(dopplerChase3D.available!(state, "go")).toBe(false);
     expect(dopplerChase3D.available!(createDoppler(0), "go")).toBe(true);
     expect(dopplerChase.guess!.applies!(1)).toBe(false);
+  });
+});
+
+describe("Whale Post's eavesdropper", () => {
+  it("is drawn on its true bearing and below the top bar", () => {
+    for (const delivery of DELIVERIES.filter((entry) => entry.gap?.eavesdropper)) {
+      const spot = spySpot(delivery);
+      expect(spot.y, delivery.id).toBeGreaterThanOrEqual(105 - 1e-9);
+      expect(Math.atan2(WHALE_GAP.y - spot.y, spot.x - WHALE_GAP.x) * (180 / Math.PI), delivery.id).toBeCloseTo(delivery.gap!.eavesdropper!.angle, 9);
+    }
   });
 });

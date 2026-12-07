@@ -1,8 +1,8 @@
 # Quality testing
 
-Step 80 of the roadmap covers accessibility, responsive design, offline use, browser compatibility and performance.
 This page lists what the repository checks automatically and what still has to be verified by a person on real
-devices, because a headless test runner cannot do it.
+devices, because a headless test runner cannot do it. The state of the version 2 acceptance criteria is in
+[ACCEPTANCE.md](./ACCEPTANCE.md); the playtest with players is in [PLAYTEST.md](./PLAYTEST.md).
 
 ## Run everything
 
@@ -14,8 +14,8 @@ npm run build
 npm run verify:pwa          # manifest, icons, service worker, every built asset precached, offline fallback
 npm run verify:performance  # bundle-size budgets on the production build, including 60 kB per game and the 3D engine budgets
 npm run verify:games        # every level of every game won with the keyboard alone, every game losable
-npx playwright install chromium   # once
-npm run test:e2e            # Playwright: builds, serves and tests in Chromium (desktop and Pixel 7)
+npx playwright install chromium firefox   # once
+npm run test:e2e            # Playwright: builds, serves and tests in Chromium (desktop and Pixel 7) and Firefox
 ```
 
 ## Automated
@@ -34,6 +34,9 @@ npm run test:e2e            # Playwright: builds, serves and tests in Chromium (
 | Connected content | Every game is a chapter of a world; challenges name levels that exist; no replaced game is named; daily stickers survive moved challenges. | `tests/features/connectedContent.test.tsx` |
 | Games | Lower detail on slow devices: the shell watches real frame times and lowers the graphics quality. | `tests/play3d/frameMonitor.test.ts` |
 | Offline | The Games hub, the game shell and every game's own chunk are precached; Playwright opens the hub and wins a level offline. | `npm run verify:pwa`, `e2e/pwa.e2e.ts` |
+| Flagship games | From the Games hub, level 1 of each of the six flagship games is won online and offline and kept after a reload: by keyboard on desktop, with the on-screen buttons on the phone. | `e2e/flagship.e2e.ts` |
+| Updates | A changed build is published on the same address: the app offers it, waits for the learner, keeps progress and still works offline. | `e2e/update.e2e.ts` |
+| Real browser | axe with its contrast rule on one page of each kind; a game on a small phone held upright and sideways keeps every control on screen. | `e2e/layout.e2e.ts` |
 | Content coverage | Every PRD §4.2 topic is taught by at least one game and has a Knowledge Base entry with units for every symbol. | `tests/games/phaseEightGames.test.tsx`, `tests/features/knowledgeBase.test.tsx` |
 | 3D games | Every Mini Golf hole, snooker drill and trick, tank battlefield, rocket mission, magnet course and space arena is won by keyboard, and each game can be lost; snooker rules, billiard and artillery physics, and both computer opponents are tested; the shell runs with a stand-in view (jsdom has no WebGL) for flow, pause on hidden, fallback without 3D, axe and no typed or slider input; Three.js stays out of rules and other pages. Games rebuilt on a 3D stage keep their per-world rule tests in `tests/games`; `stageGames.test.ts` checks the stage mapping and the fixed camera. | `tests/play3d`, `tests/quality/games3d.test.ts`, `tests/games` |
 | Browser compatibility | The build targets Vite's `baseline-widely-available` set (Chrome and Edge 107+, Firefox 104+, Safari 16+). | `vite.config.ts` default |
@@ -42,40 +45,47 @@ npm run test:e2e            # Playwright: builds, serves and tests in Chromium (
 
 `npm run build && node tools/measure-3d.mjs` opens every 3D game on an emulated phone (390 × 844, CPU 4× slower): a first visit over 4G, a cached visit, and play with the server stopped. It fails when a game misses the 5 s or 2 s budget, cannot draw offline or throws an error. Its frame rates come from the development machine and say nothing about a phone.
 
-## Manual checklist (needs real browsers and devices)
+## Manual checklist (needs real devices and people)
 
-These have **not** been run by the automated suite. Before a release, check at least the following.
+None of these has been run. They are ROADMAP tasks 324–327. Serve the build over HTTPS so that it installs.
 
-- [ ] **Rocket Builder, Magnetic Pull and Space Duel on a real mid-range phone** (ROADMAP tasks 258–274). Serve the build over HTTPS so that it installs and works offline. Turn on "Science view" to read the frame rate and quality level: at least 60 fps is the target, and low quality must stay at 30 or more.
-  - Rocket Builder: parts drag onto the pad without the finger hiding the target; buttons never cover the pad or rocket; launch, follow and orbit cameras are comfortable; engine sound, smoke and the darkening sky look and sound right through a two-stage flight.
-  - Magnetic Pull: hold, tap and drag are told apart reliably; field lines stay readable; later courses stay smooth with lines on.
-  - Space Duel: pull-back aiming is comfortable in portrait and landscape; the fading path is visible in sunlight; both ships stay in view.
-  - All three: sound, vibration, cosmetics, interruption (switch apps mid-level), airplane mode, and no heat or battery problem after 20 minutes.
-- [ ] **Rebuilt games on real phones** (ROADMAP Phase 14, including the Mechanics games of 280–283, the Electricity & Magnetism games of 284–286, the Thermodynamics games of 288–290, the Optics & Light games of 292–294, the Waves & Sound games of 296–298 and the new levels of Snooker, Tank Duel and Sky Crane Stacker): play each upright and sideways. Check that labels can be read, that stage taps (shelf cards, top parts, pendulum balls) can be hit with a finger, and that the touch buttons do not cover anything needed.
-- [ ] **3D games on real phones:** frame rate, load time over mobile data, touch aiming, heat and battery (docs/PLAYTEST.md, Mini Golf). jsdom cannot draw 3D; after changing a scene or the 3D shell, look at it in a real browser, desktop and a 390 px phone.
-- [ ] **Screen reader:** NVDA with Firefox or Chrome on Windows, VoiceOver with Safari on macOS and iOS, TalkBack on Android. Play one round of a
-      game and run one experiment; check that sliders announce their value and unit, that measurements are announced when they change
-      (they are `aria-live`), and that the text alternative of every chart is understandable.
-- [ ] **Keyboard only:** tab through Home, Physics Worlds, one game and one experiment. Every control reachable, focus always visible, no traps,
-      arrow keys change sliders.
-- [ ] **Zoom and text size:** 200 % browser zoom and a larger system font; nothing is cut off or overlaps.
-- [ ] **Devices:** a small phone (320–360 px wide), a large phone, a tablet in both orientations, a laptop. Check that canvases and charts
-      resize, touch targets are comfortable and the bottom navigation does not cover content.
-- [ ] **Browsers:** current Chrome, Edge, Firefox and Safari (desktop), Safari on iOS and Chrome on Android. Install the app as a PWA on
-      Android and iOS ("Add to Home Screen").
-- [ ] **Offline:** load the app online, open one game and one experiment, switch to airplane mode, reload, navigate between pages, finish a round,
-      then go back online and confirm the progress is kept. Also try "Update available" after deploying a new build.
-- [ ] **Performance on a mid-range phone:** open the Solar System Builder, Wave Simulator and the Orbital Motion lab and check that
-      sliders respond without noticeable lag (use the browser's performance profiler if in doubt). Run Lighthouse on the production build.
-- [ ] **Reduced motion and dark mode:** with "reduce motion" enabled in the operating system, CSS animations stop, the electron lab redraws once per second and live games four times per second; the app has a light theme only.
-- [ ] **Live games:** play one live game with a keyboard only, one with touch only and one with a screen reader; check that the action buttons, keys (Space, arrows) and the text description of the scene work.
-- [ ] **Sound:** in Doppler Chase, Sound Creator and Virtual Guitar, check the tones play, the mute switch works and nothing is too loud.
-- [ ] **Colour-vision:** check charts and diagrams with a colour-blindness simulator; every chart series is also distinguished by a legend, dashes
-      or labels.
+### Devices and browsers (324)
+
+On an iPhone (Safari), an Android phone (Chrome), a tablet and a desktop (Chrome, Edge, Firefox, Safari):
+
+- [ ] Install the app ("Add to Home Screen" on iOS), open it from the icon, and check the notch and home bar areas.
+- [ ] Play one flagship and one flat-stage game, upright and sideways. Labels readable, stage taps (shelf cards, top
+      parts, pendulum balls) hit with a finger, buttons covering nothing needed.
+- [ ] Turn the phone in the middle of a level: the game keeps going and nothing is cut off.
+- [ ] Sound plays after the first tap, the mute switch works, nothing is too loud, vibration works where supported.
+- [ ] 200 % zoom and a larger system font: nothing is cut off or overlaps.
+- [ ] Safari and WebKit have not been run at all, automated or by hand.
+
+### Performance on a mid-range phone (325)
+
+- [ ] Turn on "Science view" to read the frame rate and quality level: 60 fps is the target, low quality at least 30.
+- [ ] Play for 30 minutes across several games, including Solar System Builder, Magnetic Pull with field lines and
+      late Tank Duel craters. Note heat, battery used and any slow-down or reload.
+- [ ] Switch apps mid-level and come back; the game is paused and intact.
+
+### Accessibility (326)
+
+- [ ] **Screen reader:** NVDA on Windows, VoiceOver on macOS and iOS, TalkBack on Android. Play one level of a game and run
+      one experiment: goals, messages and results announced; sliders give value and unit; charts have a usable text
+      alternative.
+- [ ] **Keyboard only:** tab through Home, Physics Worlds, one game and one experiment. Focus always visible, no traps.
+- [ ] **Reduced motion:** with "reduce motion" on in the operating system, camera moves and particles are calm.
+- [ ] **Colour vision:** with a colour-blindness simulator, check charts and the games where colour matters (Rainbow
+      Painter, Stage Light Show, Atom Disco, circuit and magnet poles): each also has text, shape or position.
+
+### Offline and updates (327)
+
+- [ ] On a real phone: install, wait for "ready to work offline", switch on airplane mode, play and finish levels, return
+      online. After deploying a new build, accept "Reload to update" and check that progress is still there.
 
 ## Known limits
 
-- Playwright runs in Chromium only; Firefox and WebKit (Safari) still have to be checked by hand (see the checklist).
+- Playwright runs Chromium and Firefox. WebKit needs system libraries the development machine does not have.
 - Sound is tested by mocking Web Audio; whether tones are audible and pleasant needs a person.
-- The axe contrast rule is replaced by the stylesheet check above; text over images or gradients is not covered.
-- Layout (overlap, overflow) cannot be tested in jsdom; the CSS checks verify the rules that prevent it, not the rendered result.
+- jsdom's axe run skips contrast; real colours are checked by `e2e/layout.e2e.ts` on one page of each kind, not on all.
+- Frame rates measured on the development machine say nothing about a phone.

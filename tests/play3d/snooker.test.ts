@@ -151,6 +151,13 @@ describe("snooker levels", () => {
   });
 });
 
+describe("snooker camera", () => {
+  it("starts the momentum drills, whose ring is far up the table, with the whole table in view", () => {
+    const wide = SNOOKER_LEVELS.filter((_, level) => snooker.startsWide!(level)).map((level) => level.id);
+    expect(wide).toEqual(["pass-it-on", "swap-places", "down-the-line"]);
+  });
+});
+
 describe("snooker controls", () => {
   it("pull back from the cue ball to aim and strike; tap to aim; the tip stays on the ball", () => {
     const start = createSnooker(0);

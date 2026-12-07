@@ -140,6 +140,8 @@ export interface GameDefinition3D<State> {
   pills?(state: State, level: number): readonly string[];
   /** What the whole-playing-area camera button says. */
   readonly overviewLabel?: string;
+  /** True for a level whose goal is out of sight from the usual camera: it starts with the whole area in view. */
+  startsWide?(level: number): boolean;
   step(state: State, input: Input3D, dt: number, level: number): State;
   verdict(state: State, level: number): ArcadeVerdict;
   stars(state: State, level: number, goodGuess: boolean): 1 | 2 | 3;

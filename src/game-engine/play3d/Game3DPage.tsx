@@ -21,6 +21,7 @@ import { addResult } from "./duel/record";
 import { initialParameters3D, guessFor, isGoodGuess3D, type Parameters3D } from "./model";
 import { createAutoQuality } from "./quality";
 import { createReplayRecorder } from "./replay";
+import { RotateHint } from "./RotateHint";
 import { AppLink, GameSettings3D, GraphicsUnavailable } from "./screens3d";
 import { chosenCosmetics, usePlay3DSettings, vibrate } from "./settings";
 import { POINTER_TAP, type GameModule3D, type GameView, type MatchSetup, type PlanPoint } from "./types";
@@ -378,7 +379,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
     recorder.clear();
     setLevel(index);
     setShowScience(false);
-    setOverview(false);
+    setOverview(definition.startsWide?.(index) ?? false);
     setMatch(null);
     setResultsAtStart(levelResults);
     soundRef.current = 0;
@@ -632,7 +633,9 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
       <p className="arcade-page__crumbs">
         <AppLink className="text-link" to="/games">Games</AppLink> · {definition.title}
       </p>
-      <div className={`arcade-shell${fullscreen ? " arcade-shell--fullscreen" : ""}`} ref={shellRef}>
+      {/* The title screen shows its own heading; during play the page still needs one for screen readers. */}
+      {screen !== "title" && <h1 className="visually-hidden">{definition.title}</h1>}
+      <div className={`arcade-shell${fullscreen ? " arcade-shell--fullscreen" : ""}${screen === "title" ? "" : " arcade-shell--active"}`} ref={shellRef}>
         <div
           aria-describedby="play3d-description play3d-help"
           aria-label={`${definition.title} stage`}
@@ -807,7 +810,7 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
                 )}
                 {won && roundText && <p>{roundText}</p>}
                 {newStickers.length > 0 && <p className="arcade-result__sticker" role="status">New sticker{newStickers.length > 1 ? "s" : ""}: {newStickers.map((sticker) => sticker.title).join(", ")}! See your album in Profile.</p>}
-                {lostNow && triesLost >= 2 && definition.hint && <p><strong>Hint:</strong> {definition.hint(level)}</p>}
+                {lostNow && triesLost >= 2 && <p><strong>Hint:</strong> {definition.hint?.(level) ?? definition.science.idea}</p>}
                 <div className="arcade-panel__actions">
                   {won && level < levelCount - 1 && <button className="arcade-button arcade-button--go" onClick={() => chooseLevel(level + 1)} type="button">Next level</button>}
                   <button className={`arcade-button${won ? "" : " arcade-button--go"}`} onClick={() => chooseLevel(level)} type="button">{won ? "Play again" : "Try again"}</button>
@@ -859,6 +862,8 @@ export function Game3DPage<State>({ module, graphics }: { readonly module: GameM
                 </p>
               )}
             </div>
+            {/* A wide, flat stage is small on an upright phone (PRD §5.4). Shown there only, and never in the way. */}
+            {definition.fixedCamera && <RotateHint />}
             <div className="arcade-panel__actions">
               <button className="arcade-button arcade-button--go" onClick={go} type="button">{asksGuess && !snapshot.parameters.guess ? "Go without a guess" : "Go!"}</button>
               <button className="arcade-button arcade-button--quiet" onClick={() => showScreen("map")} type="button">Levels</button>

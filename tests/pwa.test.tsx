@@ -105,6 +105,26 @@ describe("service worker registration", () => {
   });
 });
 
+describe("update checks", () => {
+  it("asks for a new version on start and on return, but not while offline or hidden", async () => {
+    const update = vi.fn(() => Promise.reject(new Error("no connection")));
+    const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
+    const visible = vi.spyOn(document, "visibilityState", "get").mockReturnValue("visible");
+    registration.checkForUpdates({ update: update as unknown as ServiceWorkerRegistration["update"] });
+    expect(update).toHaveBeenCalledTimes(1);
+    const show = () => document.dispatchEvent(new Event("visibilitychange"));
+    visible.mockReturnValue("hidden");
+    show();
+    visible.mockReturnValue("visible");
+    online.mockReturnValue(false);
+    show();
+    expect(update).toHaveBeenCalledTimes(1);
+    online.mockReturnValue(true);
+    show();
+    expect(update).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("progress synchronisation", () => {
   const result = {
     gameId: "g", score: 1, difficulty: "Beginner" as const,

@@ -381,15 +381,27 @@ Every game is rebuilt, merged or converted, the old frameworks are removed and t
 ## Phase 15: Quality and Release
 
 **Goal:** confirm with real people and devices, then release version 2.
+
+### Status (2026-12-07)
+
+Done: 327, 328 and 330. **Not released.** 322–325 and the screen-reader part of 326 need people and real devices; 329 is written but its playtest item cannot be checked yet; 331 waits for all of them. The state of every PRD §16 criterion, and the decisions it needs, are in [docs/ACCEPTANCE.md](./docs/ACCEPTANCE.md).
+
+- **322:** the protocol in [docs/PLAYTEST.md](./docs/PLAYTEST.md) is rewritten for the 3D games; no session has been run.
+- **324:** Chromium and Firefox pass the end-to-end tests. WebKit could not run here (system libraries missing), and no real device was used. The checklist is in [docs/TESTING.md](./docs/TESTING.md).
+- **325:** opening all 80 games twice in one page left the JavaScript heap near 21 MB with no leftover canvas or listener. Frame rate, battery and heat on a phone are not measured.
+- **326:** all 80 games start, pause and resume by keyboard, and every level is won by keyboard headlessly. A real-browser axe run found low-contrast grey text on about 120 pages and mismatched link names, both fixed.
+- **327:** in Chromium and Firefox, a changed build is offered, waits for the learner, and keeps progress and offline play; all 80 games play with the server stopped. The app now checks for a new version on start and on return to the screen, because the phone profile never checked on reload. The last pre-3D build upgraded with its progress and old links intact.
+- **328:** `e2e/flagship.e2e.ts` wins level 1 of each flagship from the Games hub, online and offline, desktop, phone and Firefox.
+- **Fixed on the way:** a phone held sideways got the desktop page with the game pushed off screen (a game now fills the screen); flat-stage games on upright phones now ask for the phone to be turned; an upright tablet's stage was too short for Tank Duel and Space Duel; long star rows overflowed the level map; 74 games gave no hint after repeated losses; Snooker's momentum drills hid their ring; Whale Post's shark sat behind the top bar.
 - [ ] 322. **Player playtests.** Update [docs/PLAYTEST.md](./docs/PLAYTEST.md) for the 3D games and run it with children and teenagers, including first-level completion without help (replaces open tasks 125 and 218).
 - [ ] 323. **Playtest fixes.** Turn every problem seen with two or more players into a task and fix it.
 - [ ] 324. **Real devices and browsers.** Run the manual checklist in [docs/TESTING.md](./docs/TESTING.md) on real iOS and Android phones, tablets and desktops (replaces open task 131).
 - [ ] 325. **Performance.** Frame rate, memory, battery and heat on a real mid-range phone over a long session.
 - [ ] 326. **Accessibility.** Keyboard-only, screen reader, reduced motion and color checks across games and the app.
-- [ ] 327. **Offline and updates.** Install, download all, play offline, update the app and keep progress.
-- [ ] 328. **End-to-end tests.** Playwright flows for each flagship game, desktop and phone, online and offline.
+- [x] 327. **Offline and updates.** Install, download all, play offline, update the app and keep progress.
+- [x] 328. **End-to-end tests.** Playwright flows for each flagship game, desktop and phone, online and offline.
 - [ ] 329. **Acceptance review.** Check every item in PRD §16.
-- [ ] 330. **Documentation.** Update README, PRD status, AGENTS.md, SKILLS.md, TESTING.md and this roadmap.
+- [x] 330. **Documentation.** Update README, PRD status, AGENTS.md, SKILLS.md, TESTING.md and this roadmap.
 - [ ] 331. **Version 2 release.** Release the complete rework.
 
 **Done when:** PRD §16 is satisfied.

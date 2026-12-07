@@ -515,6 +515,8 @@ export const snooker: GameDefinition3D<SnookerState> = {
   },
   framing: () => ({ center: { x: 0, y: 0, height: 0 }, radius: 1.6 }),
   overviewLabel: "Whole table",
+  // The momentum drills ask for a ball to stop in a ring far up the table.
+  startsWide: (level) => Boolean(snookerLevelOf(level).park),
   controlHint: (state, level) => {
     if (level !== 0 || state.match || state.shots > 0 || state.aiming) return null;
     const cue = cueBall(state.balls);

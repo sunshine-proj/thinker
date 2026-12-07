@@ -33,6 +33,16 @@ Games that were mostly about working out numbers are now experiments in the Expe
 
 Saved results and stickers are kept. Games that were combined into a new one lead you to it from their old addresses. A game left half-played in an earlier version starts again.
 
-## Every game is now 3D
+## On your phone
 
-On a phone held upright, some of the games on a flat stage are drawn small; turning the phone sideways helps.
+- Hold your phone sideways and the game fills the whole screen. To leave, pause and choose "All games".
+- Held upright, games on a wide, flat stage are drawn small, and now suggest turning the phone.
+- A tablet held upright gets a taller picture.
+- The app tells you when a new version is ready, also after it has been open for a long time. Your progress stays.
+
+## Easier to see and follow
+
+- Small grey text across the app is darker.
+- After two lost tries, every game now gives a hint.
+- Long level maps show your stars as a number that fits the screen.
+- Snooker's momentum drills start with the whole table in view, and Whale Post's shark no longer hides behind the top bar.
