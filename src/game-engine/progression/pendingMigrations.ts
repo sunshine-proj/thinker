@@ -8,25 +8,10 @@ import { MIGRATIONS, type Migrations } from "./migration";
  * sessions and old addresses then follow, and tests/game-engine/migration.test.ts says what else needs attention.
  */
 
-/** An arcade game's ten levels become the first ten levels of the game that takes it in, in order. */
-const sameLevel = (index: number) => index;
+/** Nothing is waiting: the whole inventory has been applied (ROADMAP task 319). */
+export const PENDING_MERGES: Readonly<Record<string, MergedGame>> = Object.freeze({});
 
-export const PENDING_MERGES: Readonly<Record<string, MergedGame>> = Object.freeze({
-  // Round-based games of the Physics Worlds: whole-game results, kept as they are.
-  "amusement-park-physics": { title: "Amusement Park Physics", to: "roller-coaster", world: "everyday" },
-  "smartphone-detective": { title: "Smartphone Detective", to: "sensor-spy-robot", world: "everyday" },
-  "car-safety-engineer": { title: "Car Safety Engineer", to: "egg-crash-buddies", world: "everyday" },
-  "bicycle-physics": { title: "Bicycle Physics", to: "bike-downhill", world: "everyday" },
-  // Their real-time versions, which saved results under ids of their own.
-  "basketball-challenge-live": { title: "Basketball Challenge Live", to: "basketball-challenge" },
-  // Arcade versions, which saved a result for every level.
-  "basketball-challenge-arcade": { title: "Basketball Challenge", to: "basketball-challenge", level: sameLevel },
-});
-
-export const PENDING_REBUILDS: Migrations["rebuilt"] = Object.freeze({
-  "tennis-physics": { world: "everyday" },
-  "basketball-challenge": { world: "everyday", live: true },
-});
+export const PENDING_REBUILDS: Migrations["rebuilt"] = Object.freeze({});
 
 /** The table as it will read once the whole inventory has been applied. */
 export const PLANNED_MIGRATIONS: Migrations = Object.freeze({

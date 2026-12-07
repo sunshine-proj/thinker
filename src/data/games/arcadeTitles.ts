@@ -36,6 +36,4 @@ export const ARCADE_TITLES: Readonly<Record<string, string>> = Object.freeze({
   "radiation-goalie": "Radiation Goalie",
   "mass-magic-market": "Mass Magic Market",
   "mini-golf": "Mini Golf",
-  "egg-crash-buddies": "Egg Crash Buddies",
-  "sensor-spy-robot": "Sensor Spy Robot",
 });

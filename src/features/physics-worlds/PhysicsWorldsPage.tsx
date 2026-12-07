@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { PHYSICS_WORLDS, suggestedPath } from "../../data/games/gameCatalog";
-import { LIVE_VERSIONS, livePathFor } from "../../data/games/liveGames";
 import { StarRating } from "../../game-engine/components/StarRating";
 import { bestStarsByGame } from "../../game-engine/scoring/stars";
 import { useProgressStore } from "../../store/progressStore";
@@ -70,11 +69,6 @@ export function PhysicsWorldsPage() {
                         <StarRating max={maxStarsByGame[entry.id] ?? 9} stars={stars[entry.id] as number} />
                       )}
                     </Link>
-                    {LIVE_VERSIONS[entry.id] && (
-                      <Link className="world-map__live" to={livePathFor(entry.path)}>
-                        ▶ Live version: {LIVE_VERSIONS[entry.id]?.title}
-                      </Link>
-                    )}
                   </li>
                 );
               })}

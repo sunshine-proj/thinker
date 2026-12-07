@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
+import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN, POINTER_UP, type ArcadeInput } from "../../src/game-engine/arcade/arcadeTypes";
 import {
@@ -51,7 +51,7 @@ describe("arcade catalog for the waves games", () => {
   const rules = [operaGlassSmash, monsterHush, whalePost, pendulumWaveShow, bottleBand, batNightHunt, surfTheWave, dopplerChase];
 
   it("lists the eight waves games, all in 3D, with ten or more levels", () => {
-    const listed = ARCADE_GAMES.filter((game) => game.worldId === "waves" && !isLiveArcadeGame(game.id));
+    const listed = ARCADE_GAMES.filter((game) => game.worldId === "waves");
     expect(listed.map((game) => game.id).sort()).toEqual(rules.map((game) => game.id).sort());
     expect(ARCADE_GAMES.filter((game) => game.worldId === "waves").every((game) => game.engine === "3d")).toBe(true);
     for (const game of rules) {

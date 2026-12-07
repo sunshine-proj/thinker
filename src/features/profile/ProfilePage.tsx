@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { LevelCard } from "../../components/common";
 import { useProgressLevel } from "./useProgressLevel";
 import { PHYSICS_WORLDS, findCatalogEntry } from "../../data/games/gameCatalog";
-import { findLiveTitle } from "../../data/games/liveGames";
 import { summarizeWorldProgress } from "../../game-engine/progression/progress";
 import { StarRating } from "../../game-engine/components/StarRating";
 import { bestStarsByGame } from "../../game-engine/scoring/stars";
@@ -135,7 +134,7 @@ export function ProfilePage() {
                 <li key={gameId}>
                   <div className="world-card">
                     <span className="world-card__meta">BEST SCORE</span>
-                    <strong>{entry?.title ?? findLiveTitle(gameId) ?? gameId}</strong>
+                    <strong>{entry?.title ?? gameId}</strong>
                     <span>{progress.bestScores[gameId] ?? 0} points</span>
                     {stars[gameId] !== undefined && <StarRating max={maxStars[gameId] ?? 9} stars={stars[gameId] as number} />}
                   </div>

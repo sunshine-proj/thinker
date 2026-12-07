@@ -1,9 +1,6 @@
 // Game audit (ROADMAP task 215): runs the game tests with every headless arcade run recorded, then checks that
 // every level of every arcade game is won by a keyboard-only plan and that every game can be lost.
 //   npm run verify:games
-// The 40 games adapted from live games (arcadeFromLive) are checked in tests/quality/arcadeGames.test.ts instead:
-// their levers reach every value from the keyboard, and their levels are won in tests/games/liveGames and
-// playgroundGames* through the games' own physics.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,7 +13,6 @@ execFileSync("npx", ["vitest", "run", "tests/games", "tests/game-engine", "tests
 const runs = readFileSync(log, "utf8").trim().split("\n").filter(Boolean).map((line) => JSON.parse(line));
 const games = new Map();
 for (const run of runs) {
-  if (run.adapted) continue;
   const game = games.get(run.game) ?? { levels: run.levels, keyboardWins: new Set(), wins: new Set(), losses: new Set() };
   if (run.status === "won") {
     game.wins.add(run.level);
@@ -35,7 +31,7 @@ for (const [id, game] of rows) {
   if (missing.length) failures.push(`${id}: no keyboard-only win for level ${missing.map((level) => level + 1).join(", ")}`);
   if (game.losses.size === 0) failures.push(`${id}: no test loses a level`);
 }
-console.log(`${rows.length} arcade games audited from ${runs.length} recorded runs (the adapted live games are checked in tests/quality/arcadeGames.test.ts).`);
+console.log(`${rows.length} arcade games audited from ${runs.length} recorded runs.`);
 if (rows.length < 30) failures.push(`only ${rows.length} games were recorded; is the audit mock in tests/setup.ts active?`);
 if (failures.length) {
   console.error("Game audit failed:\n - " + failures.join("\n - "));

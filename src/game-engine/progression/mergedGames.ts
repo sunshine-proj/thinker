@@ -97,6 +97,12 @@ export const MERGED_GAMES: Readonly<Record<string, MergedGame>> = Object.freeze(
   "nuclear-puzzle": { title: "Nuclear Puzzle", to: "isotope-puzzle", world: "nuclear" },
   "reactor-operator-live": { title: "Reactor Operator Live", to: "reactor-operator" },
   "reactor-operator-arcade": { title: "Reactor Operator", to: "reactor-operator", level: sameLevel },
+  "amusement-park-physics": { title: "Amusement Park Physics", to: "roller-coaster", world: "everyday" },
+  "smartphone-detective": { title: "Smartphone Detective", to: "sensor-spy-robot", world: "everyday" },
+  "car-safety-engineer": { title: "Car Safety Engineer", to: "egg-crash-buddies", world: "everyday" },
+  "bicycle-physics": { title: "Bicycle Physics", to: "bike-downhill", world: "everyday" },
+  "basketball-challenge-live": { title: "Basketball Challenge Live", to: "basketball-challenge" },
+  "basketball-challenge-arcade": { title: "Basketball Challenge", to: "basketball-challenge", level: sameLevel },
 });
 
 /**

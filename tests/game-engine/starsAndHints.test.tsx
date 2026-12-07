@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { suggestHarderChallenge } from "../../src/game-engine/progression/recommendations";
 import { bestStarsByGame, calculateRoundStars, totalStars } from "../../src/game-engine/scoring/stars";
 import { PHYSICS_WORLDS } from "../../src/data/games/gameCatalog";
-import { BIKE_META } from "../../src/features/games/bicycle-physics/bicyclePhysics";
-import { BicyclePhysicsPage } from "../../src/features/games/bicycle-physics/BicyclePhysicsPage";
+import { BIKE_META } from "../fixtures/bicyclePhysics";
+import { BicyclePhysicsPage } from "../fixtures/BicyclePhysicsPage";
 import { firstSentence, writePreferences } from "../../src/services/preferences";
 import { useProgressStore } from "../../src/store/progressStore";
 import { press, setPrediction, setSlider, startGame } from "../helpers/roundGame";
@@ -63,7 +63,6 @@ describe("round game page with hints, stars and a celebration", () => {
     const celebration = await screen.findByRole("region", { name: /every round solved/ });
     expect(celebration.textContent).toMatch(/Key idea:/);
     expect(screen.getByRole("img", { name: "7 of 9 stars" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Try a harder challenge/ })).toBeTruthy();
     await waitFor(() => expect(useProgressStore.getState().results[0]).toMatchObject({ gameId: "bicycle-physics", stars: 7, maxStars: 9 }));
   });
 

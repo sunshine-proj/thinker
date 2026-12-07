@@ -1,5 +1,4 @@
 import type { StickerDefinition } from "../../game-engine/progression/arcadeProgress";
-import { PHYSICS_WORLDS, type CatalogEntry } from "./gameCatalog";
 
 /**
  * Games arcade entries (ROADMAP Phase 10): the `arcade` kind of catalog entry. They are
@@ -59,58 +58,6 @@ export const WORLD_LOOKS: Readonly<Record<string, { readonly host: CastId; reado
   nuclear: { host: "nova", theme: "night", sprite: "nucleus" },
   everyday: { host: "pip", theme: "day", sprite: "gear" },
 });
-
-/**
- * Real-time games brought into the arcade shell (ROADMAP 10.13). The Phase 9 playground games move here
- * under their own ids (task 213); the flagship live games get an arcade version, `<game>-arcade`, while their
- * lab stays in Physics Worlds (task 214). Their catalog entries are made from the world catalog, so no title or
- * summary is written twice. A test checks each level count against the game.
- */
-export const LIVE_ARCADE_SOURCES: readonly { readonly baseId: string; readonly flagship?: boolean; readonly levels: number; readonly sprite?: CardSpriteId }[] = Object.freeze([
-  { baseId: "skate-park", levels: 10, sprite: "gear" },
-  { baseId: "water-balloon-fight", levels: 10, sprite: "drop" },
-  { baseId: "basketball-challenge", flagship: true, levels: 10, sprite: "ball" },
-]);
-
-/** The arcade id of a live game: its own id, or `<id>-arcade` for a flagship. */
-export const liveArcadeId = (source: { readonly baseId: string; readonly flagship?: boolean }) => (source.flagship ? `${source.baseId}-arcade` : source.baseId);
-
-/** True for a live game brought into the arcade (rather than a game written for it). */
-export const isLiveArcadeGame = (id: string): boolean => LIVE_ARCADE_SOURCES.some((source) => liveArcadeId(source) === id);
-
-function liveArcadeEntries(): ArcadeCatalogEntry[] {
-  return LIVE_ARCADE_SOURCES.flatMap((source) => {
-    const world = PHYSICS_WORLDS.find((candidate) => candidate.entries.some((entry) => entry.id === source.baseId));
-    const entry = world?.entries.find((candidate) => candidate.id === source.baseId) as CatalogEntry | undefined;
-    if (!world || !entry) return [];
-    const look = WORLD_LOOKS[world.id] ?? (WORLD_LOOKS.mechanics as (typeof WORLD_LOOKS)[string]);
-    const id = liveArcadeId(source);
-    return [
-      {
-        id,
-        kind: "arcade" as const,
-        title: entry.title,
-        worldId: world.id,
-        path: `/games/${id}`,
-        tagline: entry.summary.split(/(?<=[.!?])\s/)[0] ?? entry.summary,
-        summary: entry.summary,
-        topics: entry.topics,
-        ages: { min: 8, max: 12 },
-        minutes: 6,
-        levelCount: source.levels,
-        host: look.host,
-        theme: look.theme,
-        sprite: source.sprite ?? look.sprite,
-        stickers: [
-          { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
-          { id: "halfway", title: "Halfway There", hint: `Win ${Math.ceil(source.levels / 2)} levels`, rule: { kind: "levels-won", count: Math.ceil(source.levels / 2) } },
-          { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
-          { id: "star-collector", title: "Star Collector", hint: `Get all ${source.levels * 3} stars`, rule: { kind: "all-stars" } },
-        ],
-      },
-    ];
-  });
-}
 
 export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
   {
@@ -558,11 +505,11 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     worldId: "mechanics",
     path: "/games/roller-coaster",
     tagline: "Shape the hill, loop the loop!",
-    summary: "Drag a 3D hill and loop into shape and let the car go: enough speed for the top, not too many g at the bottom.",
+    summary: "Drag a 3D hill and loop into shape and let the car go: enough speed for the top, not too many g at the bottom. Then run a carousel, a drop tower and the Rotor.",
     topics: ["energy", "circular-motion", "friction", "forces"],
     ages: { min: 8, max: 12 },
     minutes: 8,
-    levelCount: 10,
+    levelCount: 13,
     host: "pip",
     theme: "day",
     sprite: "gear",
@@ -570,8 +517,8 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     stickers: [
       { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
       { id: "halfway", title: "Halfway There", hint: "Win 5 levels", rule: { kind: "levels-won", count: 5 } },
-      { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
-      { id: "star-collector", title: "Star Collector", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
+      { id: "all-clear", title: "All Clear", hint: "Win 10 levels", rule: { kind: "levels-won", count: 10 } },
+      { id: "star-collector", title: "Star Collector", hint: "Collect 30 stars", rule: { kind: "stars", count: 30 } },
     ],
   },
   {
@@ -604,11 +551,11 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     worldId: "everyday",
     path: "/games/bike-downhill",
     tagline: "Pedal hard, brake in time!",
-    summary: "Race a bike down twisty 3D hills, picking gears and braking before bends, then master friction on two snow slopes.",
-    topics: ["sports-physics", "transportation", "friction", "forces"],
+    summary: "Race a bike down twisty 3D hills, picking gears and braking before bends, master friction on two snow slopes, and work out gears, climbing power and air drag.",
+    topics: ["sports-physics", "transportation", "friction", "forces", "work-power"],
     ages: { min: 8, max: 12 },
     minutes: 8,
-    levelCount: 12,
+    levelCount: 15,
     host: "pip",
     theme: "day",
     sprite: "gear",
@@ -616,8 +563,8 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     stickers: [
       { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
       { id: "halfway", title: "Halfway There", hint: "Win 6 levels", rule: { kind: "levels-won", count: 6 } },
-      { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
-      { id: "star-collector", title: "Star Collector", hint: "Get all 36 stars", rule: { kind: "all-stars" } },
+      { id: "all-clear", title: "All Clear", hint: "Win 12 levels", rule: { kind: "levels-won", count: 12 } },
+      { id: "star-collector", title: "Star Collector", hint: "Collect 36 stars", rule: { kind: "stars", count: 36 } },
     ],
   },
   {
@@ -1796,25 +1743,118 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     ],
   },
   {
+    id: "skate-park",
+    kind: "arcade",
+    title: "Skate Park",
+    worldId: "everyday",
+    path: "/games/skate-park",
+    tagline: "Drop in, fly and loop!",
+    summary: "Drag a 3D drop-in ramp and kicker into shape, then fly: land the jumps, spin in the air and make it round the loop. Height becomes speed, and speed becomes distance.",
+    topics: ["sports-physics", "energy", "circular-motion"],
+    ages: { min: 8, max: 12 },
+    minutes: 6,
+    levelCount: 10,
+    host: "pip",
+    theme: "day",
+    sprite: "gear",
+    engine: "3d",
+    stickers: [
+      { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "halfway", title: "Halfway There", hint: "Win 5 levels", rule: { kind: "levels-won", count: 5 } },
+      { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "star-collector", title: "Star Collector", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "water-balloon-fight",
+    kind: "arcade",
+    title: "Water Balloon Fight",
+    worldId: "everyday",
+    path: "/games/water-balloon-fight",
+    tagline: "Lob it over the fence!",
+    summary: "Aim your throw in 3D and lob water balloons over fences, hedges and onto balconies. Every balloon flies in a parabola set by its angle and speed.",
+    topics: ["sports-physics"],
+    ages: { min: 8, max: 12 },
+    minutes: 6,
+    levelCount: 10,
+    host: "pip",
+    theme: "day",
+    sprite: "drop",
+    engine: "3d",
+    stickers: [
+      { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "halfway", title: "Halfway There", hint: "Win 5 levels", rule: { kind: "levels-won", count: 5 } },
+      { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "star-collector", title: "Star Collector", hint: "Get all 30 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "basketball-challenge",
+    kind: "arcade",
+    title: "Basketball Challenge",
+    worldId: "everyday",
+    path: "/games/basketball-challenge",
+    tagline: "Arc it, bank it, swish it!",
+    summary: "Shoot hoops in 3D from the free-throw line to half court, over defenders and off the backboard, then test how a ball bounces.",
+    topics: ["sports-physics"],
+    ages: { min: 8, max: 12 },
+    minutes: 8,
+    levelCount: 12,
+    host: "pip",
+    theme: "day",
+    sprite: "ball",
+    engine: "3d",
+    stickers: [
+      { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "halfway", title: "Halfway There", hint: "Win 6 levels", rule: { kind: "levels-won", count: 6 } },
+      { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "star-collector", title: "Star Collector", hint: "Get all 36 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
+    id: "tennis-physics",
+    kind: "arcade",
+    title: "Tennis Physics",
+    worldId: "everyday",
+    path: "/games/tennis-physics",
+    tagline: "Serve, rally, lob!",
+    summary: "Play serves and rallies on a 3D court where air drag bends every ball and the bounce keeps part of its speed, then find the ball's bounciness and terminal speed.",
+    topics: ["sports-physics"],
+    ages: { min: 8, max: 12 },
+    minutes: 8,
+    levelCount: 12,
+    host: "pip",
+    theme: "day",
+    sprite: "ball",
+    engine: "3d",
+    stickers: [
+      { id: "first-win", title: "First Win", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
+      { id: "halfway", title: "Halfway There", hint: "Win 6 levels", rule: { kind: "levels-won", count: 6 } },
+      { id: "all-clear", title: "All Clear", hint: "Win every level", rule: { kind: "all-levels" } },
+      { id: "star-collector", title: "Star Collector", hint: "Get all 36 stars", rule: { kind: "all-stars" } },
+    ],
+  },
+  {
     id: "egg-crash-buddies",
     kind: "arcade",
     title: "Egg Crash Buddies",
     worldId: "everyday",
     path: "/games/egg-crash-buddies",
     tagline: "Crumple, buckle up, and save the eggs!",
-    summary: "Fit a test car with a crumple zone, seatbelts and an airbag, then crash it. The eggs must lose all their momentum either way, so the trick is to make the stop last longer: then the force is smaller.",
+    summary: "Fit a test car with a crumple zone, seatbelts and an airbag, then crash it. The eggs must lose all their momentum either way, so the trick is to make the stop last longer: then the force is smaller. Three car tests finish: crumple zone, airbag and a head-on collision.",
     topics: ["transportation", "momentum"],
     ages: { min: 7, max: 12 },
     minutes: 6,
-    levelCount: 8,
+    levelCount: 11,
     host: "pip",
     theme: "day",
     sprite: "egg",
+    engine: "3d",
     stickers: [
       { id: "safe-landing", title: "Safe Landing", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
       { id: "crash-tester", title: "Crash Tester", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
-      { id: "safety-engineer", title: "Safety Engineer", hint: "Win every level", rule: { kind: "all-levels" } },
-      { id: "first-time-safe", title: "First Time Safe", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+      { id: "safety-engineer", title: "Safety Engineer", hint: "Win 8 levels", rule: { kind: "levels-won", count: 8 } },
+      { id: "first-time-safe", title: "First Time Safe", hint: "Collect 24 stars", rule: { kind: "stars", count: 24 } },
     ],
   },
   {
@@ -1824,19 +1864,20 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
     worldId: "everyday",
     path: "/games/sensor-spy-robot",
     tagline: "Ping, peek and tilt: sneak through the museum!",
-    summary: "Program Pip with sensor blocks to fetch a lost painting at night. Echoes tell Pip how far the walls are, a light sensor spots the guards' lamps, and a tilt sensor feels the ramps.",
+    summary: "Program Pip with sensor blocks to fetch a lost painting at night. Echoes tell Pip how far the walls are, a light sensor spots the guards' lamps, and a tilt sensor feels the ramps. Three cases then read a phone's own sensors.",
     topics: ["sensors", "engineering-applications"],
     ages: { min: 8, max: 12 },
     minutes: 8,
-    levelCount: 8,
+    levelCount: 11,
     host: "pip",
     theme: "night",
     sprite: "robot",
+    engine: "3d",
     stickers: [
       { id: "first-heist", title: "First Heist", hint: "Win a level", rule: { kind: "levels-won", count: 1 } },
       { id: "night-shift-coder", title: "Night-Shift Coder", hint: "Win 4 levels", rule: { kind: "levels-won", count: 4 } },
-      { id: "master-spy", title: "Master Spy", hint: "Win every level", rule: { kind: "all-levels" } },
-      { id: "clean-code", title: "Clean Code", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
+      { id: "master-spy", title: "Master Spy", hint: "Win 8 levels", rule: { kind: "levels-won", count: 8 } },
+      { id: "clean-code", title: "Clean Code", hint: "Collect 24 stars", rule: { kind: "stars", count: 24 } },
     ],
   },
   {
@@ -1862,7 +1903,6 @@ export const ARCADE_GAMES: readonly ArcadeCatalogEntry[] = Object.freeze([
       { id: "no-wobble", title: "No Wobble", hint: "Get all 24 stars", rule: { kind: "all-stars" } },
     ],
   },
-  ...liveArcadeEntries(),
 ]);
 
 export function findArcadeGame(id: string): ArcadeCatalogEntry | undefined {

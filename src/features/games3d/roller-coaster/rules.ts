@@ -2,11 +2,14 @@ import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules } from "..
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { LUNAR_GRAVITY, STANDARD_GRAVITY } from "../../../physics/core";
 import { calculateBottomGForce, calculateSpeedSquared, calculateTopGForce } from "../../../physics/mechanics";
+import { CASE_TRIES, addSound, caseStars, caseVerdict, createCase, stepCase, type CaseState, type TuneCase } from "../../../game-engine/play3d/tuneCase";
+import { RIDE_CASES } from "./cases";
 
 /**
  * Roller Coaster Engineer (ROADMAP task 280): drag the first hill and the loop into shape, then let the car go. Its
  * speed comes from energy (height turned into speed, less rolling friction), and the seat force on the loop follows
- * from the speed there. The first three coasters are those of the round game this replaces.
+ * from the speed there. The first three coasters are those of the round game this replaces. The last three levels are
+ * the rides of Amusement Park Physics, which this game now includes (./cases.ts).
  *
  * Heights and radii in metres; the stage shows 8 px per metre.
  */
@@ -41,6 +44,8 @@ export const COASTERS: readonly Coaster[] = Object.freeze([
 ]);
 
 export const coasterOf = (level: number): Coaster => COASTERS[Math.min(COASTERS.length - 1, Math.max(0, level))] as Coaster;
+
+export const caseOf = (level: number): TuneCase | null => RIDE_CASES[level - COASTERS.length] ?? null;
 
 export interface RideCheck {
   readonly bottomSpeed: number;
@@ -126,11 +131,14 @@ export interface CoasterState {
   readonly fall: (Pose & { readonly vx: number; readonly vy: number }) | null;
   readonly speed: number;
   readonly events: readonly { readonly id: number; readonly effect: SoundEffect }[];
+  /** Set on the park-ride levels instead of the coaster. */
+  readonly lab: CaseState | null;
 }
 
 export function createCoaster(level: number): CoasterState {
   const coaster = coasterOf(level);
-  return { level, height: coaster.height, radius: coaster.radius, dragging: null, phase: "building", s: 0, fall: null, speed: 0, events: [] };
+  const found = caseOf(level);
+  return { level, height: coaster.height, radius: coaster.radius, dragging: null, phase: "building", s: 0, fall: null, speed: 0, events: [], lab: found && createCase(found) };
 }
 
 function addEvent(events: CoasterState["events"], effect: SoundEffect): CoasterState["events"] {
@@ -144,6 +152,11 @@ export const canAdjust = (level: number, what: "height" | "radius") => coasterOf
 const CREEP = 2;
 
 export function stepCoaster(state: CoasterState, input: ArcadeInput, dt: number, level: number): CoasterState {
+  const found = caseOf(level);
+  if (found) {
+    const { next, tested } = stepCase(found, state.lab!, input, dt, "go");
+    return { ...state, lab: next, events: tested ? addSound(state.events, next.judged!.ok ? "win" : "lose") : state.events };
+  }
   const coaster = coasterOf(level);
   if (state.phase === "done") return state;
   if (state.phase === "falling") {
@@ -194,6 +207,8 @@ export function stepCoaster(state: CoasterState, input: ArcadeInput, dt: number,
 }
 
 export function coasterVerdict(state: CoasterState, level: number) {
+  const found = caseOf(level);
+  if (found) return caseVerdict(found, state.lab!);
   const coaster = coasterOf(level);
   if (state.phase === "building") return { status: "playing" as const, message: coaster.goal };
   if (state.phase !== "done") return { status: "playing" as const, message: state.phase === "falling" ? "It's falling!" : "Hold on tight!" };
@@ -209,8 +224,8 @@ export const rollerCoaster: ArcadeRules<CoasterState> = {
   host: "pip",
   theme: "day",
   music: "sunny",
-  howToPlay: "Drag the top of the first hill up or down (keys: Up and Down), drag the loop bigger or smaller (Left and Right), then Release (Space). Grey parts are already built.",
-  levels: COASTERS.map((coaster, index) => ({ id: `coaster-${index + 1}`, title: coaster.title, goal: coaster.goal })),
+  howToPlay: "Drag the top of the first hill up or down (keys: Up and Down), drag the loop bigger or smaller (Left and Right), then Release (Space). On the park rides, drag (or use the arrow keys) to set the ride, then Release to try it.",
+  levels: [...COASTERS.map((coaster, index) => ({ id: `coaster-${index + 1}`, title: coaster.title, goal: coaster.goal })), ...RIDE_CASES.map(({ id, title, goal }) => ({ id, title, goal }))],
   actions: [
     { id: "down", label: "▼ Hill", keys: ["ArrowDown", "s", "S"], touchButton: true },
     { id: "up", label: "▲ Hill", keys: ["ArrowUp", "w", "W"], touchButton: true },
@@ -223,21 +238,25 @@ export const rollerCoaster: ArcadeRules<CoasterState> = {
     start: { x: END_X - 60, y: FLOOR_Y },
     goodWithin: 50,
     answer: (state) => toStage({ x: HILL_LENGTH + RUN_IN, y: 2 * state.radius }),
+    applies: (level) => level < COASTERS.length,
   },
   timing: { fixedTimeStepSeconds: 1 / 240 },
   create: createCoaster,
   step: stepCoaster,
   verdict: coasterVerdict,
   stars: (state, level, goodGuess) => {
+    if (state.lab) return caseStars(state.lab);
     const coaster = coasterOf(level);
     // The seat force at the top can lie between the minimum and 6 g below the bottom limit; the middle is best.
     const high = coaster.maximumBottomG - 6;
     const off = Math.abs((checkRide(coaster, state.height, state.radius).topG ?? 0) - (high + coaster.minimumTopG) / 2) / ((high - coaster.minimumTopG) / 2);
     return Math.min(3, (off <= 0.4 ? 3 : off <= 0.75 ? 2 : 1) + (goodGuess ? 1 : 0)) as 1 | 2 | 3;
   },
-  hud: (state) => ({ meter: { label: "Speed", value: Math.min(1, state.speed / 30), text: `${state.speed.toFixed(1)} m/s` } }),
+  hud: (state) => (state.lab ? { lives: CASE_TRIES - state.lab.shots, maxLives: CASE_TRIES } : { meter: { label: "Speed", value: Math.min(1, state.speed / 30), text: `${state.speed.toFixed(1)} m/s` } }),
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
+    const found = caseOf(level);
+    if (found) return `${found.goal} Set to: ${found.text(state.lab!.tune.values.value)}. ${CASE_TRIES - state.lab!.shots} tries left.`;
     const coaster = coasterOf(level);
     return `${coaster.title}. A ${state.height.toFixed(1)} metre hill and a loop of radius ${state.radius.toFixed(2)} metres. Friction ${coaster.friction} over ${coaster.frictionPath} metres. Riders need at least ${coaster.minimumTopG} g at the top and at most ${coaster.maximumBottomG} g at the bottom. ${state.phase === "building" ? "Not released yet." : `The car is moving at ${state.speed.toFixed(1)} metres per second.`}`;
   },
@@ -245,6 +264,8 @@ export const rollerCoaster: ArcadeRules<CoasterState> = {
     idea: "Height turns into speed on the way down, and speed back into height going up the loop. At the top the car must still be fast enough for the track to push down on it; at the bottom the seat must both carry the rider and bend their path, so they feel heavy.",
     formula: "v² = 2g(h − y − μs).  Seat force: bottom 1 + v²/(gR) g, top v²/(gR) − 1 g.",
     explain: (state, level) => {
+      const found = caseOf(level);
+      if (found) return found.explain(state.lab!.judged?.value ?? state.lab!.tune.values.value);
       const coaster = coasterOf(level);
       const ride = checkRide(coaster, state.height, state.radius);
       const items = [
@@ -255,6 +276,6 @@ export const rollerCoaster: ArcadeRules<CoasterState> = {
       if (state.phase === "done") items.push({ label: "Speed at the bottom", value: `${ride.bottomSpeed.toFixed(1)} m/s` }, { label: "Seat force at the bottom", value: `${ride.bottomG.toFixed(1)} g` }, { label: "Seat force at the top", value: ride.topG === null ? "the car left the track" : `${ride.topG.toFixed(2)} g` });
       return items;
     },
-    assumptions: "The car is a point on a track with a constant rolling friction coefficient acting over a stated length on the way down, and no friction in the loop or air drag. The loop is a circle joined to level track. With no harness, riders and car leave the track as soon as gravity alone exceeds the pull needed to follow it. The car starts with a push too small to count.",
+    assumptions: "The car is a point on a track with a constant rolling friction coefficient acting over a stated length on the way down, and no friction in the loop or air drag. The loop is a circle joined to level track. With no harness, riders and car leave the track as soon as gravity alone exceeds the pull needed to follow it. The car starts with a push too small to count. On the park rides riders are points in steady circles, the drop tower brakes evenly after a fall without air, and the Rotor wall has a constant friction coefficient.",
   },
 };

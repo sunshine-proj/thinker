@@ -8,7 +8,6 @@ import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
 import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import {
   HUB_GAMES,
-  PLAYGROUND_GAME_IDS,
   featuredGameOfWeek,
   filterHubGames,
   hubGamesForTopic,
@@ -21,7 +20,6 @@ import { levelResultId } from "../../src/game-engine/progression/arcadeProgress"
 import { ghostHideAndSeek } from "../../src/features/games3d/ghost-hide-and-seek/rules";
 import { ARCADE_GAME_LOADERS } from "../../src/features/arcade-games/loaders";
 import { StickerAlbum } from "../../src/features/arcade/StickerAlbum";
-import { PLAYGROUND_GAME_LOADERS } from "../../src/features/playground-games/loaders";
 import { MemoryProgressRepository } from "../../src/services/storage/progressRepository";
 import { createProgressStore, useProgressStore } from "../../src/store/progressStore";
 import type { GameResult } from "../../src/types/progress";
@@ -82,11 +80,8 @@ describe("Games section data", () => {
     expect(PRIMARY_NAVIGATION.find((item) => item.label === "Games")?.to).toBe("/games");
   });
 
-  it("has a loader for every arcade game and lists every Phase 9 playground game", () => {
+  it("has a loader for every arcade game, and the hub lists each once", () => {
     expect([...Object.keys(ARCADE_GAME_LOADERS), ...Object.keys(GAME_3D_LOADERS)].sort()).toEqual(ARCADE_GAMES.map((game) => game.id).sort());
-    expect([...PLAYGROUND_GAME_IDS].sort()).toEqual(Object.keys(PLAYGROUND_GAME_LOADERS).sort());
-    // Every playground game now lives in the arcade (task 213), so the hub lists arcade games only.
-    expect(PLAYGROUND_GAME_IDS.every((id) => ARCADE_GAMES.some((game) => game.id === id))).toBe(true);
     expect(HUB_GAMES).toHaveLength(ARCADE_GAMES.length);
     expect(new Set(HUB_GAMES.map((game) => game.id)).size).toBe(HUB_GAMES.length);
   });

@@ -1,6 +1,7 @@
 import { createPlaneView, type Kit } from "../../../game-engine/play3d/three/plane";
-import type { ViewOptions } from "../../../game-engine/play3d/types";
-import { HILLS, RUNOUT_SLOPE, SLOPE_FOOT, SNOW_PX, ZONE, ZONE_HALF, cornerLimit, hillLength, profileOf, roadSpot, sledAt, sledRange, slopeSpot, snowOf, type BikeState } from "./rules";
+import type { FrameView, ViewOptions } from "../../../game-engine/play3d/types";
+import { CADENCE, FRONT_TEETH } from "./cases";
+import { HILLS, RUNOUT_SLOPE, SLOPE_FOOT, SNOW_PX, ZONE, ZONE_HALF, cornerLimit, hillLength, profileOf, roadSpot, sledAt, sledRange, slopeSpot, snowOf, caseOf, type BikeState } from "./rules";
 
 function buildSnow(kit: Kit, level: number) {
   const kind = snowOf(level)!.kind;
@@ -38,6 +39,7 @@ function buildSnow(kit: Kit, level: number) {
 }
 
 function build(kit: Kit, level: number) {
+  if (caseOf(level)) return buildGears(kit, level);
   if (snowOf(level)) return buildSnow(kit, level);
   const hill = HILLS[level]!;
   kit.ground(520, "#8ce99a");
@@ -78,6 +80,82 @@ function build(kit: Kit, level: number) {
     // The wheels are 2.1 m round.
     for (const wheel of wheels) wheel.rotation.z = -(state.distance / 2.1) * 2 * Math.PI;
     brake.sprite.visible = state.braking;
+  };
+}
+
+/** The three gearing levels: the chain drive, the climb and the time-trial tuck. */
+function buildGears(kit: Kit, level: number) {
+  const entry = caseOf(level)!;
+  kit.ground(470, "#8ce99a", 200, -40);
+  const value = kit.label("", 26);
+  const note = kit.caption(480, 70, 62);
+  const read = (state: BikeState) => {
+    value.set(entry.text(state.lab!.tune.values.value));
+    value.at(480, 160, 60);
+    note(state.lab!.judged?.message ?? "");
+    return state.lab!.tune.values.value;
+  };
+
+  if (entry.id === "choose-the-gear") {
+    const cog = (colour: string, x: number) => {
+      const holder = kit.place(kit.group(), x, 320, 0);
+      const ring = kit.ring(colour, 100, 7, holder);
+      const spokes = [0, 1, 2].map((i) => {
+        const spoke = kit.box(colour, 190, 8, 8, holder);
+        spoke.rotation.z = (i * Math.PI) / 3;
+        return spoke;
+      });
+      return { holder, size: (teeth: number) => { const k = teeth / FRONT_TEETH; ring.scale.setScalar(k); for (const spoke of spokes) spoke.scale.x = k; return 100 * k; } };
+    };
+    const front = cog("#495057", 620);
+    const rear = cog("#e8590c", 300);
+    const chain = [kit.rod("#1d2440", 5), kit.rod("#1d2440", 5)];
+    kit.label(`${FRONT_TEETH} teeth, ${CADENCE} turns a minute`, 17).at(620, 450, 20);
+    return ({ current: state, time, reducedMotion }: FrameView<BikeState>) => {
+      const teeth = read(state);
+      const r1 = rear.size(teeth);
+      const r2 = front.size(FRONT_TEETH);
+      chain[0]!.span({ x: 300, y: 320 - r1 }, { x: 620, y: 320 - r2 }, 6);
+      chain[1]!.span({ x: 300, y: 320 + r1 }, { x: 620, y: 320 + r2 }, 6);
+      // Slowed ten times: the small sprocket spins faster than the chainring by the gear ratio.
+      const turn = reducedMotion ? 0 : (time * CADENCE * 2 * Math.PI) / 600;
+      front.holder.rotation.z = -turn;
+      rear.holder.rotation.z = -turn * (FRONT_TEETH / teeth);
+    };
+  }
+
+  const climb = entry.id === "up-the-hill";
+  const bike = kit.group();
+  const wheels = [-1, 1].map((side) => {
+    const wheel = kit.group(bike);
+    wheel.position.set(kit.u(side * 60), kit.u(40), 0);
+    kit.ring("#1d2440", 40, 6, wheel);
+    kit.box("#868e96", 74, 3, 3, wheel);
+    kit.box("#868e96", 3, 74, 3, wheel);
+    return wheel;
+  });
+  kit.box("#1971c2", 120, 12, 14, bike).position.y = kit.u(70);
+  const body = kit.box("#f08c00", 26, 80, 30, bike);
+  const head = kit.critter("#ffd8a8", 24, bike);
+  const angle = climb ? Math.atan(0.06) * 3 : 0;
+  const ground = kit.rod("#495057", 14);
+  const wind = climb ? null : kit.dots("#a5d8ff", 5, 30);
+  ground.span({ x: 160, y: 430 + 320 * Math.tan(angle) }, { x: 800, y: 430 - 320 * Math.tan(angle) });
+  kit.place(bike, 480, 424, 10);
+  kit.turn(bike, -angle);
+  if (climb) kit.label("6 % hill (drawn steeper) · 200 W", 17).at(480, 490, 20);
+
+  return ({ current: state, time, reducedMotion }: FrameView<BikeState>) => {
+    const set = read(state);
+    // A smaller drag area is a lower tuck.
+    const lean = climb ? 0.45 : 1.45 - (set - 0.15) * 3;
+    body.rotation.z = -lean;
+    body.position.set(kit.u(-20 + 40 * Math.sin(lean)), kit.u(80 + 40 * Math.cos(lean)), 0);
+    head.position.set(kit.u(-20 + 100 * Math.sin(lean)), kit.u(82 + 100 * Math.cos(lean)), 0);
+    const speed = climb ? set / 3.6 : 40 / 3.6;
+    const moved = reducedMotion ? 0 : time * speed;
+    for (const wheel of wheels) wheel.rotation.z = -(moved / 2.1) * 2 * Math.PI;
+    wind?.set(Array.from({ length: 30 }, (_, i) => ({ x: 820 - ((moved * 40 + i * 53) % 640), y: 220 + ((i * 37) % 180) })), () => 0.5 + set, -30);
   };
 }
 

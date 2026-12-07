@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
+import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
 import { ARCADE_TITLES } from "../../src/data/games/arcadeTitles";
 import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runArcadeLevel } from "../../src/game-engine/arcade/arcadeModel";
@@ -30,12 +30,12 @@ describe("arcade catalog for the mechanics games", () => {
       // Games moved from the playground keep their world catalog entry (now pointing at the arcade); every other
       // arcade title comes from the small first-visit title index, or from its lab for a flagship's arcade version.
       expect(findCatalogEntry(entry.id)).toMatchObject({ title: entry.title, path: entry.path });
-      if (!isLiveArcadeGame(entry.id)) expect(ARCADE_TITLES[entry.id]).toBe(entry.title);
+      expect(ARCADE_TITLES[entry.id]).toBe(entry.title);
     }
     // Tank Duel and the three Phase 13 flagships have world catalog entries, so their titles live there.
-    const inWorldCatalog = ["isotope-puzzle", "fossil-detective", "star-furnace", "reactor-operator", "pirate-cargo-ship", "pipe-puzzle", "flight-simulator", "submarine-explorer", "paper-plane-contest", "opera-glass-smash", "bottle-band", "bat-night-hunt", "surf-the-wave", "doppler-chase", "star-spotter", "kaleidoscope-studio", "laser-heist", "rainbow-painter", "shadow-puppets", "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo", "material-detective", "ice-palace-keeper", "molecule-mosh-pit", "dynamo-disco", "circuit-builder", "electric-detective", "balloon-static-party", "light-up-the-city", "bike-downhill", "rolling-race", "roller-coaster", "domino-rally", "space-hockey", "treehouse-bridges", "sky-crane-stacker", "snooker", "tank-duel", "rocket-builder", "magnetic-pull", "space-duel"];
-    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !isLiveArcadeGame(game.id) && !inWorldCatalog.includes(game.id)).map((game) => game.id).sort());
-    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !isLiveArcadeGame(game.id) && !game.engine).map((game) => game.id)).toEqual([]);
+    const inWorldCatalog = ["egg-crash-buddies", "sensor-spy-robot", "skate-park", "water-balloon-fight", "basketball-challenge", "tennis-physics", "isotope-puzzle", "fossil-detective", "star-furnace", "reactor-operator", "pirate-cargo-ship", "pipe-puzzle", "flight-simulator", "submarine-explorer", "paper-plane-contest", "opera-glass-smash", "bottle-band", "bat-night-hunt", "surf-the-wave", "doppler-chase", "star-spotter", "kaleidoscope-studio", "laser-heist", "rainbow-painter", "shadow-puppets", "ice-cream-rescue", "hot-air-balloon-race", "penguin-igloo", "material-detective", "ice-palace-keeper", "molecule-mosh-pit", "dynamo-disco", "circuit-builder", "electric-detective", "balloon-static-party", "light-up-the-city", "bike-downhill", "rolling-race", "roller-coaster", "domino-rally", "space-hockey", "treehouse-bridges", "sky-crane-stacker", "snooker", "tank-duel", "rocket-builder", "magnetic-pull", "space-duel"];
+    expect(Object.keys(ARCADE_TITLES).sort()).toEqual(ARCADE_GAMES.filter((game) => !inWorldCatalog.includes(game.id)).map((game) => game.id).sort());
+    expect(ARCADE_GAMES.filter((game) => game.worldId === "mechanics" && !game.engine).map((game) => game.id)).toEqual([]);
   });
 });
 

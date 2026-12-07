@@ -1,8 +1,6 @@
 import { useEffect, useMemo, type FormEvent, type ReactNode } from "react";
 import { MeasurementGrid, type MeasurementItem } from "../../components/common";
-import { PHYSICS_WORLDS, findCatalogEntry } from "../../data/games/gameCatalog";
-import { LIVE_VERSIONS, livePathFor } from "../../data/games/liveGames";
-import { Link, useInRouterContext } from "react-router-dom";
+import { PHYSICS_WORLDS } from "../../data/games/gameCatalog";
 import { playEffect } from "../../services/audio/tonePlayer";
 import { firstSentence, useLearnerPreferences } from "../../services/preferences";
 import { useProgressStore } from "../../store/progressStore";
@@ -91,9 +89,6 @@ export function RoundGamePage<
     playEffect(completed ? "complete" : last.outcome.success ? "success" : "miss");
   }, [last, completed]);
 
-  const live = LIVE_VERSIONS[meta.id];
-  const gamePath = findCatalogEntry(meta.id)?.path;
-  const inRouter = useInRouterContext();
   const harder = completed
     ? suggestHarderChallenge(meta.id, PHYSICS_WORLDS, new Set(results.map((result) => result.gameId)))
     : null;
@@ -118,15 +113,6 @@ export function RoundGamePage<
           <p className="eyebrow">{meta.eyebrow}</p>
           <h1>{meta.title}</h1>
           <p className="game-page__intro">{youngerLearner ? firstSentence(meta.introduction) : meta.introduction}</p>
-          {live && gamePath && (
-            <p className="game-page__live-link">
-              {inRouter ? (
-                <Link className="text-link" to={livePathFor(gamePath)}>Play the live version: {live.title}</Link>
-              ) : (
-                <a className="text-link" href={livePathFor(gamePath)}>Play the live version: {live.title}</a>
-              )}
-            </p>
-          )}
         </div>
         <span className="trajectory-lab__model-tag">{meta.modelTag}</span>
       </header>

@@ -77,4 +77,10 @@ export const GAME_3D_LOADERS: Readonly<Record<string, () => Promise<GameModule3D
   "fossil-detective": () => import("./fossil-detective").then((module) => module.fossilDetectiveModule),
   "star-furnace": () => import("./star-furnace").then((module) => module.starFurnaceModule),
   "reactor-operator": () => import("./reactor-operator").then((module) => module.reactorOperatorModule),
+  "skate-park": () => import("./skate-park").then((module) => module.skateParkModule),
+  "water-balloon-fight": () => import("./water-balloon-fight").then((module) => module.waterBalloonFightModule),
+  "basketball-challenge": () => import("./basketball-challenge").then((module) => module.basketballChallengeModule),
+  "tennis-physics": () => import("./tennis-physics").then((module) => module.tennisPhysicsModule),
+  "egg-crash-buddies": () => import("./egg-crash-buddies").then((module) => module.eggCrashBuddiesModule),
+  "sensor-spy-robot": () => import("./sensor-spy-robot").then((module) => module.sensorSpyRobotModule),
 });

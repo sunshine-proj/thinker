@@ -16,13 +16,13 @@ describe("Home page (PRD §4.1)", () => {
   });
 
   it("offers to continue a saved game and lists completed activities", async () => {
-    await useProgressStore.getState().saveSession("bicycle-physics", { round: 1 });
+    await useProgressStore.getState().saveSession("bike-downhill", { round: 1 });
     await useProgressStore.getState().recordGameResult({
       gameId: "rolling-race", score: 240, difficulty: "Beginner", completionStatus: "completed", completedAt: new Date().toISOString(),
     });
     render(<MemoryRouter><HomePage /></MemoryRouter>);
     const resume = await screen.findByRole("region", { name: "Continue learning" });
-    expect(within(resume).getByRole("link", { name: /Resume Bicycle Physics/ }).getAttribute("href")).toBe("/worlds/everyday/bicycle-physics");
+    expect(within(resume).getByRole("link", { name: /Resume Bike Downhill Race/ }).getAttribute("href")).toBe("/games/bike-downhill");
     const recent = screen.getByRole("region", { name: "Recently completed" });
     expect(within(recent).getByRole("link", { name: "Rolling Race" })).toBeTruthy();
     expect(within(recent).getByText(/240 points/)).toBeTruthy();

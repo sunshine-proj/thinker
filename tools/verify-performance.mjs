@@ -39,7 +39,7 @@ const isEngine = (name) => name.startsWith("engine3d-");
 const pages = scripts.filter((file) => !startup.has(file.name) && !isEngine(file.name) && !file.name.startsWith("workbox") && !file.name.startsWith("virtual_pwa"));
 const largestPage = pages.reduce((best, file) => (file.gzip > best.gzip ? file : best), { name: "none", gzip: 0 });
 // What opening one game downloads after the first visit (ROADMAP task 216: 60 kB gzip per game): the game's
-// chunk and the arcade shell (or, for a flagship's lab, the live-game page), with every chunk they import
+// chunk and the arcade shell, with every chunk they import
 // statically that the first visit did not already bring.
 const failures = [];
 const gzipOf = new Map(scripts.map((file) => [file.name, file.gzip]));
@@ -50,12 +50,9 @@ const costOf = (...chunks) => {
 };
 const source = new URL("../src/features/", import.meta.url).pathname;
 const gameFiles = (dir, keep) => readdirSync(join(source, dir)).map((name) => name.replace(/\.tsx?$/, "")).filter(keep);
-const helpers = new Set(["loaders", "liveArcade", "ArcadeGameRoute", "index", "scenery", "drawing", "LiveGameRoute"]);
-const games = [
-  ...gameFiles("arcade-games", (name) => !helpers.has(name)).map((name) => ({ name, shells: ["ArcadeGameRoute"] })),
-  ...gameFiles("playground-games", (name) => !helpers.has(name)).map((name) => ({ name, shells: ["ArcadeGameRoute"] })),
-  ...gameFiles("live-games", (name) => name.endsWith("Live")).map((name) => ({ name, shells: ["ArcadeGameRoute", "LiveGameRoute"] })),
-];
+const helpers = new Set(["loaders", "ArcadeGameRoute"]);
+// Any 2D arcade game that is left (none after ROADMAP task 319; the 2D shell goes with task 320).
+const games = gameFiles("arcade-games", (name) => !helpers.has(name)).map((name) => ({ name, shells: ["ArcadeGameRoute"] }));
 const gameCosts = games.map((game) => {
   const chunk = chunkOf(game.name);
   if (!chunk) failures.push(`no chunk of its own for the game ${game.name}`);
@@ -73,7 +70,7 @@ const stylesheet = files.find((file) => file.name.endsWith(".css"));
 if (!entry) failures.push("entry chunk not found");
 else report(`first-visit scripts (${[...startup].join(", ")})`, startupGzip, budgets.entryScriptGzip);
 report(`largest page chunk ${largestPage.name}`, largestPage.gzip, budgets.largestPageChunkGzip);
-report(`heaviest game with its shell (${heaviestGame.name}, ${gameCosts.length} games)`, heaviestGame.gzip, budgets.largestPageChunkGzip);
+if (gameCosts.length) report(`heaviest 2D game with its shell (${heaviestGame.name}, ${gameCosts.length} games)`, heaviestGame.gzip, budgets.largestPageChunkGzip);
 for (const game of gameCosts) if (game !== heaviestGame && game.gzip > budgets.largestPageChunkGzip) failures.push(`game ${game.name}: ${(game.gzip / KB).toFixed(1)} kB gzip`);
 
 // 3D games: the engine and shell together, then what each game adds to them.

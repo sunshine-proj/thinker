@@ -1,15 +1,12 @@
-import { ARCADE_GAMES, WORLD_LOOKS, type AgeRange, type ArcadeThemeId, type CardSpriteId, type CastId } from "./arcadeCatalog";
-import { PHYSICS_WORLDS } from "./gameCatalog";
+import { ARCADE_GAMES, type AgeRange, type ArcadeThemeId, type CardSpriteId, type CastId } from "./arcadeCatalog";
 import { PHYSICS_TOPICS } from "../topics";
 
 /**
- * What the Games hub (`/games`) and the "Play a game about this" strips list: the arcade
- * games first, then the Phase 9 playground games, which keep their own pages until they
- * move into the arcade shell (ROADMAP task 213).
+ * What the Games hub (`/games`) and the "Play a game about this" strips list.
  */
 export interface HubGame {
   readonly id: string;
-  readonly format: "arcade" | "playground";
+  readonly format: "arcade";
   readonly title: string;
   readonly tagline: string;
   readonly path: string;
@@ -28,40 +25,6 @@ export interface HubGame {
 
 export { WORLD_LOOKS } from "./arcadeCatalog";
 
-/**
- * The Phase 9 playground games (ids of their catalog entries). A test checks this list
- * against the playground game loaders.
- */
-export const PLAYGROUND_GAME_IDS: readonly string[] = Object.freeze([
-  "skate-park", "water-balloon-fight",
-]);
-
-/** Phase 9 games have three levels and were written for pupils aged about 8–12. */
-const PLAYGROUND_AGES: AgeRange = { min: 8, max: 12 };
-const PLAYGROUND_MINUTES = 5;
-
-function playgroundGames(): HubGame[] {
-  return PHYSICS_WORLDS.flatMap((world) =>
-    world.entries
-      .filter((entry) => PLAYGROUND_GAME_IDS.includes(entry.id) && !ARCADE_GAMES.some((game) => game.id === entry.id))
-      .map((entry): HubGame => {
-        const look = WORLD_LOOKS[world.id] ?? WORLD_LOOKS.mechanics!;
-        return {
-          id: entry.id,
-          format: "playground",
-          title: entry.title,
-          tagline: entry.summary,
-          path: entry.path,
-          worldId: world.id,
-          topics: entry.topics,
-          ages: PLAYGROUND_AGES,
-          minutes: PLAYGROUND_MINUTES,
-          ...look,
-        };
-      }),
-  );
-}
-
 export const HUB_GAMES: readonly HubGame[] = Object.freeze([
   ...ARCADE_GAMES.map((game): HubGame => ({
     id: game.id,
@@ -79,7 +42,6 @@ export const HUB_GAMES: readonly HubGame[] = Object.freeze([
     levelCount: game.levelCount,
     is3d: game.engine === "3d",
   })),
-  ...playgroundGames(),
 ]);
 
 /** Age bands offered as a filter; a game matches when its age range overlaps the band. */

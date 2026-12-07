@@ -149,9 +149,10 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "crash-test",
     title: "Crash-test engineer",
-    description: "Score at least 240 in Car Safety Engineer.",
-    requirement: { kind: "game-score", gameId: "car-safety-engineer", minimumScore: 240 },
-    path: "/worlds/everyday/car-safety-engineer",
+    description: "Pass the head-on collision test in Egg Crash Buddies (level 11).",
+    // A good score in Car Safety Engineer, which Egg Crash Buddies took in, still counts.
+    requirement: { kind: "game-level", gameId: "egg-crash-buddies", level: 11, before: { gameId: "car-safety-engineer", minimumScore: 240 } },
+    path: "/games/egg-crash-buddies",
   },
   {
     id: "deep-thinker",

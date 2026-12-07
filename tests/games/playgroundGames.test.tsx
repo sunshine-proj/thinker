@@ -1,20 +1,9 @@
-import { act, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
-import { PHYSICS_WORLDS, findCatalogEntry } from "../../src/data/games/gameCatalog";
-import { runLiveGame } from "../../src/game-engine/live/liveModel";
-import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
-import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
-import { PLAYGROUND_GAME_LOADERS } from "../../src/features/playground-games/loaders";
 import { jarFrequency } from "../../src/features/games3d/bottle-band/rules";
-import { COURSES, dropInSpeed, skatePark } from "../../src/features/playground-games/skatePark";
-import { STANDARD_GRAVITY } from "../../src/physics/core";
-import { range, sweepForWin } from "./liveSweep";
 import { wireCity } from "../../src/physics/electromagnetism";
 import { advanceProjectile, launchProjectile } from "../../src/physics/mechanics";
 import { calculateClosedPipeFrequency, calculateWaterDepthForFrequency } from "../../src/physics/waves";
 
-const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 
 describe("playground physics", () => {
   it("adds wind exactly: x = v t + ½ a t²", () => {
@@ -39,67 +28,5 @@ describe("playground physics", () => {
     expect(city.totalCurrentAmperes).toBeCloseTo(1.5, 12);
     expect(wireCity(24, 24, 5, 2).streets.map((street) => street.bulbs)).toEqual([2, 2, 1]);
     expect(() => wireCity(12, 24, 4, 0)).toThrow(RangeError);
-  });
-});
-
-describe("every playground level can be won, and the failures happen", () => {
-  it("Skate Park: heights from energy conservation land the jump, the spin and the loop", () => {
-    const heightFor = (speed: number) => {
-      let low = 0.5;
-      let high = 6;
-      for (let i = 0; i < 60; i += 1) {
-        const mid = (low + high) / 2;
-        if (dropInSpeed(mid) < speed) low = mid;
-        else high = mid;
-      }
-      return (low + high) / 2;
-    };
-    const jump = heightFor(Math.sqrt((4 * STANDARD_GRAVITY) / Math.sin(Math.PI / 3)));
-    won(runLiveGame(skatePark, 0, (t) => ({ values: { height: jump, kicker: 30 }, press: t === 0 ? ["go"] : [] }), 10));
-    const spin = heightFor(Math.sqrt(5.5 * STANDARD_GRAVITY));
-    won(runLiveGame(skatePark, 1, (t) => ({ values: { height: spin, kicker: 45 }, press: t === 0 ? ["go"] : [] }), 10));
-    const loop = heightFor(Math.sqrt(5.5 * STANDARD_GRAVITY * 1.5));
-    won(runLiveGame(skatePark, 2, (t) => ({ values: { height: loop }, press: t === 0 ? ["go"] : [] }), 10));
-    expect(runLiveGame(skatePark, 2, (t) => ({ values: { height: 2 }, press: t === 0 ? ["go"] : [] }), 10).verdict.message).toMatch(/Fell off/);
-    expect(runLiveGame(skatePark, 2, (t) => ({ values: { height: 6 }, press: t === 0 ? ["go"] : [] }), 10).verdict.message).toMatch(/Too fast/);
-    expect(runLiveGame(skatePark, 1, (t) => ({ values: { height: spin, kicker: 15 }, press: t === 0 ? ["go"] : [] }), 10).verdict.status).toBe("lost");
-    expect(COURSES).toHaveLength(10);
-    // Every other course can be won with some drop-in height and kicker angle.
-    COURSES.forEach((course, level) => {
-      if (level <= 2) return;
-      const grids: Record<string, number[]> = course.kind === "loop" ? { height: range(0.5, 6, 0.05) } : { height: range(0.5, 6, 0.1), kicker: range(15, 60, 3) };
-      expect(sweepForWin(skatePark, level, grids, "go", 10), course.title).not.toBeNull();
-    });
-  });
-});
-
-describe("playground catalog and pages", () => {
-  it("registers each game in its world with topics, and none needs a classic version", () => {
-    for (const game of PLAYGROUND_GAMES) {
-      const entry = findCatalogEntry(game.id);
-      expect(entry?.path).toBe(`/games/${game.id}`);
-      expect(entry?.topics.length).toBeGreaterThan(0);
-      expect(PHYSICS_WORLDS.find((world) => world.id === game.worldId)?.entries).toContain(entry);
-      expect(game.relatedGameId).toBeUndefined();
-      expect(game.levels.length).toBeGreaterThanOrEqual(10);
-    }
-  });
-
-  it("opens a moved playground game in the arcade shell", async () => {
-    await act(async () => {
-      render(<MemoryRouter><ArcadeGameRoute gameId="skate-park" /></MemoryRouter>);
-    });
-    expect(await screen.findByRole("heading", { name: "Skate Park" }, { timeout: 10_000 })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
-  });
-
-  it("shows not-found for an unknown playground game", () => {
-    render(<MemoryRouter><ArcadeGameRoute gameId="nope" /></MemoryRouter>);
-    expect(screen.queryByRole("button", { name: "Play" })).toBeNull();
-  });
-
-  it("has a lazy loader for every playground game, returning the registered definition", async () => {
-    expect(Object.keys(PLAYGROUND_GAME_LOADERS).sort()).toEqual(PLAYGROUND_GAMES.map((game) => game.id).sort());
-    for (const game of PLAYGROUND_GAMES) expect(await PLAYGROUND_GAME_LOADERS[game.id]!()).toBe(game);
   });
 });

@@ -3,6 +3,9 @@ import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { STANDARD_GRAVITY } from "../../../physics/core";
 import { SLED_ON_SNOW, calculateBicycleSpeed, calculateCriticalAngle, calculateDriveForce, calculateResistiveForce, calculateRunOutDistance, calculateSlopeAcceleration, calculateSpeedAtBottom, calculateWheelTorque } from "../../../physics/mechanics";
 
+import { CASE_TRIES, addSound, caseStars, caseVerdict, createCase, stepCase, type CaseState, type TuneCase } from "../../../game-engine/play3d/tuneCase";
+import { GEAR_CASES } from "./cases";
+
 /**
  * Bike Downhill Race (ROADMAP task 280): pedal, brake and change gear down a mountain road, braking before each bend.
  * Two snow slopes took over Sled Slope: where a sled starts to slip, and how long a slope stops it in a finish zone.
@@ -182,6 +185,8 @@ export function slopeSpot(angle: number, fromFoot: number) {
 
 // ---------- state ----------
 
+export const caseOf = (level: number): TuneCase | null => GEAR_CASES[level - LEVEL_COUNT] ?? null;
+
 export interface BikeState extends Ride {
   readonly level: number;
   readonly gear: number;
@@ -192,11 +197,14 @@ export interface BikeState extends Ride {
   readonly released: boolean;
   readonly dragging: boolean;
   readonly events: readonly { readonly id: number; readonly effect: SoundEffect }[];
+  /** Set on the gearing levels instead of the road or snow. */
+  readonly lab: CaseState | null;
 }
 
 export function createBike(level: number): BikeState {
   const snow = snowOf(level);
-  return { level, distance: 0, speed: 0, time: 0, crashed: false, gear: 3, pedalling: false, braking: false, setting: snow ? sledRange(snow.kind).start : 0, released: false, dragging: false, events: [] };
+  const found = caseOf(level);
+  return { level, distance: 0, speed: 0, time: 0, crashed: false, gear: 3, pedalling: false, braking: false, setting: snow ? sledRange(snow.kind).start : 0, released: false, dragging: false, events: [], lab: found && createCase(found) };
 }
 
 function addEvent(events: BikeState["events"], effect: SoundEffect): BikeState["events"] {
@@ -232,6 +240,11 @@ function stepSnow(state: BikeState, input: ArcadeInput, dt: number, kind: SnowSl
 }
 
 export function stepBike(state: BikeState, input: ArcadeInput, dt: number, level: number): BikeState {
+  const found = caseOf(level);
+  if (found) {
+    const { next, tested } = stepCase(found, state.lab!, input, dt, "release");
+    return { ...state, lab: next, events: tested ? addSound(state.events, next.judged!.ok ? "win" : "lose") : state.events };
+  }
   const snow = snowOf(level);
   if (snow) return stepSnow(state, input, dt, snow.kind);
   const hill = HILLS[level] as Hill;
@@ -251,6 +264,8 @@ export function stepBike(state: BikeState, input: ArcadeInput, dt: number, level
 }
 
 export function bikeVerdict(state: BikeState, level: number) {
+  const found = caseOf(level);
+  if (found) return caseVerdict(found, state.lab!);
   const snow = snowOf(level);
   if (snow) {
     if (!state.released) return { status: "playing" as const, message: snow.goal };
@@ -273,8 +288,8 @@ export const bikeDownhill: ArcadeRules<BikeState> = {
   host: "pip",
   theme: "day",
   music: "sunny",
-  howToPlay: "Hold the right half of the road to pedal (Up) and the left half to brake (Space). Left and Right change gear: low gears push hard, high gears go faster. On snow, drag the slope and press Release (Enter).",
-  levels: Array.from({ length: LEVEL_COUNT }, (_, level) => ({ id: `hill-${level + 1}`, title: titleOf(level).title, goal: titleOf(level).goal })),
+  howToPlay: "Hold the right half of the road to pedal (Up) and the left half to brake (Space). Left and Right change gear: low gears push hard, high gears go faster. On snow, drag the slope and press Release (Enter). In the last three levels, drag (or use the arrow keys) to set your answer, then Release to test it.",
+  levels: [...Array.from({ length: LEVEL_COUNT }, (_, level) => ({ id: `hill-${level + 1}`, title: titleOf(level).title, goal: titleOf(level).goal })), ...GEAR_CASES.map(({ id, title, goal }) => ({ id, title, goal }))],
   actions: [
     { id: "lower", label: "◀ Lower", keys: ["ArrowLeft", "a", "A"], touchButton: true },
     { id: "higher", label: "Higher ▶", keys: ["ArrowRight", "d", "D"], touchButton: true },
@@ -287,6 +302,7 @@ export const bikeDownhill: ArcadeRules<BikeState> = {
   step: stepBike,
   verdict: bikeVerdict,
   stars: (state, level) => {
+    if (state.lab) return caseStars(state.lab);
     const snow = snowOf(level);
     if (snow) {
       if (snow.kind === "slip") return state.setting <= calculateCriticalAngle(SLED_ON_SNOW) + 0.2 ? 3 : 2;
@@ -297,6 +313,7 @@ export const bikeDownhill: ArcadeRules<BikeState> = {
     return state.time <= hill.timeLimit * 0.8 ? 3 : state.time <= hill.timeLimit * 0.9 ? 2 : 1;
   },
   hud: (state, level) => {
+    if (state.lab) return { lives: CASE_TRIES - state.lab.shots, maxLives: CASE_TRIES };
     const snow = snowOf(level);
     if (snow) {
       const range = sledRange(snow.kind);
@@ -306,6 +323,8 @@ export const bikeDownhill: ArcadeRules<BikeState> = {
   },
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
+    const found = caseOf(level);
+    if (found) return `${found.goal} Set to: ${found.text(state.lab!.tune.values.value)}. ${CASE_TRIES - state.lab!.shots} tries left.`;
     const snow = snowOf(level);
     if (snow) return snow.kind === "slip" ? `A sled on a snow slope tilted ${state.setting.toFixed(1)} degrees. ${state.released ? judgeSled(snow.kind, state.setting).message : "Not released yet."}` : `A sled ${state.setting.toFixed(1)} metres up a ${RUNOUT_SLOPE} degree snow slope; the finish zone is ${ZONE} metres along the flat. ${state.released ? "Released." : "Not released yet."}`;
     const hill = HILLS[level] as Hill;
@@ -316,6 +335,8 @@ export const bikeDownhill: ArcadeRules<BikeState> = {
     idea: "Going round a bend needs a sideways force that only the friction of the tyres can give, and it grows with the square of the speed, so every bend has a top speed. Brakes work through friction too, so they need distance. On a slope, static friction holds a sled until the slope is steep enough, then the weaker kinetic friction acts as it slides.",
     formula: "Bend: v ≤ √(μgR).  Braking distance v² / (2μg).  Slip: tan θ = μ_s.  Sliding: a = g (sin θ − μ_k cos θ).",
     explain: (state, level) => {
+      const found = caseOf(level);
+      if (found) return found.explain(state.lab!.judged?.value ?? state.lab!.tune.values.value);
       const snow = snowOf(level);
       if (snow) {
         const run = runSled(snow.kind, state.setting);
@@ -332,6 +353,6 @@ export const bikeDownhill: ArcadeRules<BikeState> = {
         { label: "Time", value: `${state.time.toFixed(1)} s of ${hill.timeLimit} s` },
       ];
     },
-    assumptions: "An 80 kg rider and bike, rolling resistance 0.008, a drag area of 0.5 m², brakes giving a friction of μ_brake·m·g, bends taken at a steady radius with tyre grip μ, 250 W of pedalling at 90 rpm with 40 N·m on the pedals. The road is drawn as a side view with heights stretched. Sleds use dry friction with constant coefficients, no air, and lose no speed at the foot of the slope; long glides play at three times real speed.",
+    assumptions: "An 80 kg rider and bike, rolling resistance 0.008, a drag area of 0.5 m², brakes giving a friction of μ_brake·m·g, bends taken at a steady radius with tyre grip μ, 250 W of pedalling at 90 rpm with 40 N·m on the pedals. The road is drawn as a side view with heights stretched. Sleds use dry friction with constant coefficients, no air, and lose no speed at the foot of the slope; long glides play at three times real speed. The gearing levels assume steady speed in still air, a 97 % efficient drivetrain, and a rolling resistance of 0.005 uphill and 0.004 on the flat.",
   },
 };

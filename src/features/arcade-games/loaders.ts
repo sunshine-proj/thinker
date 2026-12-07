@@ -1,13 +1,8 @@
 import type { ArcadeGameDefinition } from "../../game-engine/arcade/arcadeTypes";
-import { LIVE_ARCADE_LOADERS } from "./liveArcade";
 
 /**
- * One loader per Games arcade game, so opening a game downloads only its own code. A test
- * checks that this list matches `ARCADE_GAMES` in the catalog.
+ * Loaders for 2D arcade games. Every one has been rebuilt in 3D (`src/features/games3d/loaders.ts`), so none are left;
+ * the 2D shell itself is removed by ROADMAP task 320.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export const ARCADE_GAME_LOADERS: Readonly<Record<string, () => Promise<ArcadeGameDefinition<any>>>> = Object.freeze({
-  "egg-crash-buddies": () => import("./eggCrashBuddies").then((module) => module.eggCrashBuddies),
-  "sensor-spy-robot": () => import("./sensorSpyRobot").then((module) => module.sensorSpyRobot),
-  ...LIVE_ARCADE_LOADERS,
-});
+export const ARCADE_GAME_LOADERS: Readonly<Record<string, () => Promise<ArcadeGameDefinition<any>>>> = Object.freeze({});

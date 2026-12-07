@@ -24,6 +24,7 @@ const generic: readonly StickerDefinition[] = [
 const page = (id: string, title: string, theme: ArcadeThemeId, sprite: CardSpriteId, levelCount = 10, stickers = generic): RetiredStickerPage => ({ id, title, theme, sprite, levelCount, stickers });
 
 export const RETIRED_STICKER_PAGES: readonly RetiredStickerPage[] = [
+  page("basketball-challenge-arcade", "Basketball Challenge", "day", "ball"),
   page("moon-landing-arcade", "Moon Landing", "space", "rocket"),
   page("atom-builder-arcade", "Atom Builder", "space", "atom"),
   page("rocket-delivery", "Rocket Delivery", "space", "rocket"),

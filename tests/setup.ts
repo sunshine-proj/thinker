@@ -19,7 +19,6 @@ vi.mock("../src/game-engine/arcade/arcadeModel", async (importOriginal) => {
   const file = process.env.ARCADE_AUDIT;
   if (!file) return original;
   const { appendFileSync } = await import("node:fs");
-  const { isLiveArcadeGame } = await import("../src/data/games/arcadeCatalog");
   const runArcadeLevel: typeof original.runArcadeLevel = (definition, level, plan, maximumSimulatedSeconds, guess) => {
     let pointer = false;
     const result = original.runArcadeLevel(
@@ -34,7 +33,7 @@ vi.mock("../src/game-engine/arcade/arcadeModel", async (importOriginal) => {
       maximumSimulatedSeconds,
       guess,
     );
-    appendFileSync(file, `${JSON.stringify({ game: definition.id, adapted: isLiveArcadeGame(definition.id), levels: definition.levels.length, level, status: result.verdict.status, pointer })}\n`);
+    appendFileSync(file, `${JSON.stringify({ game: definition.id, levels: definition.levels.length, level, status: result.verdict.status, pointer })}\n`);
     return result;
   };
   return { ...original, runArcadeLevel };
@@ -59,7 +58,7 @@ vi.mock("../src/game-engine/play3d/model", async (importOriginal) => {
       maximumSimulatedSeconds,
       guess,
     );
-    appendFileSync(file, `${JSON.stringify({ game: definition.id, adapted: false, levels: definition.levels.length, level, status: result.verdict.status, pointer })}\n`);
+    appendFileSync(file, `${JSON.stringify({ game: definition.id, levels: definition.levels.length, level, status: result.verdict.status, pointer })}\n`);
     return result;
   };
   return { ...original, runGame3DLevel };

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ARCADE_GAMES, isLiveArcadeGame } from "../../src/data/games/arcadeCatalog";
+import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
 import { runArcadeLevel, type ArcadePlanStep } from "../../src/game-engine/arcade/arcadeModel";
 import { POINTER_DOWN, POINTER_UP, type ArcadeGameDefinition, type ArcadeRules } from "../../src/game-engine/arcade/arcadeTypes";
 import { NUCLEAR_REACTIONS, calculateQValueMeV, type NuclearReaction, type Particle } from "../../src/physics/nuclear";
@@ -27,7 +27,7 @@ const tap = (x: number, y: number) => ({ ...idle, pointer: { x, y, down: true },
 
 describe("arcade catalog for the nuclear games", () => {
   it("lists the seven nuclear games with the right level counts", () => {
-    const entries = ARCADE_GAMES.filter((game) => game.worldId === "nuclear" && !isLiveArcadeGame(game.id));
+    const entries = ARCADE_GAMES.filter((game) => game.worldId === "nuclear");
     expect(entries.map((game) => game.id).sort()).toEqual(["chain-reaction-pinball", "fossil-detective", "isotope-puzzle", "mass-magic-market", "radiation-goalie", "reactor-operator", "star-furnace"]);
     for (const definition of [chainReactionPinball, radiationGoalie, massMagicMarket] as const) {
       expect(entries.find((game) => game.id === definition.id)?.levelCount, definition.id).toBe(definition.levels.length);

@@ -19,7 +19,7 @@ export function GameCard({ game, progress, offline, size = "normal" }: { readonl
       <GameCardArt host={game.host} sprite={game.sprite} theme={game.theme} />
       <span className="game-card__body">
         <span className="game-card__meta">
-          {game.is3d ? "3D GAME" : game.format === "arcade" ? "ARCADE" : "PLAYGROUND"} · {worldTitle(game.worldId).toUpperCase()}
+          {game.is3d ? "3D GAME" : "ARCADE"} · {worldTitle(game.worldId).toUpperCase()}
         </span>
         <strong className="game-card__title">{game.title}</strong>
         {size !== "small" && <span className="game-card__tagline">{game.tagline}</span>}

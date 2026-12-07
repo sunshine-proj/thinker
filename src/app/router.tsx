@@ -12,13 +12,6 @@ const ProfilePage = lazy(() => import("../features/profile/ProfilePage").then((m
 const ElectronTrajectoryLabPage = lazy(() => import("../features/experiments/ElectronTrajectoryLabPage").then((module) => ({ default: module.ElectronTrajectoryLabPage })));
 const AchievementsPage = lazy(() => import("../features/achievements/AchievementsPage").then((module) => ({ default: module.AchievementsPage })));
 const ChallengesPage = lazy(() => import("../features/challenges/ChallengesPage").then((module) => ({ default: module.ChallengesPage })));
-const BicyclePhysicsPage = lazy(() => import("../features/games/bicycle-physics/BicyclePhysicsPage").then((module) => ({ default: module.BicyclePhysicsPage })));
-const BasketballChallengePage = lazy(() => import("../features/games/basketball-challenge/BasketballChallengePage").then((module) => ({ default: module.BasketballChallengePage })));
-const TennisPhysicsPage = lazy(() => import("../features/games/tennis-physics/TennisPhysicsPage").then((module) => ({ default: module.TennisPhysicsPage })));
-const CarSafetyEngineerPage = lazy(() => import("../features/games/car-safety-engineer/CarSafetyEngineerPage").then((module) => ({ default: module.CarSafetyEngineerPage })));
-const SmartphoneDetectivePage = lazy(() => import("../features/games/smartphone-detective/SmartphoneDetectivePage").then((module) => ({ default: module.SmartphoneDetectivePage })));
-const AmusementParkPhysicsPage = lazy(() => import("../features/games/amusement-park-physics/AmusementParkPhysicsPage").then((module) => ({ default: module.AmusementParkPhysicsPage })));
-const LiveGameRoute = lazy(() => import("../features/live-games/LiveGameRoute").then((module) => ({ default: module.LiveGameRoute })));
 const ThoughtExperimentsPage = lazy(() => import("../features/thought-experiments/ThoughtExperimentsPage").then((module) => ({ default: module.ThoughtExperimentsPage })));
 const ThoughtExperimentRoute = lazy(() => import("../features/thought-experiments/ThoughtExperimentRoute").then((module) => ({ default: module.ThoughtExperimentRoute })));
 const GamesHubPage = lazy(() => import("../features/arcade/GamesHubPage").then((module) => ({ default: module.GamesHubPage })));
@@ -50,33 +43,8 @@ export const router = createBrowserRouter([
       { path: "games", element: <GamesHubPage /> },
       { path: "games/:gameId", element: <ArcadeGameRoute /> },
       { path: "worlds", element: <PhysicsWorldsPage /> },
-      {
-        path: "worlds/everyday/bicycle-physics",
-        element: <BicyclePhysicsPage />,
-      },
-      {
-        path: "worlds/everyday/basketball-challenge",
-        element: <BasketballChallengePage />,
-      },
-      {
-        path: "worlds/everyday/tennis-physics",
-        element: <TennisPhysicsPage />,
-      },
-      {
-        path: "worlds/everyday/car-safety-engineer",
-        element: <CarSafetyEngineerPage />,
-      },
-      {
-        path: "worlds/everyday/smartphone-detective",
-        element: <SmartphoneDetectivePage />,
-      },
-      {
-        path: "worlds/everyday/amusement-park-physics",
-        element: <AmusementParkPhysicsPage />,
-      },
       // Games merged into another game or turned into experiments (ROADMAP tasks 278, 279): old links lead on.
       ...retiredWorldLinks().map(([path, to]) => ({ path, element: <Navigate replace to={to} /> })),
-      { path: "worlds/:worldId/:gameId/live", element: <LiveGameRoute /> },
       // Phase 9 playground games moved into the arcade (ROADMAP task 213); old links forward to /games/<id>.
       { path: "worlds/:worldId/:gameId", element: <MovedGame /> },
       {

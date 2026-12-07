@@ -22,9 +22,11 @@ Plant) and 4 "Merge" entries (Quantum Puzzle, Wave or Particle?, Particle Detect
 Fluid Mechanics (308–311, 2026-12-07) applied 8 "Rebuild" entries
 (Pirate Cargo Ship, Submarine Explorer, Paper Plane Contest, Splash Fountain Park, Kite Festival, Potion Racers,
 Flight Simulator and Pipe Puzzle) and 5 "Merge" entries (Floating Challenge, Water Pressure, Honey Drop Race and both
-Ship Designer entries). Not yet applied: 5 "Merge" and 6 "Rebuild"
-entries. The tables below record the plan and the original links; applied ids are listed in
-`src/game-engine/progression/mergedGames.ts`; the rest of the migration table is ready in `pendingMigrations.ts`.
+Ship Designer entries). Everyday Life (316–319, 2026-12-07) applied the last 6 "Rebuild" entries
+(Tennis Physics, Basketball Challenge, Skate Park, Water Balloon Fight, Egg Crash Buddies and Sensor Spy Robot) and 5
+"Merge" entries (Amusement Park Physics, Smartphone Detective, Car Safety Engineer, Bicycle Physics and the arcade
+Basketball Challenge), so every entry is now applied. The tables below record the plan and the original links; applied ids are listed in
+`src/game-engine/progression/mergedGames.ts`; `pendingMigrations.ts` is now empty.
 
 Outcomes follow PRD §5.8: **Rebuild** (its own 3D game), **Merge** (its mechanic and levels move into the target
 game), **Convert** (becomes an Experiment Lab experiment, keeping numeric input) and **Retire**. **No game is proposed

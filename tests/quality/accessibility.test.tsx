@@ -6,7 +6,6 @@ import { router } from "../../src/app/router";
 import { ARCADE_GAMES } from "../../src/data/games/arcadeCatalog";
 import { PHYSICS_WORLDS } from "../../src/data/games/gameCatalog";
 import { PHYSICS_TOPICS } from "../../src/data/topics";
-import { LIVE_GAMES } from "../../src/features/live-games";
 import { THOUGHT_EXPERIMENTS } from "../../src/features/thought-experiments/thoughtExperiments";
 
 const ROUTES = [
@@ -16,7 +15,6 @@ const ROUTES = [
   ...PHYSICS_WORLDS.flatMap((world) => world.entries.map((entry) => entry.path)),
   ...THOUGHT_EXPERIMENTS.map((experiment) => `/thought-experiments/${experiment.id}`),
   "/knowledge",
-  ...LIVE_GAMES.map((game) => `/worlds/${game.worldId}/${game.relatedGameId}/live`),
   ...PHYSICS_TOPICS.map((topic) => `/knowledge/${topic.id}`),
   "/games",
   ...ARCADE_GAMES.map((game) => game.path),

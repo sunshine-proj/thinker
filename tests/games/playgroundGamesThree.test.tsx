@@ -1,23 +1,12 @@
-import { act, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 
 const SUN_MU = 1000;
 const EARTH_ORBIT = 10;
-import { findCatalogEntry } from "../../src/data/games/gameCatalog";
-import { runLiveGame } from "../../src/game-engine/live/liveModel";
-import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
-import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
-import { GARDENS, simulateThrow, waterBalloonFight, type WaterState } from "../../src/features/playground-games/waterBalloonFight";
 import { CLASSICAL_KELVIN, fusionRate } from "../../src/features/games3d/star-furnace/furnace";
 import { calculateStarEnergy, planetPosition, stepProbe } from "../../src/physics/astronomy";
 import { calculateCoulombBarrierMeV, calculateGamowEnergyKeV, calculateGamowPeakKeV, calculateTunnellingRateFactor, classifyLightNucleus, elementSymbol } from "../../src/physics/nuclear";
 
 /** Every arcade level of a game (ROADMAP task 213: ten per game). */
-const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
-const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
-const lost = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("lost");
-const NEW_GAMES = ["water-balloon-fight"];
 
 describe("Phase 9 physics, part three", () => {
   it("gravity assist: energy is conserved around the star alone, and a flyby can raise it", () => {
@@ -55,57 +44,5 @@ describe("Phase 9 physics, part three", () => {
     expect(classifyLightNucleus(2, 3)).toBe("falls-apart");
     expect(elementSymbol(10)).toBe("Ne");
     expect(() => classifyLightNucleus(13, 13)).toThrow(RangeError);
-  });
-});
-
-/** A throw that lands on each bucket: for each angle, bisect on speed. */
-function throwFor(level: number, target: number): { angle: number; speed: number } {
-  for (const angle of [45, 50, 55, 60, 65, 70, 40, 35]) {
-    let low = 2;
-    let high = 14;
-    for (let i = 0; i < 50; i += 1) {
-      const middle = (low + high) / 2;
-      const landing = simulateThrow(level, middle, angle);
-      if (landing.kind === "fence" || landing.x < target) low = middle;
-      else high = middle;
-    }
-    const landing = simulateThrow(level, high, angle);
-    if (landing.kind === "ground" && Math.abs(landing.x - target) < 0.3) return { angle, speed: high };
-  }
-  throw new Error(`no throw for ${target}`);
-}
-
-describe("every level of the last playground games can be won, and failures happen", () => {
-  it("Water Balloon Fight: a solved throw splashes each bucket; a flat throw hits the fence", () => {
-    for (const level of ALL_LEVELS) {
-      const throws = GARDENS[level]!.targets.map((target) => throwFor(level, target));
-      won(runLiveGame(waterBalloonFight, level, (_t, s: WaterState) => {
-        const next = s.splashed.findIndex((done) => !done);
-        return { values: throws[Math.max(0, next)]!, press: s.balloon ? [] : ["throw"] };
-      }, 30));
-    }
-    expect(simulateThrow(1, 10, 15).kind).toBe("fence");
-    lost(runLiveGame(waterBalloonFight, 1, (_t, s: WaterState) => ({ values: { angle: 15, speed: 10 }, press: s.balloon ? [] : ["throw"] }), 30));
-  });
-});
-
-describe("the last playground games are wired in", () => {
-  it("each has a catalog entry in its world and three levels", () => {
-    for (const id of NEW_GAMES) {
-      const game = PLAYGROUND_GAMES.find((entry) => entry.id === id);
-      expect(game, id).toBeDefined();
-      expect(findCatalogEntry(id)?.path).toBe(`/games/${id}`);
-      expect(game!.levels.length).toBeGreaterThanOrEqual(10);
-    }
-    // Rebuilt 3D games leave the playground (ROADMAP tasks 254, 280–307).
-    expect(PLAYGROUND_GAMES).toHaveLength(2);
-  });
-
-  it("renders a game page", async () => {
-    await act(async () => {
-      render(<MemoryRouter><ArcadeGameRoute gameId="water-balloon-fight" /></MemoryRouter>);
-    });
-    expect(await screen.findByRole("heading", { name: "Water Balloon Fight" }, { timeout: 10_000 })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
   });
 });

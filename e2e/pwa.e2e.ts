@@ -29,8 +29,8 @@ test.describe("offline", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.goto("/worlds");
     await expect(page.getByRole("heading", { level: 1, name: "Physics Worlds" })).toBeVisible();
-    await page.goto("/worlds/everyday/bicycle-physics");
-    await expect(page.getByRole("heading", { level: 1, name: "Bicycle Physics" })).toBeVisible();
+    await page.goto("/games/tennis-physics");
+    await expect(page.getByRole("heading", { level: 1, name: "Tennis Physics" })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: /offline/i })).toBeVisible();
     await page.goto("/knowledge/ohms-law");
     await expect(page.getByRole("heading", { level: 1, name: "Ohm's law" })).toBeVisible();
@@ -39,13 +39,18 @@ test.describe("offline", () => {
 });
 
 test.describe("progress", () => {
-  test("offers to resume an unfinished game after a reload", async ({ page }) => {
-    await page.goto("/worlds/everyday/bicycle-physics");
-    await page.getByRole("button", { name: "Start game" }).click();
-    await page.getByRole("slider", { name: "Rear sprocket teeth" }).fill("20");
+  test("keeps a won level across a reload", async ({ page }) => {
+    await page.goto("/games/egg-crash-buddies");
+    await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Go without a guess" }).click();
+    // The first test is won with a seatbelt (key 2); Space crashes the car.
+    await page.keyboard.press("2");
+    await page.keyboard.press("Space");
+    await expect(page.getByRole("heading", { level: 2, name: "Level complete!" })).toBeVisible({ timeout: 15_000 });
     await page.waitForTimeout(700);
     await page.reload();
-    await expect(page.getByRole("button", { name: "Resume saved game" })).toBeVisible();
+    await page.getByRole("button", { name: "Level map" }).click();
+    await expect(page.getByRole("button", { name: /^Level 2:/ })).toBeEnabled();
   });
 
   test("keeps a thought-experiment prediction across reloads", async ({ page }) => {
@@ -58,13 +63,14 @@ test.describe("progress", () => {
   });
 });
 
-test.describe("live game on a phone-sized screen", () => {
-  test("plays Basketball Challenge Live with touch controls and no sideways scrolling", async ({ page }) => {
+test.describe("a game on a phone-sized screen", () => {
+  test("opens Basketball Challenge in 3D with its shoot button and no sideways scrolling", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/worlds/everyday/basketball-challenge/live");
-    await expect(page.getByRole("heading", { level: 1, name: "Basketball Challenge Live" })).toBeVisible();
-    await expect(page.locator("canvas.live-game__canvas")).toBeVisible();
-    await page.getByRole("button", { name: "Start", exact: true }).click();
-    await page.getByRole("slider", { name: "Release angle" }).fill("52");
+    await expect(page.getByRole("heading", { level: 1, name: "Basketball Challenge" })).toBeVisible();
+    await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Go!" }).click();
+    await expect(page.getByRole("button", { name: "Shoot!" })).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });

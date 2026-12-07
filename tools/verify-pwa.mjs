@@ -36,17 +36,9 @@ if (existsSync(join(dist, "sw.js"))) {
   for (const asset of assets) {
     check(precached.has(`assets/${asset}`), `assets/${asset} is not precached`);
   }
-  // ROADMAP task 217: the Games hub, both game shells and every game's own chunk work offline.
+  // ROADMAP task 217: the Games hub and the game route work offline.
   const source = new URL("../src/features/", import.meta.url).pathname;
-  const helpers = new Set(["loaders", "liveArcade", "index", "scenery", "drawing"]);
-  const games = [
-    ...readdirSync(join(source, "arcade-games")),
-    ...readdirSync(join(source, "playground-games")),
-    ...readdirSync(join(source, "live-games")).filter((name) => /Live\.ts$/.test(name)),
-  ]
-    .map((name) => name.replace(/\.tsx?$/, ""))
-    .filter((name) => !helpers.has(name) && name !== "ArcadeGameRoute");
-  for (const name of ["GamesHubPage", "ArcadeGameRoute", "LiveGameRoute", ...games]) {
+  for (const name of ["GamesHubPage", "ArcadeGameRoute"]) {
     const chunk = assets.find((asset) => asset.startsWith(`${name}-`) && asset.endsWith(".js"));
     check(chunk && precached.has(`assets/${chunk}`), `${name} has no precached chunk`);
   }
@@ -61,8 +53,8 @@ if (existsSync(join(dist, "sw.js"))) {
   const flagshipFolder = join(dist, "game-assets", "mini-golf");
   if (existsSync(flagshipFolder)) for (const file of readdirSync(flagshipFolder)) check(precached.has(`game-assets/mini-golf/${file}`), `the flagship file ${file} is not precached`);
   // A guard against the search finding nothing; merging games lowers the real number.
-  check(games.length + games3d.length >= 65, `expected at least 65 games, found ${games.length + games3d.length}`);
-  console.log(`Precached: ${precached.size} files, including the Games hub, the arcade and live-game shells ${games.length} games and ${games3d.length} 3D game(s) with their engine.`);
+  check(games3d.length >= 65, `expected at least 65 games, found ${games3d.length}`);
+  console.log(`Precached: ${precached.size} files, including the Games hub, the game route and ${games3d.length} 3D games with their engine.`);
 }
 
 const html = existsSync(join(dist, "index.html")) ? readFileSync(join(dist, "index.html"), "utf8") : "";

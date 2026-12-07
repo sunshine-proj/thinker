@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { BicyclePhysicsPage } from "../../src/features/games/bicycle-physics/BicyclePhysicsPage";
+import { BicyclePhysicsPage } from "../fixtures/BicyclePhysicsPage";
 import { useProgressStore } from "../../src/store/progressStore";
 
 /** Lets the page finish checking for a saved game before the learner interacts. */
