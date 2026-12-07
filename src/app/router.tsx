@@ -12,18 +12,12 @@ const ProfilePage = lazy(() => import("../features/profile/ProfilePage").then((m
 const ElectronTrajectoryLabPage = lazy(() => import("../features/experiments/ElectronTrajectoryLabPage").then((module) => ({ default: module.ElectronTrajectoryLabPage })));
 const AchievementsPage = lazy(() => import("../features/achievements/AchievementsPage").then((module) => ({ default: module.AchievementsPage })));
 const ChallengesPage = lazy(() => import("../features/challenges/ChallengesPage").then((module) => ({ default: module.ChallengesPage })));
-const NuclearPuzzlePage = lazy(() => import("../features/games/nuclear-puzzle/NuclearPuzzlePage").then((module) => ({ default: module.NuclearPuzzlePage })));
-const HalfLifeChallengePage = lazy(() => import("../features/games/half-life-challenge/HalfLifeChallengePage").then((module) => ({ default: module.HalfLifeChallengePage })));
-const FusionSimulatorPage = lazy(() => import("../features/games/fusion-simulator/FusionSimulatorPage").then((module) => ({ default: module.FusionSimulatorPage })));
-const EnergyDetectivePage = lazy(() => import("../features/games/energy-detective/EnergyDetectivePage").then((module) => ({ default: module.EnergyDetectivePage })));
-const IsotopeExplorerPage = lazy(() => import("../features/games/isotope-explorer/IsotopeExplorerPage").then((module) => ({ default: module.IsotopeExplorerPage })));
 const BicyclePhysicsPage = lazy(() => import("../features/games/bicycle-physics/BicyclePhysicsPage").then((module) => ({ default: module.BicyclePhysicsPage })));
 const BasketballChallengePage = lazy(() => import("../features/games/basketball-challenge/BasketballChallengePage").then((module) => ({ default: module.BasketballChallengePage })));
 const TennisPhysicsPage = lazy(() => import("../features/games/tennis-physics/TennisPhysicsPage").then((module) => ({ default: module.TennisPhysicsPage })));
 const CarSafetyEngineerPage = lazy(() => import("../features/games/car-safety-engineer/CarSafetyEngineerPage").then((module) => ({ default: module.CarSafetyEngineerPage })));
 const SmartphoneDetectivePage = lazy(() => import("../features/games/smartphone-detective/SmartphoneDetectivePage").then((module) => ({ default: module.SmartphoneDetectivePage })));
 const AmusementParkPhysicsPage = lazy(() => import("../features/games/amusement-park-physics/AmusementParkPhysicsPage").then((module) => ({ default: module.AmusementParkPhysicsPage })));
-const ReactorOperatorPage = lazy(() => import("../features/games/reactor-operator/ReactorOperatorPage").then((module) => ({ default: module.ReactorOperatorPage })));
 const LiveGameRoute = lazy(() => import("../features/live-games/LiveGameRoute").then((module) => ({ default: module.LiveGameRoute })));
 const ThoughtExperimentsPage = lazy(() => import("../features/thought-experiments/ThoughtExperimentsPage").then((module) => ({ default: module.ThoughtExperimentsPage })));
 const ThoughtExperimentRoute = lazy(() => import("../features/thought-experiments/ThoughtExperimentRoute").then((module) => ({ default: module.ThoughtExperimentRoute })));
@@ -57,26 +51,6 @@ export const router = createBrowserRouter([
       { path: "games/:gameId", element: <ArcadeGameRoute /> },
       { path: "worlds", element: <PhysicsWorldsPage /> },
       {
-        path: "worlds/nuclear/nuclear-puzzle",
-        element: <NuclearPuzzlePage />,
-      },
-      {
-        path: "worlds/nuclear/half-life-challenge",
-        element: <HalfLifeChallengePage />,
-      },
-      {
-        path: "worlds/nuclear/fusion-simulator",
-        element: <FusionSimulatorPage />,
-      },
-      {
-        path: "worlds/nuclear/energy-detective",
-        element: <EnergyDetectivePage />,
-      },
-      {
-        path: "worlds/nuclear/isotope-explorer",
-        element: <IsotopeExplorerPage />,
-      },
-      {
         path: "worlds/everyday/bicycle-physics",
         element: <BicyclePhysicsPage />,
       },
@@ -99,10 +73,6 @@ export const router = createBrowserRouter([
       {
         path: "worlds/everyday/amusement-park-physics",
         element: <AmusementParkPhysicsPage />,
-      },
-      {
-        path: "worlds/nuclear/reactor-operator",
-        element: <ReactorOperatorPage />,
       },
       // Games merged into another game or turned into experiments (ROADMAP tasks 278, 279): old links lead on.
       ...retiredWorldLinks().map(([path, to]) => ({ path, element: <Navigate replace to={to} /> })),

@@ -29,8 +29,8 @@ test.describe("offline", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.goto("/worlds");
     await expect(page.getByRole("heading", { level: 1, name: "Physics Worlds" })).toBeVisible();
-    await page.goto("/worlds/nuclear/half-life-challenge");
-    await expect(page.getByRole("heading", { level: 1, name: "Half-Life Challenge" })).toBeVisible();
+    await page.goto("/worlds/everyday/bicycle-physics");
+    await expect(page.getByRole("heading", { level: 1, name: "Bicycle Physics" })).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: /offline/i })).toBeVisible();
     await page.goto("/knowledge/ohms-law");
     await expect(page.getByRole("heading", { level: 1, name: "Ohm's law" })).toBeVisible();
@@ -40,9 +40,9 @@ test.describe("offline", () => {
 
 test.describe("progress", () => {
   test("offers to resume an unfinished game after a reload", async ({ page }) => {
-    await page.goto("/worlds/nuclear/half-life-challenge");
+    await page.goto("/worlds/everyday/bicycle-physics");
     await page.getByRole("button", { name: "Start game" }).click();
-    await page.getByRole("slider", { name: "Time of maximum" }).fill("30");
+    await page.getByRole("slider", { name: "Rear sprocket teeth" }).fill("20");
     await page.waitForTimeout(700);
     await page.reload();
     await expect(page.getByRole("button", { name: "Resume saved game" })).toBeVisible();
@@ -59,12 +59,12 @@ test.describe("progress", () => {
 });
 
 test.describe("live game on a phone-sized screen", () => {
-  test("plays Reactor Operator Live with touch controls and no sideways scrolling", async ({ page }) => {
-    await page.goto("/worlds/nuclear/reactor-operator/live");
-    await expect(page.getByRole("heading", { level: 1, name: "Reactor Operator Live" })).toBeVisible();
+  test("plays Basketball Challenge Live with touch controls and no sideways scrolling", async ({ page }) => {
+    await page.goto("/worlds/everyday/basketball-challenge/live");
+    await expect(page.getByRole("heading", { level: 1, name: "Basketball Challenge Live" })).toBeVisible();
     await expect(page.locator("canvas.live-game__canvas")).toBeVisible();
     await page.getByRole("button", { name: "Start", exact: true }).click();
-    await page.getByRole("slider", { name: "Control rod insertion" }).fill("34");
+    await page.getByRole("slider", { name: "Release angle" }).fill("52");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });

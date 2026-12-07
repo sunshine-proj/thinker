@@ -1,3 +1,4 @@
+import { HYDROGEN_ATOM_MASS_U, NEUTRON_MASS_U } from "../../src/physics/nuclear/nuclides";
 import { describe, expect, it } from "vitest";
 import {
   MEAN_PROMPT_NEUTRONS,
@@ -186,5 +187,11 @@ describe("fission chain reaction", () => {
     expect(measure([])).toBeGreaterThan(1);
     expect(measure([{ x0: 140, y0: 0, x1: 160, y1: 300 }, { x0: 240, y0: 0, x1: 260, y1: 300 }])).toBeLessThan(1);
     expect(() => calculateMultiplicationFactor(3, 0)).toThrow(RangeError);
+  });
+});
+
+describe("particle masses", () => {
+  it("a neutron outweighs a hydrogen atom by 0.782 MeV, so a free neutron can decay", () => {
+    expect((NEUTRON_MASS_U - HYDROGEN_ATOM_MASS_U) * 931.494).toBeCloseTo(0.782, 2);
   });
 });

@@ -22,7 +22,7 @@ Plant) and 4 "Merge" entries (Quantum Puzzle, Wave or Particle?, Particle Detect
 Fluid Mechanics (308–311, 2026-12-07) applied 8 "Rebuild" entries
 (Pirate Cargo Ship, Submarine Explorer, Paper Plane Contest, Splash Fountain Park, Kite Festival, Potion Racers,
 Flight Simulator and Pipe Puzzle) and 5 "Merge" entries (Floating Challenge, Water Pressure, Honey Drop Race and both
-Ship Designer entries). Not yet applied: 11 "Merge" and 11 "Rebuild"
+Ship Designer entries). Not yet applied: 5 "Merge" and 6 "Rebuild"
 entries. The tables below record the plan and the original links; applied ids are listed in
 `src/game-engine/progression/mergedGames.ts`; the rest of the migration table is ready in `pendingMigrations.ts`.
 

@@ -25,6 +25,7 @@ export interface Migrations {
 
 export const MIGRATIONS: Migrations = Object.freeze({ renamed: REPLACED_GAMES, merged: MERGED_GAMES, converted: CONVERTED_GAMES, rebuilt: {
   "circuit-builder": { world: "electromagnetism" },
+  "reactor-operator": { world: "nuclear", live: true as const },
   "doppler-chase": { world: "waves" },
   "electric-detective": { world: "electromagnetism" },
   "rolling-race": { world: "mechanics" },

@@ -81,4 +81,9 @@ export const GAMES_3D: Readonly<Record<string, Game3DInfo>> = Object.freeze({
   "chain-reaction-pinball": { flagship: false, assets: [] },
   "pendulum-wave-show": { flagship: false, assets: [] },
   "aurora-guardians": { flagship: false, assets: [] },
+  "radiation-goalie": { flagship: false, assets: [] },
+  "isotope-puzzle": { flagship: false, assets: [] },
+  "fossil-detective": { flagship: false, assets: [] },
+  "star-furnace": { flagship: false, assets: [] },
+  "reactor-operator": { flagship: false, assets: [] },
 });

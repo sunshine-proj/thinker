@@ -1,13 +1,10 @@
-import { drawBackdrop, drawLabel, drawParticles, drawWrappedLabel } from "../../game-engine/arcade/art/backdrop";
-import { createRandom, emitParticles, stepParticles, type Particle } from "../../game-engine/arcade/art/motion";
-import { drawArt } from "../../game-engine/arcade/art/shapes";
-import { POINTER_DOWN, POINTER_UP, STAGE_HEIGHT, STAGE_WIDTH, type ArcadeGameDefinition, type ArcadeInput } from "../../game-engine/arcade/arcadeTypes";
-import { characterPicture } from "../../game-engine/arcade/cast";
-import type { SoundEffect } from "../../services/audio/arcadeAudio";
-import { SHIELD_MATERIALS, calculateAlphaRangeInAir, calculateBetaRange, calculateHalfValueLayer, calculateRemainingFraction, calculateStackTransmission, nextRandom, type Ray, type ShieldMaterialId } from "../../physics/nuclear";
+import { createRandom, emitParticles, stepParticles, type Particle } from "../../../game-engine/arcade/art/motion";
+import { POINTER_DOWN, POINTER_UP, type ArcadeInput, type ArcadeRules } from "../../../game-engine/arcade/arcadeTypes";
+import type { SoundEffect } from "../../../services/audio/arcadeAudio";
+import { SHIELD_MATERIALS, calculateAlphaRangeInAir, calculateBetaRange, calculateHalfValueLayer, calculateRemainingFraction, calculateStackTransmission, nextRandom, type Ray, type ShieldMaterialId } from "../../../physics/nuclear";
 
 /**
- * Radiation Goalie (ROADMAP task 207). Radioactive sources fire alpha, beta and gamma rays down the lanes at the
+ * Radiation Goalie (ROADMAP task 314). Radioactive sources fire alpha, beta and gamma rays down the lanes at the
  * greenhouse. Drag paper, aluminium and lead shields into the lanes. A sheet of paper stops alphas, a few
  * millimetres of aluminium stop betas, and lead only thins out gammas: each centimetre lets a fraction through
  * (src/physics/nuclear/shielding.ts). Alphas also run out of energy after a few centimetres of air. The sources
@@ -73,6 +70,8 @@ export const GREENHOUSES: readonly Greenhouse[] = Object.freeze([
   { id: "cobalt-storm", title: "Cobalt storm", goal: "Cobalt-60 gammas are extra strong. Pile up the lead!", lanes: [{ source: "cobalt", distance: 40, rate: 2 }, { source: "polonium", distance: 2, rate: 2 }], stock: { paper: 1, aluminium: 0, lead: 3 }, leaves: 5, halfLife: 5 },
   { id: "tight-budget", title: "Tight budget", goal: "Only three lead bricks for four lanes. Use the cheapest shield that works.", lanes: [{ source: "polonium", distance: 2, rate: 2 }, { source: "caesium", distance: 30, rate: 2 }, { source: "strontium", distance: 20, rate: 2 }, { source: "americium", distance: 3, rate: 2 }], stock: { paper: 2, aluminium: 1, lead: 3 }, leaves: 4, halfLife: 6 },
   { id: "grand-greenhouse", title: "Grand greenhouse", goal: "Four sources at once! Protect the prize tomatoes.", lanes: [{ source: "cobalt", distance: 40, rate: 2 }, { source: "strontium", distance: 20, rate: 2 }, { source: "americium", distance: 3, rate: 3 }, { source: "caesium", distance: 30, rate: 2 }], stock: { paper: 1, aluminium: 1, lead: 6 }, leaves: 6, halfLife: 6 },
+  { id: "two-storms", title: "Two storms", goal: "Two gamma sources and five lead bricks. Which one needs more of them?", lanes: [{ source: "cobalt", distance: 40, rate: 2 }, { source: "caesium", distance: 30, rate: 2 }], stock: { paper: 0, aluminium: 0, lead: 5 }, leaves: 7, halfLife: 6 },
+  { id: "spare-nothing", title: "Nothing to spare", goal: "Four lanes, two plates, three bricks and no paper. One lane can look after itself.", lanes: [{ source: "strontium", distance: 20, rate: 2 }, { source: "polonium", distance: 10, rate: 2 }, { source: "caesium", distance: 30, rate: 2 }, { source: "strontium", distance: 25, rate: 2 }], stock: { paper: 0, aluminium: 2, lead: 3 }, leaves: 4, halfLife: 6 },
 ]);
 
 export const greenhouseOf = (level: number): Greenhouse => GREENHOUSES[Math.min(GREENHOUSES.length - 1, Math.max(0, level))] as Greenhouse;
@@ -82,9 +81,9 @@ export const SLOTS_PER_LANE = 3;
 const RAY_SPEED = 260;
 
 // Stage geometry.
-const SOURCE_X = 70;
+export const SOURCE_X = 70;
 export const SLOT_X: readonly number[] = Object.freeze([250, 340, 430]);
-const PLANTS_X = 590;
+export const PLANTS_X = 590;
 export const laneY = (house: Greenhouse, lane: number) => {
   const count = house.lanes.length;
   const spacing = count >= 4 ? 92 : 110;
@@ -106,6 +105,8 @@ export interface GoalieState {
   readonly selected: ShieldMaterialId;
   readonly lane: number;
   readonly dragging: boolean;
+  /** Where the shield being dragged is, for drawing it. */
+  readonly ghost: { readonly x: number; readonly y: number } | null;
   readonly time: number;
   readonly waveTime: number;
   /** Rays still owed by each source (emission accumulators). */
@@ -128,6 +129,7 @@ export function createGreenhouse(level: number): GoalieState {
     selected: SHIELD_ORDER.find((id) => house.stock[id] > 0) ?? "paper",
     lane: 0,
     dragging: false,
+    ghost: null,
     time: 0,
     waveTime: 0,
     owed: house.lanes.map(() => 0),
@@ -302,7 +304,8 @@ export function stepGoalie(state: GoalieState, input: ArcadeInput, dt: number, l
       events = addEvent(events, hits >= house.leaves ? "lose" : "win");
     }
   }
-  return { phase, shields, selected, lane, dragging, time, waveTime, owed, rays, fired, stopped, hits, seed, fx: stepParticles(fx, dt, 200, 1), emissions, events };
+  const ghost = dragging && pointer ? { x: pointer.x, y: pointer.y } : null;
+  return { phase, shields, selected, lane, dragging, ghost, time, waveTime, owed, rays, fired, stopped, hits, seed, fx: stepParticles(fx, dt, 200, 1), emissions, events };
 }
 
 function verdict(state: GoalieState, level: number) {
@@ -326,143 +329,6 @@ function hint(state: GoalieState, level: number): string {
   return kind === "alpha" ? `${pct} % of the alphas in lane ${worst + 1} get through: even paper stops them.` : kind === "beta" ? `${pct} % of the betas in lane ${worst + 1} get through: paper is too thin, try aluminium.` : `${pct} % of the gammas in lane ${worst + 1} get through: only thick lead thins them out.`;
 }
 
-// ---------- drawing ----------
-
-const RAY_COLOURS = Object.freeze({ alpha: "#ff6b5a", beta: "#5ab4ff", gamma: "#b9ff5a" });
-const SHIELD_COLOURS: Readonly<Record<ShieldMaterialId, string>> = Object.freeze({ paper: "#fff6d8", aluminium: "#c9d1e0", lead: "#5b6278" });
-
-function drawGreenhouse(context: CanvasRenderingContext2D, state: GoalieState, _input: ArcadeInput, frame: { time: number; reducedMotion: boolean }, level: number): void {
-  const house = greenhouseOf(level);
-  drawBackdrop(context, "day", { width: STAGE_WIDTH, height: STAGE_HEIGHT, horizon: 470, time: frame.time, reducedMotion: frame.reducedMotion });
-  context.fillStyle = "#7fd0a0";
-  context.fillRect(0, 470, STAGE_WIDTH, STAGE_HEIGHT - 470);
-  // The greenhouse.
-  context.fillStyle = "rgb(233 246 255 / 70%)";
-  context.strokeStyle = "#3f7fd1";
-  context.lineWidth = 3;
-  context.beginPath();
-  context.roundRect(PLANTS_X, 60, 80, 420, 14);
-  context.fill();
-  context.stroke();
-  const leavesLeft = Math.max(0, house.leaves - state.hits);
-  house.lanes.forEach((lane, index) => {
-    const y = laneY(house, index);
-    const ray = SOURCES[lane.source].ray;
-    // Lane.
-    context.fillStyle = "rgb(29 36 64 / 12%)";
-    context.fillRect(SOURCE_X, y - 26, PLANTS_X - SOURCE_X, 52);
-    if (index === state.lane && state.phase !== "over") {
-      context.strokeStyle = "#ffd23f";
-      context.lineWidth = 3;
-      context.strokeRect(SOURCE_X, y - 26, PLANTS_X - SOURCE_X, 52);
-    }
-    // Source.
-    context.fillStyle = "#3a3f5c";
-    context.beginPath();
-    context.roundRect(SOURCE_X - 40, y - 22, 64, 44, 10);
-    context.fill();
-    context.fillStyle = "#ffd23f";
-    context.beginPath();
-    for (let k = 0; k < 3; k += 1) {
-      const a = -Math.PI / 2 + (k * 2 * Math.PI) / 3;
-      context.moveTo(SOURCE_X - 8, y);
-      context.arc(SOURCE_X - 8, y, 15, a - 0.5, a + 0.5);
-      context.closePath();
-    }
-    context.fill();
-    drawLabel(context, `${ray.kind} · ${SOURCES[lane.source].name} · ${lane.distance} cm`, (SOURCE_X + PLANTS_X) / 2 - 20, y - 38, "day");
-    // Where alphas fade out in the air.
-    const fizzle = alphaFizzle(lane);
-    if (fizzle !== null) {
-      const x = SOURCE_X + 30 + fizzle * (PLANTS_X - SOURCE_X - 30);
-      context.setLineDash([4, 6]);
-      context.strokeStyle = RAY_COLOURS.alpha;
-      context.beginPath();
-      context.moveTo(x, y - 22);
-      context.lineTo(x, y + 22);
-      context.stroke();
-      context.setLineDash([]);
-    }
-    // Shield slots.
-    (state.shields[index] as readonly (ShieldMaterialId | null)[]).forEach((shield, slot) => {
-      const x = SLOT_X[slot] as number;
-      if (!shield) {
-        context.strokeStyle = "rgb(29 36 64 / 35%)";
-        context.setLineDash([4, 4]);
-        context.strokeRect(x - 12, y - 24, 24, 48);
-        context.setLineDash([]);
-        return;
-      }
-      const width = shield === "paper" ? 6 : shield === "aluminium" ? 12 : 26;
-      context.fillStyle = SHIELD_COLOURS[shield];
-      context.strokeStyle = "#1d2440";
-      context.lineWidth = 2;
-      context.fillRect(x - width / 2, y - 24, width, 48);
-      context.strokeRect(x - width / 2, y - 24, width, 48);
-    });
-    // Plants: one pot per lane, wilting as leaves are lost.
-    const healthy = leavesLeft > 0;
-    context.fillStyle = "#c96a3c";
-    context.fillRect(PLANTS_X + 25, y + 4, 30, 22);
-    context.fillStyle = healthy ? "#3ed65a" : "#a08a4a";
-    context.beginPath();
-    context.ellipse(PLANTS_X + 31, y - 6, 12, 7, -0.5, 0, 2 * Math.PI);
-    context.ellipse(PLANTS_X + 49, y - 6, 12, 7, 0.5, 0, 2 * Math.PI);
-    context.fill();
-    context.fillStyle = "#ff4d4d";
-    context.beginPath();
-    context.arc(PLANTS_X + 40, y - 14, 7, 0, 2 * Math.PI);
-    context.fill();
-  });
-  // Rays in flight.
-  for (const ray of state.rays) {
-    const kind = SOURCES[(house.lanes[ray.lane] as Lane).source].ray.kind;
-    const y = laneY(house, ray.lane);
-    context.strokeStyle = RAY_COLOURS[kind];
-    context.fillStyle = RAY_COLOURS[kind];
-    context.lineWidth = 3;
-    if (kind === "alpha") {
-      context.beginPath();
-      context.arc(ray.x, y, 7, 0, 2 * Math.PI);
-      context.fill();
-    } else if (kind === "beta") {
-      context.beginPath();
-      context.arc(ray.x, y, 4, 0, 2 * Math.PI);
-      context.fill();
-    } else {
-      context.beginPath();
-      for (let i = 0; i <= 12; i += 1) context.lineTo(ray.x - 30 + i * 2.5, y + Math.sin(i * 1.6) * 6);
-      context.stroke();
-    }
-  }
-  drawParticles(context, state.fx);
-  drawLabel(context, `Leaves ${leavesLeft} of ${house.leaves}`, PLANTS_X + 40, 40, "day");
-
-  // Shield tray.
-  SHIELD_ORDER.forEach((id, i) => {
-    const y = TRAY.y0 + i * TRAY.step;
-    const left = stockLeft(state, level, id);
-    context.fillStyle = id === state.selected ? "#ffd23f" : "rgb(255 255 255 / 85%)";
-    context.beginPath();
-    context.roundRect(TRAY.x - 104, y - 32, 208, 64, 14);
-    context.fill();
-    context.fillStyle = SHIELD_COLOURS[id];
-    context.strokeStyle = "#1d2440";
-    context.lineWidth = 2;
-    context.fillRect(TRAY.x - 96, y - 20, 22, 40);
-    context.strokeRect(TRAY.x - 96, y - 20, 22, 40);
-    context.fillStyle = "#1d2440";
-    context.font = "700 14px 'DM Sans', 'Segoe UI', sans-serif";
-    context.textAlign = "left";
-    context.textBaseline = "middle";
-    context.fillText(SHIELDS[id].label, TRAY.x - 64, y - 8);
-    context.fillText(`${left} left · key ${i + 1}`, TRAY.x - 64, y + 12);
-  });
-  if (state.phase === "wave") drawLabel(context, `Sources at ${Math.round(calculateRemainingFraction(house.halfLife, state.waveTime) * 100)} % · half-life ${house.halfLife} s`, TRAY.x, TRAY.y0 + 3 * TRAY.step - 20, "day");
-  drawWrappedLabel(context, verdict(state, level).message, 330, 522, "day", 70);
-  drawArt(context, characterPicture("nova", state.phase === "over" ? (state.hits >= house.leaves ? "oops" : "happy") : state.hits ? "surprised" : "idle"), 900, 400, 70);
-}
-
 /** The lane whose rays get through the most (gamma beats beta beats alpha). */
 export function mostDangerousLane(level: number): number {
   const house = greenhouseOf(level);
@@ -475,7 +341,7 @@ export function mostDangerousLane(level: number): number {
   return scores.indexOf(Math.max(...scores));
 }
 
-export const radiationGoalie: ArcadeGameDefinition<GoalieState> = {
+export const radiationGoalie: ArcadeRules<GoalieState> = {
   id: "radiation-goalie",
   title: "Radiation Goalie",
   worldId: "nuclear",
@@ -509,7 +375,6 @@ export const radiationGoalie: ArcadeGameDefinition<GoalieState> = {
     const house = greenhouseOf(level);
     return { lives: Math.max(0, house.leaves - state.hits), maxLives: house.leaves, meter: { label: "Sources", value: calculateRemainingFraction(house.halfLife, state.waveTime), text: `${Math.round(calculateRemainingFraction(house.halfLife, state.waveTime) * 100)} %` } };
   },
-  draw: drawGreenhouse,
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
     const house = greenhouseOf(level);

@@ -2,7 +2,8 @@ import { createPlaneView, type Kit } from "../../../game-engine/play3d/three/pla
 import type { ViewOptions } from "../../../game-engine/play3d/types";
 import { ATOMIC_MASS_UNIT_MEV } from "../../../physics/core";
 import { calculateTotalMassU, type Particle } from "../../../physics/nuclear";
-import { PANS, SHELF, cardX, shelfCards, stallOf, type MarketState } from "./rules";
+import type { EnergyCase } from "./cases";
+import { PANS, SHELF, caseOf, cardX, shelfCards, stallOf, type MarketState } from "./rules";
 
 const COLOURS: Readonly<Record<string, string>> = Object.freeze({ n: "#c9d1e0", "H-1": "#ff6b5a", "H-2": "#ff8fb1", "H-3": "#ff4d6d", "He-3": "#ffd23f", "He-4": "#ffb02e", "Li-6": "#b9a7ff", "Li-7": "#7b5cff", "C-12": "#7a88b8", "O-16": "#5ab4ff", "Kr-92": "#3ed6a5", "Ba-141": "#5cc461", "U-235": "#3ed65a" });
 const MOST_ON_PAN = 8;
@@ -109,4 +110,39 @@ function build(kit: Kit, level: number) {
   };
 }
 
-export const createMarketView = (options: ViewOptions) => createPlaneView<MarketState>(options, { plane: "wall", theme: "night", build, events: (state) => state.events });
+/** An energy case: the clues on signs and a marker on a ruler. */
+function buildCase(kit: Kit, entry: EnergyCase) {
+  kit.ground(500, "#3a2a4a", 200);
+  entry.clues.forEach((clue, i) => {
+    kit.place(kit.box("#5a4a72", 520, 46, 16), 480, 150 + i * 58, -20);
+    kit.label(clue, 19).at(480, 150 + i * 58, 10);
+  });
+  const xOf = (value: number) => 180 + (value / entry.knobs.value.maximum) * 600;
+  kit.place(kit.box("#c98a3c", 620, 12, 20), 480, 372, 0);
+  for (let i = 0; i <= 10; i += 1) {
+    const value = (entry.knobs.value.maximum * i) / 10;
+    kit.place(kit.box("#ffd23f", 3, 22, 8), xOf(value), 372, 12);
+    if (i % 2 === 0) kit.label(String(value), 14).at(xOf(value), 400, 20);
+  }
+  const weight = kit.ball("#ffd23f", 16);
+  const reading = kit.label("", 24);
+  const say = kit.caption(480, 78, 64, 17);
+  return ({ current: state }: { current: MarketState }) => {
+    const value = state.lab!.tune.values.value;
+    kit.place(weight, xOf(value), 348, 12);
+    reading.set(entry.text(value));
+    reading.at(480, 440, 30);
+    say(state.lab!.judged?.message ?? entry.goal);
+  };
+}
+
+export const createMarketView = (options: ViewOptions) =>
+  createPlaneView<MarketState>(options, {
+    plane: "wall",
+    theme: "night",
+    build: (kit, level) => {
+      const found = caseOf(level);
+      return found ? buildCase(kit, found) : build(kit, level);
+    },
+    events: (state) => state.events,
+  });

@@ -72,4 +72,9 @@ export const GAME_3D_LOADERS: Readonly<Record<string, () => Promise<GameModule3D
   "chain-reaction-pinball": () => import("./chain-reaction-pinball").then((module) => module.chainReactionPinballModule),
   "pendulum-wave-show": () => import("./pendulum-wave-show").then((module) => module.pendulumWaveShowModule),
   "aurora-guardians": () => import("./aurora-guardians").then((module) => module.auroraGuardiansModule),
+  "radiation-goalie": () => import("./radiation-goalie").then((module) => module.radiationGoalieModule),
+  "isotope-puzzle": () => import("./isotope-puzzle").then((module) => module.isotopePuzzleModule),
+  "fossil-detective": () => import("./fossil-detective").then((module) => module.fossilDetectiveModule),
+  "star-furnace": () => import("./star-furnace").then((module) => module.starFurnaceModule),
+  "reactor-operator": () => import("./reactor-operator").then((module) => module.reactorOperatorModule),
 });

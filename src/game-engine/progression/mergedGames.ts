@@ -22,6 +22,9 @@ export const REPLACED_GAMES: Readonly<Record<string, string>> = Object.freeze({ 
 const halves = (first: number, second: number, split = 5) => (index: number) => (index < split ? first : second);
 const same = (index: number) => index;
 
+/** An arcade game's ten levels become the first ten levels of the game that takes it in, in order. */
+const sameLevel = (index: number) => index;
+
 export const MERGED_GAMES: Readonly<Record<string, MergedGame>> = Object.freeze({
   "parachute-designer": { title: "Parachute Designer", to: "rocket-builder", world: "mechanics" },
   "space-mission": { title: "Space Mission", to: "rocket-builder", world: "mechanics" },
@@ -86,6 +89,14 @@ export const MERGED_GAMES: Readonly<Record<string, MergedGame>> = Object.freeze(
   "ship-designer-live": { title: "Ship Designer Live", to: "pirate-cargo-ship" },
   // Its ten barge loads follow the pirate ship's ten voyages.
   "ship-designer-arcade": { title: "Ship Designer", to: "pirate-cargo-ship", level: (index) => 10 + index },
+  // Nuclear Physics (ROADMAP Phase 14.10).
+  "isotope-explorer": { title: "Isotope Explorer", to: "isotope-puzzle", world: "nuclear" },
+  "energy-detective": { title: "Energy Detective", to: "mass-magic-market", world: "nuclear" },
+  "fusion-simulator": { title: "Fusion Simulator", to: "star-furnace", world: "nuclear" },
+  "half-life-challenge": { title: "Half-Life Challenge", to: "fossil-detective", world: "nuclear" },
+  "nuclear-puzzle": { title: "Nuclear Puzzle", to: "isotope-puzzle", world: "nuclear" },
+  "reactor-operator-live": { title: "Reactor Operator Live", to: "reactor-operator" },
+  "reactor-operator-arcade": { title: "Reactor Operator", to: "reactor-operator", level: sameLevel },
 });
 
 /**

@@ -33,7 +33,6 @@ export { WORLD_LOOKS } from "./arcadeCatalog";
  * against the playground game loaders.
  */
 export const PLAYGROUND_GAME_IDS: readonly string[] = Object.freeze([
-  "isotope-puzzle", "fossil-detective", "star-furnace",
   "skate-park", "water-balloon-fight",
 ]);
 

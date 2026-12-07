@@ -8,18 +8,16 @@ import { findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { runLiveGame } from "../../src/game-engine/live/liveModel";
 import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
 import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
-import { CASES, CLOCKS, dateFind, fossilDetective, type FossilState } from "../../src/features/playground-games/fossilDetective";
-import { PUZZLES, isotopePuzzle, type IsotopeState } from "../../src/features/playground-games/isotopePuzzle";
-import { CLASSICAL_KELVIN, STAR_ORDERS, fusionRate, starFurnace } from "../../src/features/playground-games/starFurnace";
 import { GARDENS, simulateThrow, waterBalloonFight, type WaterState } from "../../src/features/playground-games/waterBalloonFight";
+import { CLASSICAL_KELVIN, fusionRate } from "../../src/features/games3d/star-furnace/furnace";
 import { calculateStarEnergy, planetPosition, stepProbe } from "../../src/physics/astronomy";
-import { STABLE_LIGHT_NUCLEI, calculateCoulombBarrierMeV, calculateGamowEnergyKeV, calculateGamowPeakKeV, calculateTunnellingRateFactor, classifyLightNucleus, elementSymbol } from "../../src/physics/nuclear";
+import { calculateCoulombBarrierMeV, calculateGamowEnergyKeV, calculateGamowPeakKeV, calculateTunnellingRateFactor, classifyLightNucleus, elementSymbol } from "../../src/physics/nuclear";
 
 /** Every arcade level of a game (ROADMAP task 213: ten per game). */
 const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
 const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 const lost = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("lost");
-const NEW_GAMES = ["isotope-puzzle", "fossil-detective", "star-furnace", "water-balloon-fight"];
+const NEW_GAMES = ["water-balloon-fight"];
 
 describe("Phase 9 physics, part three", () => {
   it("gravity assist: energy is conserved around the star alone, and a flyby can raise it", () => {
@@ -78,50 +76,6 @@ function throwFor(level: number, target: number): { angle: number; speed: number
 }
 
 describe("every level of the last playground games can be won, and failures happen", () => {
-  it("Isotope Puzzle: balanced nuclei are stable; too many pops lose", () => {
-    // [protons, neutrons] for each order: the stated nucleus, or a measured stable one that fits it.
-    const builds = PUZZLES.map((puzzle) =>
-      puzzle.orders.map((order) => {
-        const [z, a] = STABLE_LIGHT_NUCLEI.find(([zz, aa]) => (order.protons === undefined || zz === order.protons) && (order.massNumber === undefined || aa === order.massNumber))!;
-        return [z, a - z];
-      }),
-    );
-    for (const level of ALL_LEVELS) {
-      const result = runLiveGame(isotopePuzzle, level, (_t, s: IsotopeState) => {
-        const [p, n] = builds[level]![s.done]!;
-        const press = [s.protons < p! ? "addP" : s.protons > p! ? "removeP" : "", s.neutrons < n! ? "addN" : s.neutrons > n! ? "removeN" : ""].filter(Boolean);
-        return { press: press.length ? press : ["test"] };
-      }, 5);
-      won(result);
-      expect(result.state.pops).toBe(0);
-    }
-    lost(runLiveGame(isotopePuzzle, 0, (_t, s: IsotopeState) => ({ press: s.protons < 2 ? ["addP"] : ["test"] }), 5));
-    expect(PUZZLES[2]!.orders[1]!.massNumber).toBe(15);
-  });
-
-  it("Fossil Detective: half-lives date every find; carbon-14 cannot date a dinosaur", () => {
-    for (const level of ALL_LEVELS) {
-      const result = runLiveGame(fossilDetective, level, (_t, s: FossilState) => {
-        const find = CASES[level]!.finds[s.dated]!;
-        const clock = find.ageYears > 1e6 ? 1 : 0;
-        return { values: { clock: clock + 1, halfLives: Math.round((find.ageYears / CLOCKS[clock].halfLifeYears) * 1000) / 1000 }, press: ["date"] };
-      }, 2);
-      won(result);
-    }
-    expect(dateFind(2, 0, 0, 3)).toBe("all-gone");
-    expect(dateFind(1, 0, 1, 0.001)).toBe("barely-changed");
-  });
-
-  it("Star Furnace: a temperature for each star; cold cores barely fuse", () => {
-    for (const level of ALL_LEVELS) {
-      const band = STAR_ORDERS[level]!.brightness;
-      let megakelvin = 1;
-      while (megakelvin < 60 && !(fusionRate(megakelvin * 1e6) >= band[0] && fusionRate(megakelvin * 1e6) <= band[1])) megakelvin = Math.round((megakelvin + 0.1) * 10) / 10;
-      won(runLiveGame(starFurnace, level, () => ({ values: { megakelvin }, press: ["ignite"] }), 1));
-    }
-    expect(fusionRate(5e6)).toBeLessThan(0.01);
-  });
-
   it("Water Balloon Fight: a solved throw splashes each bucket; a flat throw hits the fence", () => {
     for (const level of ALL_LEVELS) {
       const throws = GARDENS[level]!.targets.map((target) => throwFor(level, target));
@@ -144,14 +98,14 @@ describe("the last playground games are wired in", () => {
       expect(game!.levels.length).toBeGreaterThanOrEqual(10);
     }
     // Rebuilt 3D games leave the playground (ROADMAP tasks 254, 280–307).
-    expect(PLAYGROUND_GAMES).toHaveLength(5);
+    expect(PLAYGROUND_GAMES).toHaveLength(2);
   });
 
   it("renders a game page", async () => {
     await act(async () => {
-      render(<MemoryRouter><ArcadeGameRoute gameId="star-furnace" /></MemoryRouter>);
+      render(<MemoryRouter><ArcadeGameRoute gameId="water-balloon-fight" /></MemoryRouter>);
     });
-    expect(await screen.findByRole("heading", { name: "Star Furnace" }, { timeout: 10_000 })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Water Balloon Fight" }, { timeout: 10_000 })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Play" })).toBeTruthy();
   });
 });

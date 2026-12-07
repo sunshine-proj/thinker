@@ -1,15 +1,18 @@
 import { createRandom, emitParticles, stepParticles, type Particle as Spark } from "../../../game-engine/arcade/art/motion";
 import { POINTER_DOWN, type ArcadeRules, type ArcadeInput } from "../../../game-engine/arcade/arcadeTypes";
+import { CASE_TRIES, caseStars, caseVerdict, createCase, stepCase, type CaseState } from "../../../game-engine/play3d/tuneCase";
 import type { SoundEffect } from "../../../services/audio/arcadeAudio";
 import { ATOMIC_MASS_UNIT_MEV } from "../../../physics/core";
 import { calculateQValueMeV, calculateTotalMassU, findReaction, type NuclearReaction, type Particle } from "../../../physics/nuclear";
+import { ENERGY_CASES, type EnergyCase } from "./cases";
 
 /**
  * Mass Magic Market (ROADMAP task 208). Put nuclei on the "before" pan of a magic scale and zap them: they fuse or
  * split, and the products land on the "after" pan. Weighed with their measured masses
  * (src/physics/nuclear/reactions.ts), the products of fusing light nuclei or splitting uranium are a tiny bit
  * lighter, and that missing mass becomes energy, E = Δm c², which lights the market's lanterns. Splitting light
- * nuclei goes the other way: the products are heavier, and the energy has to come from the lanterns.
+ * nuclei goes the other way: the products are heavier, and the energy has to come from the lanterns. The last three
+ * levels are energy cases: the Sun, a kilogram of hydrogen and one reaction (./cases.ts).
  */
 
 export interface Stall {
@@ -41,7 +44,11 @@ export const STALLS: readonly Stall[] = Object.freeze<Stall[]>([
 
 export const stallOf = (level: number): Stall => STALLS[Math.min(STALLS.length - 1, Math.max(0, level))] as Stall;
 
+/** The energy case of a level after the stalls, if it is one. */
+export const caseOf = (level: number): EnergyCase | null => ENERGY_CASES[level - STALLS.length] ?? null;
+
 export interface MarketState {
+  readonly lab: CaseState | null;
   readonly shelf: Readonly<Record<Particle, number>>;
   readonly pan: readonly Particle[];
   readonly energy: number;
@@ -62,7 +69,8 @@ export function createMarket(level: number): MarketState {
   const stall = stallOf(level);
   const shelf: Record<Particle, number> = { ...stall.shelf };
   for (const particle of stall.start) shelf[particle] = (shelf[particle] ?? 0) - 1;
-  return { shelf, pan: [...stall.start], energy: 0, zaps: 0, costly: 0, last: null, message: null, selected: 0, time: 0, fx: [], emissions: 0, events: [] };
+  const found = caseOf(level);
+  return { lab: found ? createCase(found) : null, shelf, pan: [...stall.start], energy: 0, zaps: 0, costly: 0, last: null, message: null, selected: 0, time: 0, fx: [], emissions: 0, events: [] };
 }
 
 function addEvent(events: MarketState["events"], effect: SoundEffect): MarketState["events"] {
@@ -84,6 +92,11 @@ export const cardX = (index: number) => SHELF.x0 + index * SHELF.step;
 const label = (p: Particle) => (p === "n" ? "neutron" : p === "H-1" ? "proton H-1" : p === "H-2" ? "deuterium H-2" : p === "H-3" ? "tritium H-3" : p);
 
 export function stepMarket(state: MarketState, input: ArcadeInput, dt: number, level: number): MarketState {
+  const found = caseOf(level);
+  if (found) {
+    const { next, tested } = stepCase(found, state.lab!, input, dt, "zap");
+    return { ...state, lab: next, time: state.time + dt, events: tested ? addEvent(state.events, next.judged!.ok ? "win" : "lose") : state.events };
+  }
   const stall = stallOf(level);
   if (state.energy >= stall.target || state.zaps >= stall.zaps) return { ...state, time: state.time + dt, fx: stepParticles(state.fx, dt, 0, 1) };
   let { shelf, pan, energy, zaps, costly, last, message, selected, events, fx, emissions } = state;
@@ -142,13 +155,15 @@ export function stepMarket(state: MarketState, input: ArcadeInput, dt: number, l
       fx = emitParticles(fx, { x: PANS.after.x, y: PANS.after.y - 30, count: q > 0 ? 24 : 10, speed: q > 0 ? 220 : 90, spread: Math.PI * 2, life: 1, size: q > 0 ? 7 : 4, colours: q > 0 ? ["#ffd23f", "#ff9f43", "#ffffff"] : ["#8fa3c8"], shape: q > 0 ? "star" : "dot" }, createRandom(emissions * 7919 + level));
     }
   }
-  return { shelf, pan, energy, zaps, costly, last, message, selected, time: state.time + dt, fx: stepParticles(fx, dt, 0, 1), emissions, events };
+  return { lab: null, shelf, pan, energy, zaps, costly, last, message, selected, time: state.time + dt, fx: stepParticles(fx, dt, 0, 1), emissions, events };
 }
 
 /** Seconds the scale is shown after a zap before the level can end, so the tip can be seen. */
 export const WEIGH_SECONDS = 2.2;
 
 function verdict(state: MarketState, level: number) {
+  const found = caseOf(level);
+  if (found) return caseVerdict(found, state.lab!);
   const stall = stallOf(level);
   const weighing = state.last !== null && state.time - state.last.at < WEIGH_SECONDS;
   if (weighing && (state.energy >= stall.target || state.zaps >= stall.zaps)) return { status: "playing" as const, message: state.message ?? "Weighing…" };
@@ -172,10 +187,11 @@ export const massMagicMarket: ArcadeRules<MarketState> = {
   host: "nova",
   theme: "night",
   music: "night",
-  howToPlay: "Tap nuclei on the shelf to put them on the 'before' pan (tap the pan to empty it), then press Zap! to fuse or split them. Keys: Left and Right pick a nucleus, Up adds it, Backspace empties the pan, Space zaps.",
-  levels: STALLS.map((stall) => ({ id: stall.id, title: stall.title, goal: stall.goal })),
+  howToPlay: "Tap nuclei on the shelf to put them on the 'before' pan (tap the pan to empty it), then press Zap! to fuse or split them. Keys: Left and Right pick a nucleus, Up adds it, Backspace empties the pan, Space zaps. In the energy cases drag the marker (Left and Right fine, Up and Down coarse) and press Zap! to check.",
+  levels: [...STALLS, ...ENERGY_CASES].map((entry) => ({ id: entry.id, title: entry.title, goal: entry.goal })),
   actions: [
     { id: "previous", label: "Previous nucleus", keys: ["ArrowLeft", "a", "A"] },
+    { id: "down", label: "Much less", keys: ["ArrowDown", "s", "S"] },
     { id: "next", label: "Next nucleus", keys: ["ArrowRight", "d", "D"] },
     { id: "add", label: "Add to scale", keys: ["ArrowUp", "w", "W"] },
     { id: "clear", label: "Empty the pan", keys: ["Backspace", "Delete"] },
@@ -183,6 +199,7 @@ export const massMagicMarket: ArcadeRules<MarketState> = {
   ],
   guess: {
     prompt: "Look at the recipe on the scale. After the zap, which pan will be heavier? Tap it.",
+    applies: (level) => caseOf(level) === null,
     start: { x: PANS.pivot.x, y: PANS.before.y },
     goodWithin: 90,
     answer: (_state, level) => (afterIsHeavier(level) ? PANS.after : PANS.before),
@@ -191,13 +208,16 @@ export const massMagicMarket: ArcadeRules<MarketState> = {
   create: createMarket,
   step: stepMarket,
   verdict,
-  stars: (state, _level, goodGuess) => Math.min(3, (state.costly === 0 ? 2 : 1) + (goodGuess ? 1 : 0)) as 1 | 2 | 3,
+  stars: (state, _level, goodGuess) => state.lab ? caseStars(state.lab) : Math.min(3, (state.costly === 0 ? 2 : 1) + (goodGuess ? 1 : 0)) as 1 | 2 | 3,
   hud: (state, level) => {
+    if (state.lab) return { lives: CASE_TRIES - state.lab.shots, maxLives: CASE_TRIES };
     const stall = stallOf(level);
     return { lives: Math.max(0, stall.zaps - state.zaps), maxLives: stall.zaps, meter: { label: "Lantern energy", value: Math.max(0, Math.min(1, state.energy / stall.target)), text: `${state.energy.toFixed(1)} MeV` } };
   },
   sounds: (state) => state.events,
   describe: (state, _input, level) => {
+    const found = caseOf(level);
+    if (found) return `${found.goal} ${found.clues.join(". ")}. Marker at ${found.text(state.lab!.tune.values.value)}. ${CASE_TRIES - state.lab!.shots} tries left.`;
     const stall = stallOf(level);
     const shelf = shelfCards(level, state).map((p) => `${state.shelf[p] ?? 0} ${label(p)}`).join(", ");
     return `On the scale: ${state.pan.length ? state.pan.map(label).join(", ") : "nothing"}. On the shelf: ${shelf}. Energy ${state.energy.toFixed(1)} of ${stall.target} mega-electronvolts. ${stall.zaps - state.zaps} zaps left.`;
@@ -205,7 +225,9 @@ export const massMagicMarket: ArcadeRules<MarketState> = {
   science: {
     idea: "Weigh the nuclei before and after they fuse or split. When light nuclei fuse, or a heavy one splits, the pieces afterwards weigh a tiny bit less. That missing mass hasn't vanished: it has become energy, E = mc². Split a light nucleus instead and the pieces weigh more, so you must put energy in.",
     formula: "E = Δm c².  1 u of missing mass = 931.5 MeV.  Q = (mass before − mass after) × 931.5 MeV/u.",
-    explain: (state) => {
+    explain: (state, level) => {
+      const found = caseOf(level);
+      if (found) return found.explain(state.lab!.tune.values.value);
       if (!state.last) return [{ label: "Energy so far", value: `${state.energy.toFixed(2)} MeV` }];
       const before = calculateTotalMassU(state.last.reaction.before);
       const after = calculateTotalMassU(state.last.reaction.after);
@@ -218,6 +240,6 @@ export const massMagicMarket: ArcadeRules<MarketState> = {
         { label: "Energy so far", value: `${state.energy.toFixed(2)} MeV` },
       ];
     },
-    assumptions: "Masses are measured atomic masses (the electrons cancel because the number of protons stays the same). Uranium fission is shown with one typical pair of fragments, barium-141 and krypton-92; real fission makes many different pairs and about 200 MeV once the fragments have decayed. The scale's tilt is exaggerated about a thousand times: the real difference is less than a tenth of a percent.",
+    assumptions: "Masses are measured atomic masses (the electrons cancel because the number of protons stays the same). Uranium fission is shown with one typical pair of fragments, barium-141 and krypton-92; real fission makes many different pairs and about 200 MeV once the fragments have decayed. The scale's tilt is exaggerated about a thousand times: the real difference is less than a tenth of a percent. The Sun's output is treated as constant and the neutrinos it loses are ignored.",
   },
 };

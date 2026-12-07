@@ -3,7 +3,6 @@
  * plain data so game pages can link to the live version without loading it.
  */
 export const LIVE_VERSIONS: Readonly<Record<string, { readonly id: string; readonly title: string }>> = Object.freeze({
-  "reactor-operator": { id: "reactor-operator-live", title: "Reactor Operator Live" },
   "basketball-challenge": { id: "basketball-challenge-live", title: "Basketball Challenge Live" },
 });
 

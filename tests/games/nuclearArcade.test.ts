@@ -18,7 +18,7 @@ import {
   radiationGoalie,
   stepGoalie,
   stockLeft,
-} from "../../src/features/arcade-games/radiationGoalie";
+} from "../../src/features/games3d/radiation-goalie/rules";
 import { PANS, SHELF, STALLS, afterIsHeavier, cardX, createMarket, massMagicMarket, shelfCards, stepMarket, type MarketState } from "../../src/features/games3d/mass-magic-market/rules";
 
 const won = (result: { verdict: { status: string; message: string } }, label: string) => expect(result.verdict.status, `${label}: ${result.verdict.message}`).toBe("won");
@@ -26,9 +26,9 @@ const idle = { pointer: null, held: new Set<string>(), pressed: new Set<string>(
 const tap = (x: number, y: number) => ({ ...idle, pointer: { x, y, down: true }, pressed: new Set([POINTER_DOWN]) });
 
 describe("arcade catalog for the nuclear games", () => {
-  it("lists the three nuclear games with the right level counts", () => {
+  it("lists the seven nuclear games with the right level counts", () => {
     const entries = ARCADE_GAMES.filter((game) => game.worldId === "nuclear" && !isLiveArcadeGame(game.id));
-    expect(entries.map((game) => game.id).sort()).toEqual(["chain-reaction-pinball", "mass-magic-market", "radiation-goalie"]);
+    expect(entries.map((game) => game.id).sort()).toEqual(["chain-reaction-pinball", "fossil-detective", "isotope-puzzle", "mass-magic-market", "radiation-goalie", "reactor-operator", "star-furnace"]);
     for (const definition of [chainReactionPinball, radiationGoalie, massMagicMarket] as const) {
       expect(entries.find((game) => game.id === definition.id)?.levelCount, definition.id).toBe(definition.levels.length);
       expect(definition.worldId).toBe("nuclear");
@@ -99,6 +99,8 @@ describe("Radiation Goalie", () => {
     [["lead", "lead", "lead"], ["paper"]],
     [["paper"], ["lead", "lead", "lead"], ["aluminium"], ["paper"]],
     [["lead", "lead", "lead"], ["aluminium"], ["paper"], ["lead", "lead", "lead"]],
+    [["lead", "lead", "lead"], ["lead", "lead"]],
+    [["aluminium"], [], ["lead", "lead", "lead"], ["aluminium"]],
   ];
   const builder = (plan: readonly (readonly string[])[]) => {
     const presses: string[] = [];

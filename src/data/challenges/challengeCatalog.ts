@@ -141,9 +141,10 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "decay-detective",
     title: "Decay detective",
-    description: "Score at least 240 in Half-Life Challenge.",
-    requirement: { kind: "game-score", gameId: "half-life-challenge", minimumScore: 240 },
-    path: "/worlds/nuclear/half-life-challenge",
+    description: "Unmix the two decaying samples in Fossil Detective (level 13).",
+    // A good score in Half-Life Challenge, which Fossil Detective took in, still counts.
+    requirement: { kind: "game-level", gameId: "fossil-detective", level: 13, before: { gameId: "half-life-challenge", minimumScore: 240 } },
+    path: "/games/fossil-detective",
   },
   {
     id: "crash-test",

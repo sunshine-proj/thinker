@@ -9,13 +9,12 @@ import { LiveGameRoute } from "../../src/features/live-games/LiveGameRoute";
 import { LIVE_GAME_LOADERS } from "../../src/features/live-games/loaders";
 import { LIVE_GAMES } from "../../src/features/live-games";
 import { basketballLive } from "../../src/features/live-games/basketballLive";
-import { reactorLive, reactivityFor } from "../../src/features/live-games/reactorLive";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
 
 describe("live games registry", () => {
   it("has one flagship live game per physics world, each linked from its classic game", () => {
     // These lost theirs when those games were rebuilt in 3D (Phases 13 and 14).
-    const rebuilt = new Set(["astronomy", "electromagnetism", "fluids", "mechanics", "modern-physics", "optics", "thermodynamics", "waves"]);
+    const rebuilt = new Set(["astronomy", "electromagnetism", "fluids", "mechanics", "modern-physics", "nuclear", "optics", "thermodynamics", "waves"]);
     expect(new Set(LIVE_GAMES.map((game) => game.worldId))).toEqual(new Set(PHYSICS_WORLDS.map((world) => world.id).filter((id) => !rebuilt.has(id))));
     for (const game of LIVE_GAMES) {
       expect(game.relatedGameId).toBeTruthy();
@@ -28,29 +27,7 @@ describe("live games registry", () => {
   });
 });
 
-const expectWin = (result: { verdict: { status: string; message: string } }) => {
-  expect(result.verdict.status, result.verdict.message).toBe("won");
-};
-
 describe("every live level can be won by a sensible player", () => {
-  it("Reactor Operator Live: withdraw to a 20 s period, then trim to critical", () => {
-    const critical = 100 / 3;
-    const insertionFor = (rho: number) => ((0.01 - rho) / 0.03) * 100;
-    [0.5, 1, 0.2, 0.3, 0.75, 0.5, 0.6, 0.15, 0.9, 0.45].map((target, level) => ({ level, target })).forEach(({ level, target }) => {
-      const result = runLiveGame(reactorLive, level, (_t, s) => {
-        const ratio = s.power / target;
-        const rods = ratio < 0.85 ? insertionFor(0.0025) : ratio > 1.15 ? insertionFor(-0.003) : critical + 60 * (ratio - 1);
-        return { values: { rods } };
-      }, 400);
-      expectWin(result);
-    });
-    expect(reactivityFor(critical)).toBeCloseTo(0, 12);
-    const tripped = runLiveGame(reactorLive, 0, () => ({ values: { rods: 20 } }), 30);
-    expect(tripped.verdict.status).toBe("lost");
-    expect(tripped.verdict.message).toMatch(/Period trip/);
-    expect(runLiveGame(reactorLive, 0, () => ({ values: { rods: 10 } }), 30).verdict.message).toMatch(/Prompt-critical/);
-  });
-
   it("Basketball Challenge Live: the exact release speed scores from every spot", () => {
     const speedFor = (distance: number, angle: number) => {
       const t = (angle * Math.PI) / 180;
@@ -77,15 +54,15 @@ describe("live game page", () => {
     );
 
   it("renders levels, controls and a link back to the classic game", async () => {
-    renderLive("/worlds/nuclear/reactor-operator/live");
-    expect(await screen.findByRole("heading", { level: 1, name: "Reactor Operator Live" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /classic round-based version/ }).getAttribute("href")).toBe("/worlds/nuclear/reactor-operator");
+    renderLive("/worlds/everyday/basketball-challenge/live");
+    expect(await screen.findByRole("heading", { level: 1, name: "Basketball Challenge Live" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /classic round-based version/ }).getAttribute("href")).toBe("/worlds/everyday/basketball-challenge");
     fireEvent.click(screen.getByRole("button", { name: /^2\. / }));
     expect(screen.getByText(/Ready\. Press Start/)).toBeTruthy();
   });
 
   it("updates live sliders", async () => {
-    renderLive("/worlds/nuclear/reactor-operator/live");
+    renderLive("/worlds/everyday/basketball-challenge/live");
     const [slider] = await screen.findAllByRole("slider");
     fireEvent.change(slider!, { target: { value: slider!.getAttribute("max") } });
     expect((slider as HTMLInputElement).value).toBe(slider!.getAttribute("max"));
@@ -94,7 +71,7 @@ describe("live game page", () => {
   it("shows not-found for a game without a live version or a wrong world", async () => {
     renderLive("/worlds/mechanics/bridge-builder/live");
     expect(screen.queryByRole("heading", { name: /Live/ })).toBeNull();
-    renderLive("/worlds/mechanics/reactor-operator/live");
+    renderLive("/worlds/mechanics/basketball-challenge/live");
     expect(screen.queryByText("Loading the game…")).toBeNull();
   });
 
