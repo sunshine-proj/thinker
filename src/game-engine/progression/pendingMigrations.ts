@@ -13,10 +13,6 @@ const sameLevel = (index: number) => index;
 
 export const PENDING_MERGES: Readonly<Record<string, MergedGame>> = Object.freeze({
   // Round-based games of the Physics Worlds: whole-game results, kept as they are.
-  "floating-challenge": { title: "Floating Challenge", to: "pirate-cargo-ship", world: "fluids" },
-  "water-pressure": { title: "Water Pressure", to: "splash-fountain-park", world: "fluids" },
-  "ship-designer": { title: "Ship Designer", to: "pirate-cargo-ship", world: "fluids", live: true },
-  "honey-drop-race": { title: "Honey Drop Race", to: "potion-racers", world: "fluids" },
   "isotope-explorer": { title: "Isotope Explorer", to: "isotope-puzzle", world: "nuclear" },
   "energy-detective": { title: "Energy Detective", to: "mass-magic-market", world: "nuclear" },
   "fusion-simulator": { title: "Fusion Simulator", to: "star-furnace", world: "nuclear" },
@@ -27,18 +23,14 @@ export const PENDING_MERGES: Readonly<Record<string, MergedGame>> = Object.freez
   "car-safety-engineer": { title: "Car Safety Engineer", to: "egg-crash-buddies", world: "everyday" },
   "bicycle-physics": { title: "Bicycle Physics", to: "bike-downhill", world: "everyday" },
   // Their real-time versions, which saved results under ids of their own.
-  "ship-designer-live": { title: "Ship Designer Live", to: "pirate-cargo-ship" },
   "reactor-operator-live": { title: "Reactor Operator Live", to: "reactor-operator" },
   "basketball-challenge-live": { title: "Basketball Challenge Live", to: "basketball-challenge" },
   // Arcade versions, which saved a result for every level.
-  "ship-designer-arcade": { title: "Ship Designer", to: "pirate-cargo-ship", level: sameLevel },
   "reactor-operator-arcade": { title: "Reactor Operator", to: "reactor-operator", level: sameLevel },
   "basketball-challenge-arcade": { title: "Basketball Challenge", to: "basketball-challenge", level: sameLevel },
 });
 
 export const PENDING_REBUILDS: Migrations["rebuilt"] = Object.freeze({
-  "pipe-puzzle": { world: "fluids" },
-  "flight-simulator": { world: "fluids" },
   "reactor-operator": { world: "nuclear", live: true },
   "tennis-physics": { world: "everyday" },
   "basketball-challenge": { world: "everyday", live: true },

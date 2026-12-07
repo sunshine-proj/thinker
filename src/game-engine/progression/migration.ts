@@ -32,6 +32,8 @@ export const MIGRATIONS: Migrations = Object.freeze({ renamed: REPLACED_GAMES, m
   "material-detective": { world: "thermodynamics" },
   "solar-system-builder": { world: "astronomy" },
   "atom-builder": { world: "modern-physics", live: true as const },
+  "flight-simulator": { world: "fluids" },
+  "pipe-puzzle": { world: "fluids" },
 } });
 
 /** Where a replaced game's id now leads, or null for a game that was not replaced. */

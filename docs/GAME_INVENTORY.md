@@ -19,7 +19,10 @@ Eclipse Chaser, Star Garden, Black Hole Courier, Planet Bakery and Solar System 
 Simulator, Star Classifier, Black Hole Explorer and Planet Designer). Then the rest of Modern Physics: 7 "Rebuild" entries
 (Atom Builder, Ghost Hide-and-Seek, Double-Slit Paintball, Particle Zoo, Atom Disco, Ghost Particle Maze and Solar Power
 Plant) and 4 "Merge" entries (Quantum Puzzle, Wave or Particle?, Particle Detective and the arcade Atom Builder).
-Not yet applied: 16 "Merge" and 19 "Rebuild"
+Fluid Mechanics (308–311, 2026-12-07) applied 8 "Rebuild" entries
+(Pirate Cargo Ship, Submarine Explorer, Paper Plane Contest, Splash Fountain Park, Kite Festival, Potion Racers,
+Flight Simulator and Pipe Puzzle) and 5 "Merge" entries (Floating Challenge, Water Pressure, Honey Drop Race and both
+Ship Designer entries). Not yet applied: 11 "Merge" and 11 "Rebuild"
 entries. The tables below record the plan and the original links; applied ids are listed in
 `src/game-engine/progression/mergedGames.ts`; the rest of the migration table is ready in `pendingMigrations.ts`.
 

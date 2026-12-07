@@ -45,5 +45,6 @@ export const RETIRED_STICKER_PAGES: readonly RetiredStickerPage[] = [
   page("temperature-control-arcade", "Temperature Control", "day", "flame"),
   page("laser-maze-arcade", "Laser Maze", "night", "prism"),
   page("resonance-swing-arcade", "Resonance Swing", "underwater", "pendulums"),
+  page("ship-designer-arcade", "Ship Designer", "underwater", "drop"),
   page("slingshot-probe", "Slingshot Space Probe", "space", "satellite"),
 ];

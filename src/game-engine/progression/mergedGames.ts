@@ -78,6 +78,14 @@ export const MERGED_GAMES: Readonly<Record<string, MergedGame>> = Object.freeze(
   "particle-detective": { title: "Particle Detective", to: "particle-zoo", world: "modern-physics" },
   "atom-builder-live": { title: "Atom Builder Live", to: "atom-builder" },
   "atom-builder-arcade": { title: "Atom Builder", to: "atom-builder", level: same },
+  // Fluid Mechanics (ROADMAP tasks 308–310).
+  "floating-challenge": { title: "Floating Challenge", to: "pirate-cargo-ship", world: "fluids" },
+  "water-pressure": { title: "Water Pressure", to: "splash-fountain-park", world: "fluids" },
+  "honey-drop-race": { title: "Honey Drop Race", to: "potion-racers", world: "fluids" },
+  "ship-designer": { title: "Ship Designer", to: "pirate-cargo-ship", world: "fluids", live: true },
+  "ship-designer-live": { title: "Ship Designer Live", to: "pirate-cargo-ship" },
+  // Its ten barge loads follow the pirate ship's ten voyages.
+  "ship-designer-arcade": { title: "Ship Designer", to: "pirate-cargo-ship", level: (index) => 10 + index },
 });
 
 /**

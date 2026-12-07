@@ -7,7 +7,6 @@ import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
 import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
 import { PLAYGROUND_GAME_LOADERS } from "../../src/features/playground-games/loaders";
 import { jarFrequency } from "../../src/features/games3d/bottle-band/rules";
-import { VOYAGES, pirateCargoShip, shipCondition } from "../../src/features/playground-games/pirateCargoShip";
 import { COURSES, dropInSpeed, skatePark } from "../../src/features/playground-games/skatePark";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
 import { range, sweepForWin } from "./liveSweep";
@@ -44,21 +43,6 @@ describe("playground physics", () => {
 });
 
 describe("every playground level can be won, and the failures happen", () => {
-  it("Pirate Cargo Ship: balancing each item wins; piling everything on one side capsizes", () => {
-    VOYAGES.forEach((voyage, level) => {
-      const result = runLiveGame(pirateCargoShip, level, (_t, s) => {
-        const next = voyage.cargo[s.placed.length];
-        if (!next) return {};
-        const moment = s.placed.reduce((sum, entry) => sum + entry.item.tonnes * entry.offset, 0);
-        return { values: { offset: Math.max(-3, Math.min(3, -moment / next.tonnes)) }, press: ["load"] };
-      }, 5);
-      won(result);
-      expect(Math.abs(shipCondition(result.state.placed).heel)).toBeLessThan(0.5);
-    });
-    const capsized = runLiveGame(pirateCargoShip, 2, () => ({ values: { offset: 3 }, press: ["load"] }), 5);
-    expect(capsized.verdict.status).toBe("lost");
-  });
-
   it("Skate Park: heights from energy conservation land the jump, the spin and the loop", () => {
     const heightFor = (speed: number) => {
       let low = 0.5;

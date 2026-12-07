@@ -3,6 +3,14 @@ import type { GameModule3D } from "../../game-engine/play3d/types";
 /** One loader per 3D game, so opening a game downloads only its own code and the shared engine. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const GAME_3D_LOADERS: Readonly<Record<string, () => Promise<GameModule3D<any>>>> = Object.freeze({
+  "splash-fountain-park": () => import("./splash-fountain-park").then((module) => module.splashFountainParkModule),
+  "kite-festival": () => import("./kite-festival").then((module) => module.kiteFestivalModule),
+  "potion-racers": () => import("./potion-racers").then((module) => module.potionRacersModule),
+  "pirate-cargo-ship": () => import("./pirate-cargo-ship").then((module) => module.pirateCargoShipModule),
+  "submarine-explorer": () => import("./submarine-explorer").then((module) => module.submarineExplorerModule),
+  "paper-plane-contest": () => import("./paper-plane-contest").then((module) => module.paperPlaneContestModule),
+  "flight-simulator": () => import("./flight-simulator").then((module) => module.flightSimulatorModule),
+  "pipe-puzzle": () => import("./pipe-puzzle").then((module) => module.pipePuzzleModule),
   "satellite-juggler": () => import("./satellite-juggler").then((module) => module.satelliteJugglerModule),
   "eclipse-chaser": () => import("./eclipse-chaser").then((module) => module.eclipseChaserModule),
   "star-garden": () => import("./star-garden").then((module) => module.starGardenModule),

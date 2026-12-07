@@ -32,6 +32,7 @@ export {
   calculateCircleArea,
   calculateDiameterForSpeed,
   calculatePoiseuilleFlow,
+  calculatePoiseuilleResistance,
   calculateReynoldsNumber,
   calculateSpeedFromFlow,
   isLaminar,
@@ -88,3 +89,4 @@ export {
   type KiteSpec,
   type KiteState,
 } from "./kite";
+export { LIGHT_PLANE, STALL_DRAG, STALL_LIFT, calculateFlightForces, stepFlight, type FlightControls, type FlightForces, type FlightSpec, type FlightState } from "./flight";

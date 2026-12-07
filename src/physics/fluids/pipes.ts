@@ -58,3 +58,14 @@ export function calculateReynoldsNumber(density: number, speed: number, diameter
 export function isLaminar(reynolds: number): boolean {
   return reynolds < LAMINAR_REYNOLDS_LIMIT;
 }
+
+/**
+ * Hydraulic resistance R = 8μL/(πr⁴) of a long round pipe in laminar flow, Pa·s/m³, so that ΔP = Q·R. Pipes end to
+ * end add their resistances; pipes side by side share one pressure difference and add their flows.
+ */
+export function calculatePoiseuilleResistance(diameterMeters: number, lengthMeters: number, viscosity: number): number {
+  assertPositive(diameterMeters, "diameterMeters");
+  assertPositive(lengthMeters, "lengthMeters");
+  assertPositive(viscosity, "viscosity");
+  return (8 * viscosity * lengthMeters) / (Math.PI * (diameterMeters / 2) ** 4);
+}

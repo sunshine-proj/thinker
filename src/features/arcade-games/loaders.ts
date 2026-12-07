@@ -7,9 +7,6 @@ import { LIVE_ARCADE_LOADERS } from "./liveArcade";
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const ARCADE_GAME_LOADERS: Readonly<Record<string, () => Promise<ArcadeGameDefinition<any>>>> = Object.freeze({
-  "splash-fountain-park": () => import("./splashFountainPark").then((module) => module.splashFountainPark),
-  "kite-festival": () => import("./kiteFestival").then((module) => module.kiteFestival),
-  "potion-racers": () => import("./potionRacers").then((module) => module.potionRacers),
   "radiation-goalie": () => import("./radiationGoalie").then((module) => module.radiationGoalie),
   "egg-crash-buddies": () => import("./eggCrashBuddies").then((module) => module.eggCrashBuddies),
   "sensor-spy-robot": () => import("./sensorSpyRobot").then((module) => module.sensorSpyRobot),

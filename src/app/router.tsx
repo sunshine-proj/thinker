@@ -12,11 +12,6 @@ const ProfilePage = lazy(() => import("../features/profile/ProfilePage").then((m
 const ElectronTrajectoryLabPage = lazy(() => import("../features/experiments/ElectronTrajectoryLabPage").then((module) => ({ default: module.ElectronTrajectoryLabPage })));
 const AchievementsPage = lazy(() => import("../features/achievements/AchievementsPage").then((module) => ({ default: module.AchievementsPage })));
 const ChallengesPage = lazy(() => import("../features/challenges/ChallengesPage").then((module) => ({ default: module.ChallengesPage })));
-const ShipDesignerPage = lazy(() => import("../features/games/ship-designer/ShipDesignerPage").then((module) => ({ default: module.ShipDesignerPage })));
-const WaterPressurePage = lazy(() => import("../features/games/water-pressure/WaterPressurePage").then((module) => ({ default: module.WaterPressurePage })));
-const FlightSimulatorPage = lazy(() => import("../features/games/flight-simulator/FlightSimulatorPage").then((module) => ({ default: module.FlightSimulatorPage })));
-const PipePuzzlePage = lazy(() => import("../features/games/pipe-puzzle/PipePuzzlePage").then((module) => ({ default: module.PipePuzzlePage })));
-const FloatingChallengePage = lazy(() => import("../features/games/floating-challenge/FloatingChallengePage").then((module) => ({ default: module.FloatingChallengePage })));
 const NuclearPuzzlePage = lazy(() => import("../features/games/nuclear-puzzle/NuclearPuzzlePage").then((module) => ({ default: module.NuclearPuzzlePage })));
 const HalfLifeChallengePage = lazy(() => import("../features/games/half-life-challenge/HalfLifeChallengePage").then((module) => ({ default: module.HalfLifeChallengePage })));
 const FusionSimulatorPage = lazy(() => import("../features/games/fusion-simulator/FusionSimulatorPage").then((module) => ({ default: module.FusionSimulatorPage })));
@@ -28,7 +23,6 @@ const TennisPhysicsPage = lazy(() => import("../features/games/tennis-physics/Te
 const CarSafetyEngineerPage = lazy(() => import("../features/games/car-safety-engineer/CarSafetyEngineerPage").then((module) => ({ default: module.CarSafetyEngineerPage })));
 const SmartphoneDetectivePage = lazy(() => import("../features/games/smartphone-detective/SmartphoneDetectivePage").then((module) => ({ default: module.SmartphoneDetectivePage })));
 const AmusementParkPhysicsPage = lazy(() => import("../features/games/amusement-park-physics/AmusementParkPhysicsPage").then((module) => ({ default: module.AmusementParkPhysicsPage })));
-const HoneyDropRacePage = lazy(() => import("../features/games/honey-drop-race/HoneyDropRacePage").then((module) => ({ default: module.HoneyDropRacePage })));
 const ReactorOperatorPage = lazy(() => import("../features/games/reactor-operator/ReactorOperatorPage").then((module) => ({ default: module.ReactorOperatorPage })));
 const LiveGameRoute = lazy(() => import("../features/live-games/LiveGameRoute").then((module) => ({ default: module.LiveGameRoute })));
 const ThoughtExperimentsPage = lazy(() => import("../features/thought-experiments/ThoughtExperimentsPage").then((module) => ({ default: module.ThoughtExperimentsPage })));
@@ -62,26 +56,6 @@ export const router = createBrowserRouter([
       { path: "games", element: <GamesHubPage /> },
       { path: "games/:gameId", element: <ArcadeGameRoute /> },
       { path: "worlds", element: <PhysicsWorldsPage /> },
-      {
-        path: "worlds/fluids/ship-designer",
-        element: <ShipDesignerPage />,
-      },
-      {
-        path: "worlds/fluids/water-pressure",
-        element: <WaterPressurePage />,
-      },
-      {
-        path: "worlds/fluids/flight-simulator",
-        element: <FlightSimulatorPage />,
-      },
-      {
-        path: "worlds/fluids/pipe-puzzle",
-        element: <PipePuzzlePage />,
-      },
-      {
-        path: "worlds/fluids/floating-challenge",
-        element: <FloatingChallengePage />,
-      },
       {
         path: "worlds/nuclear/nuclear-puzzle",
         element: <NuclearPuzzlePage />,
@@ -125,10 +99,6 @@ export const router = createBrowserRouter([
       {
         path: "worlds/everyday/amusement-park-physics",
         element: <AmusementParkPhysicsPage />,
-      },
-      {
-        path: "worlds/fluids/honey-drop-race",
-        element: <HoneyDropRacePage />,
       },
       {
         path: "worlds/nuclear/reactor-operator",

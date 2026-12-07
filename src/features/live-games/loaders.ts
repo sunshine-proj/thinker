@@ -10,7 +10,6 @@ import type { LiveGameDefinition } from "../../game-engine/live/liveTypes";
 type AnyLive = LiveGameDefinition<any>;
 
 export const LIVE_GAME_LOADERS: Readonly<Record<string, { readonly worldId: string; readonly load: () => Promise<AnyLive> }>> = Object.freeze({
-  "ship-designer": { worldId: "fluids", load: () => import("./shipLive").then((module) => module.shipLive) },
   "reactor-operator": { worldId: "nuclear", load: () => import("./reactorLive").then((module) => module.reactorLive) },
   "basketball-challenge": { worldId: "everyday", load: () => import("./basketballLive").then((module) => module.basketballLive) },
 });

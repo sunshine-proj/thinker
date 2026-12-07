@@ -10,13 +10,12 @@ import { LIVE_GAME_LOADERS } from "../../src/features/live-games/loaders";
 import { LIVE_GAMES } from "../../src/features/live-games";
 import { basketballLive } from "../../src/features/live-games/basketballLive";
 import { reactorLive, reactivityFor } from "../../src/features/live-games/reactorLive";
-import { bargeCondition, shipLive } from "../../src/features/live-games/shipLive";
 import { STANDARD_GRAVITY } from "../../src/physics/core";
 
 describe("live games registry", () => {
   it("has one flagship live game per physics world, each linked from its classic game", () => {
     // These lost theirs when those games were rebuilt in 3D (Phases 13 and 14).
-    const rebuilt = new Set(["astronomy", "electromagnetism", "mechanics", "modern-physics", "optics", "thermodynamics", "waves"]);
+    const rebuilt = new Set(["astronomy", "electromagnetism", "fluids", "mechanics", "modern-physics", "optics", "thermodynamics", "waves"]);
     expect(new Set(LIVE_GAMES.map((game) => game.worldId))).toEqual(new Set(PHYSICS_WORLDS.map((world) => world.id).filter((id) => !rebuilt.has(id))));
     for (const game of LIVE_GAMES) {
       expect(game.relatedGameId).toBeTruthy();
@@ -34,22 +33,6 @@ const expectWin = (result: { verdict: { status: string; message: string } }) => 
 };
 
 describe("every live level can be won by a sensible player", () => {
-  it("Ship Designer Live: balanced loading wins; one-sided loading capsizes", () => {
-    [30, 80, 120, 20, 50, 60, 100, 90, 110, 130].forEach((tonnes, level) => {
-      let loaded = 0;
-      const result = runLiveGame(shipLive, level, () => {
-        const press = loaded < tonnes ? ["load"] : [];
-        loaded += press.length ? 10 : 0;
-        return { values: { mass: 10, offset: 0 }, press };
-      }, 30);
-      expectWin(result);
-    });
-    expect(bargeCondition([{ massKg: 15_000, offset: 2.5 }, { massKg: 15_000, offset: 2.5 }]).heel).toBeGreaterThan(5);
-    let count = 0;
-    const tipped = runLiveGame(shipLive, 2, () => ({ values: { mass: 15, offset: 2.5 }, press: count++ < 20 ? ["load"] : [] }), 30);
-    expect(tipped.verdict.status).toBe("lost");
-  });
-
   it("Reactor Operator Live: withdraw to a 20 s period, then trim to critical", () => {
     const critical = 100 / 3;
     const insertionFor = (rho: number) => ((0.01 - rho) / 0.03) * 100;
@@ -94,15 +77,15 @@ describe("live game page", () => {
     );
 
   it("renders levels, controls and a link back to the classic game", async () => {
-    renderLive("/worlds/fluids/ship-designer/live");
-    expect(await screen.findByRole("heading", { level: 1, name: "Ship Designer Live" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /classic round-based version/ }).getAttribute("href")).toBe("/worlds/fluids/ship-designer");
+    renderLive("/worlds/nuclear/reactor-operator/live");
+    expect(await screen.findByRole("heading", { level: 1, name: "Reactor Operator Live" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /classic round-based version/ }).getAttribute("href")).toBe("/worlds/nuclear/reactor-operator");
     fireEvent.click(screen.getByRole("button", { name: /^2\. / }));
     expect(screen.getByText(/Ready\. Press Start/)).toBeTruthy();
   });
 
   it("updates live sliders", async () => {
-    renderLive("/worlds/fluids/ship-designer/live");
+    renderLive("/worlds/nuclear/reactor-operator/live");
     const [slider] = await screen.findAllByRole("slider");
     fireEvent.change(slider!, { target: { value: slider!.getAttribute("max") } });
     expect((slider as HTMLInputElement).value).toBe(slider!.getAttribute("max"));
@@ -111,7 +94,7 @@ describe("live game page", () => {
   it("shows not-found for a game without a live version or a wrong world", async () => {
     renderLive("/worlds/mechanics/bridge-builder/live");
     expect(screen.queryByRole("heading", { name: /Live/ })).toBeNull();
-    renderLive("/worlds/mechanics/ship-designer/live");
+    renderLive("/worlds/mechanics/reactor-operator/live");
     expect(screen.queryByText("Loading the game…")).toBeNull();
   });
 

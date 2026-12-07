@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { suggestHarderChallenge } from "../../src/game-engine/progression/recommendations";
 import { bestStarsByGame, calculateRoundStars, totalStars } from "../../src/game-engine/scoring/stars";
 import { PHYSICS_WORLDS } from "../../src/data/games/gameCatalog";
-import { FLOAT_META } from "../../src/features/games/floating-challenge/floatingChallenge";
-import { FloatingChallengePage } from "../../src/features/games/floating-challenge/FloatingChallengePage";
+import { BIKE_META } from "../../src/features/games/bicycle-physics/bicyclePhysics";
+import { BicyclePhysicsPage } from "../../src/features/games/bicycle-physics/BicyclePhysicsPage";
 import { firstSentence, writePreferences } from "../../src/services/preferences";
 import { useProgressStore } from "../../src/store/progressStore";
 import { press, setPrediction, setSlider, startGame } from "../helpers/roundGame";
@@ -41,37 +41,37 @@ describe("harder challenge suggestion", () => {
 function playRound(sliders: Record<string, number>, prediction: number) {
   for (const [label, value] of Object.entries(sliders)) setSlider(label, value);
   setPrediction(String(prediction));
-  press(FLOAT_META.submitLabel);
+  press(BIKE_META.submitLabel);
 }
 
 describe("round game page with hints, stars and a celebration", () => {
   it("reveals three hint levels, lowers the stars, and celebrates completion with stars saved", async () => {
-    render(<MemoryRouter><FloatingChallengePage /></MemoryRouter>);
+    render(<MemoryRouter><BicyclePhysicsPage /></MemoryRouter>);
     startGame();
     fireEvent.click(screen.getByRole("button", { name: "Need a nudge?" }));
     expect(screen.getByText(/Hint 1 · Nudge/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: /Show the formula/ }));
     fireEvent.click(screen.getByRole("button", { name: /Show a worked step/ }));
-    playRound({ "Block density": 300 }, 300);
+    playRound({ "Rear sprocket teeth": 22 }, 21.8);
     expect(screen.getByRole("img", { name: "1 of 3 stars" })).toBeTruthy();
-    press(FLOAT_META.nextLabel);
-    playRound({ "Wall thickness": 10.9 }, 10.85);
+    press(BIKE_META.nextLabel);
+    playRound({ Speed: 12.4 }, 12.4);
     expect(screen.getByRole("img", { name: "3 of 3 stars" })).toBeTruthy();
-    press(FLOAT_META.nextLabel);
-    playRound({ "Salt water density": 1178 }, 1177.8);
+    press(BIKE_META.nextLabel);
+    playRound({ "Drag area C_dA": 0.25 }, 0.247);
 
     const celebration = await screen.findByRole("region", { name: /every round solved/ });
     expect(celebration.textContent).toMatch(/Key idea:/);
     expect(screen.getByRole("img", { name: "7 of 9 stars" })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Try a harder challenge/ })).toBeTruthy();
-    await waitFor(() => expect(useProgressStore.getState().results[0]).toMatchObject({ gameId: "floating-challenge", stars: 7, maxStars: 9 }));
+    await waitFor(() => expect(useProgressStore.getState().results[0]).toMatchObject({ gameId: "bicycle-physics", stars: 7, maxStars: 9 }));
   });
 
   it("shortens the text and opens the first hint on beginner rounds for younger learners", () => {
     writePreferences({ youngerLearner: true });
-    render(<MemoryRouter><FloatingChallengePage /></MemoryRouter>);
-    expect(screen.getByText(firstSentence(FLOAT_META.introduction))).toBeTruthy();
-    expect(screen.queryByText(FLOAT_META.introduction)).toBeNull();
+    render(<MemoryRouter><BicyclePhysicsPage /></MemoryRouter>);
+    expect(screen.getByText(firstSentence(BIKE_META.introduction))).toBeTruthy();
+    expect(screen.queryByText(BIKE_META.introduction)).toBeNull();
     expect(screen.getByText(/Hint 1 · Nudge/)).toBeTruthy();
     expect(screen.getByText("Read the full explanation")).toBeTruthy();
     writePreferences({ youngerLearner: false });

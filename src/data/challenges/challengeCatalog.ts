@@ -133,9 +133,10 @@ export const CHALLENGES: readonly ChallengeDefinition[] = Object.freeze([
   {
     id: "cargo-captain",
     title: "Cargo captain",
-    description: "Design a ship with maximum cargo capacity: score at least 240 in Ship Designer, loading the barge to its line while it stays upright.",
-    requirement: { kind: "game-score", gameId: "ship-designer", minimumScore: 240 },
-    path: "/worlds/fluids/ship-designer",
+    description: "Find the river barge's maximum cargo capacity: load it to its limit and keep it upright in Pirate Cargo Ship (level 20).",
+    // A good score in Ship Designer, which the pirate ship took in, still counts.
+    requirement: { kind: "game-level", gameId: "pirate-cargo-ship", level: 20, before: { gameId: "ship-designer", minimumScore: 240 } },
+    path: "/games/pirate-cargo-ship",
   },
   {
     id: "decay-detective",

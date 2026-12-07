@@ -68,8 +68,8 @@ describe("live games in the arcade shell", () => {
     expect(result.stars).toBeGreaterThan(0);
   });
 
-  it("all 11 games load with ten levels, match their catalog entry, and draw every level", async () => {
-    expect(Object.keys(LIVE_ARCADE_LOADERS)).toHaveLength(11);
+  it("all 7 games load with ten levels, match their catalog entry, and draw every level", async () => {
+    expect(Object.keys(LIVE_ARCADE_LOADERS)).toHaveLength(7);
     const target: Record<string, unknown> = {};
     const context = new Proxy(target, {
       get: (object, key) => (key in object ? object[key as string] : key === "measureText" ? (text: string) => ({ width: text.length * 7 }) : key === "createLinearGradient" || key === "createRadialGradient" ? () => ({ addColorStop: () => undefined }) : () => undefined),

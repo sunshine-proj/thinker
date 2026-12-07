@@ -59,12 +59,12 @@ test.describe("progress", () => {
 });
 
 test.describe("live game on a phone-sized screen", () => {
-  test("plays Ship Designer Live with touch controls and no sideways scrolling", async ({ page }) => {
-    await page.goto("/worlds/fluids/ship-designer/live");
-    await expect(page.getByRole("heading", { level: 1, name: "Ship Designer Live" })).toBeVisible();
+  test("plays Reactor Operator Live with touch controls and no sideways scrolling", async ({ page }) => {
+    await page.goto("/worlds/nuclear/reactor-operator/live");
+    await expect(page.getByRole("heading", { level: 1, name: "Reactor Operator Live" })).toBeVisible();
     await expect(page.locator("canvas.live-game__canvas")).toBeVisible();
-    await page.getByRole("button", { name: "Start" }).click();
-    await page.getByRole("slider", { name: "Crate mass" }).fill("8");
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByRole("slider", { name: "Control rod insertion" }).fill("34");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
   });

@@ -10,9 +10,7 @@ import { PLAYGROUND_GAMES } from "../../src/features/playground-games";
 import { ArcadeGameRoute } from "../../src/features/arcade-games/ArcadeGameRoute";
 import { CASES, CLOCKS, dateFind, fossilDetective, type FossilState } from "../../src/features/playground-games/fossilDetective";
 import { PUZZLES, isotopePuzzle, type IsotopeState } from "../../src/features/playground-games/isotopePuzzle";
-import { CONTESTS, glide, paperPlaneContest } from "../../src/features/playground-games/paperPlaneContest";
 import { CLASSICAL_KELVIN, STAR_ORDERS, fusionRate, starFurnace } from "../../src/features/playground-games/starFurnace";
-import { DIVES, NEUTRAL_BALLAST, submarineExplorer, type SubState } from "../../src/features/playground-games/submarineExplorer";
 import { GARDENS, simulateThrow, waterBalloonFight, type WaterState } from "../../src/features/playground-games/waterBalloonFight";
 import { calculateStarEnergy, planetPosition, stepProbe } from "../../src/physics/astronomy";
 import { STABLE_LIGHT_NUCLEI, calculateCoulombBarrierMeV, calculateGamowEnergyKeV, calculateGamowPeakKeV, calculateTunnellingRateFactor, classifyLightNucleus, elementSymbol } from "../../src/physics/nuclear";
@@ -21,7 +19,7 @@ import { STABLE_LIGHT_NUCLEI, calculateCoulombBarrierMeV, calculateGamowEnergyKe
 const ALL_LEVELS = Array.from({ length: 10 }, (_, level) => level);
 const won = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("won");
 const lost = (result: { verdict: { status: string; message: string } }) => expect(result.verdict.status, result.verdict.message).toBe("lost");
-const NEW_GAMES = ["submarine-explorer", "paper-plane-contest", "isotope-puzzle", "fossil-detective", "star-furnace", "water-balloon-fight"];
+const NEW_GAMES = ["isotope-puzzle", "fossil-detective", "star-furnace", "water-balloon-fight"];
 
 describe("Phase 9 physics, part three", () => {
   it("gravity assist: energy is conserved around the star alone, and a flyby can raise it", () => {
@@ -60,25 +58,7 @@ describe("Phase 9 physics, part three", () => {
     expect(elementSymbol(10)).toBe("Ne");
     expect(() => classifyLightNucleus(13, 13)).toThrow(RangeError);
   });
-
-  it("gliding: distance = height × L/D; too steep stalls", () => {
-    const flight = glide(0, 5, 6);
-    expect(flight.distance).toBeCloseTo(CONTESTS[0]!.launchHeight * flight.ratio, 12);
-    expect(glide(0, 5, 18).stalled).toBe(true);
-    expect(glide(1, 8, 7).ratio).toBeGreaterThan(glide(1, 2, 7).ratio);
-  });
-
 });
-
-function submarinePlan(level: number) {
-  const dive = DIVES[level]!;
-  return (_t: number, s: SubState) => {
-    const target = dive.stations[Math.min(s.station, dive.stations.length - 1)]!.depth;
-    const want = Math.max(-0.8, Math.min(0.8, (target - s.depth) / 8));
-    const set = NEUTRAL_BALLAST + 157 * Math.sign(want) * want * want + 300 * (want - s.velocity);
-    return { held: s.ballast < set - 2 ? ["flood"] : s.ballast > set + 2 ? ["blow"] : [] };
-  };
-}
 
 /** A throw that lands on each bucket: for each angle, bisect on speed. */
 function throwFor(level: number, target: number): { angle: number; speed: number } {
@@ -98,30 +78,6 @@ function throwFor(level: number, target: number): { angle: number; speed: number
 }
 
 describe("every level of the last playground games can be won, and failures happen", () => {
-  it("Submarine Explorer: steady ballast control visits every creature; flooding nonstop is crushed or bumps", () => {
-    for (const level of ALL_LEVELS) won(runLiveGame(submarineExplorer, level, submarinePlan(level), 600));
-    lost(runLiveGame(submarineExplorer, 2, () => ({ held: ["flood"] }), 600));
-    lost(runLiveGame(submarineExplorer, 0, () => ({ held: ["flood"] }), 600));
-  });
-
-  it("Paper Plane Contest: good wings reach each target; a stall drops short", () => {
-    const pick = (level: number) => {
-      for (let aspect = 1; aspect <= 8; aspect += 0.1) for (let angle = 0; angle <= 20; angle += 0.1) {
-        const distance = glide(level, aspect, angle).distance;
-        const zone = CONTESTS[level]!.zone;
-        if (distance >= zone[0] + 0.3 && distance <= zone[1] - 0.3) return { aspect: Math.round(aspect * 10) / 10, angle: Math.round(angle * 10) / 10 };
-      }
-      throw new Error("no plane");
-    };
-    for (const level of ALL_LEVELS) {
-      const values = pick(level);
-      won(runLiveGame(paperPlaneContest, level, () => ({ values, press: ["throw"] }), 5));
-    }
-    expect(glide(1, 2, 7).distance).toBeLessThan(CONTESTS[1]!.zone[0]);
-    const stall = runLiveGame(paperPlaneContest, 0, (_t, s) => ({ values: { aspect: 5, angle: 19 }, press: s.flight ? [] : ["throw"] }), 4);
-    expect(stall.verdict.message).toMatch(/stalled/);
-  });
-
   it("Isotope Puzzle: balanced nuclei are stable; too many pops lose", () => {
     // [protons, neutrons] for each order: the stated nucleus, or a measured stable one that fits it.
     const builds = PUZZLES.map((puzzle) =>
@@ -188,7 +144,7 @@ describe("the last playground games are wired in", () => {
       expect(game!.levels.length).toBeGreaterThanOrEqual(10);
     }
     // Rebuilt 3D games leave the playground (ROADMAP tasks 254, 280–307).
-    expect(PLAYGROUND_GAMES).toHaveLength(8);
+    expect(PLAYGROUND_GAMES).toHaveLength(5);
   });
 
   it("renders a game page", async () => {

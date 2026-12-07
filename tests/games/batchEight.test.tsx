@@ -1,10 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { BEST_GLIDE_RATIO, BEST_GLIDE_SPEED, FLIGHT_META, FLIGHT_ROUNDS, STALL_SPEED, runFlight, type FlightRound } from "../../src/features/games/flight-simulator/flightSimulator";
-import { FlightSimulatorPage } from "../../src/features/games/flight-simulator/FlightSimulatorPage";
-import { PIPE_META, PIPE_ROUNDS, runPipe, type PipeRound } from "../../src/features/games/pipe-puzzle/pipePuzzle";
-import { PipePuzzlePage } from "../../src/features/games/pipe-puzzle/PipePuzzlePage";
-import { FLOAT_META, FLOAT_ROUNDS, runFloat, type FloatRound } from "../../src/features/games/floating-challenge/floatingChallenge";
-import { FloatingChallengePage } from "../../src/features/games/floating-challenge/FloatingChallengePage";
 import { FISSION_Q, HELIUM_BINDING, NUCLEAR_META, NUCLEAR_ROUNDS, PEAK_VALUE, bindingPerNucleonAt, runNuclear, type NuclearRound } from "../../src/features/games/nuclear-puzzle/nuclearPuzzle";
 import { NuclearPuzzlePage } from "../../src/features/games/nuclear-puzzle/NuclearPuzzlePage";
 import { HALF_LIFE_META, HALF_LIFE_ROUNDS, runHalfLife, type HalfLifeRound } from "../../src/features/games/half-life-challenge/halfLifeChallenge";
@@ -20,119 +14,12 @@ import { BicyclePhysicsPage } from "../../src/features/games/bicycle-physics/Bic
 import { PHYSICS_WORLDS, findCatalogEntry } from "../../src/data/games/gameCatalog";
 import { checkGuards, playThrough } from "../helpers/playthrough";
 
-const [takeoff, angle, glide] = FLIGHT_ROUNDS as [FlightRound, FlightRound, FlightRound];
-const [nozzle, venturi, oil] = PIPE_ROUNDS as [PipeRound, PipeRound, PipeRound];
-const [block, shell, egg] = FLOAT_ROUNDS as [FloatRound, FloatRound, FloatRound];
 const [peak, helium, fission] = NUCLEAR_ROUNDS as [NuclearRound, NuclearRound, NuclearRound];
 const [chain, readings, mixture] = HALF_LIFE_ROUNDS as [HalfLifeRound, HalfLifeRound, HalfLifeRound];
 const [barrier, temperature, fuel] = FUSION_ROUNDS as [FusionRound, FusionRound, FusionRound];
 const [sun, hydrogen, reaction] = ENERGY_ROUNDS as [EnergyRound, EnergyRound, EnergyRound];
 const [identify, daughter, series] = ISOTOPE_ROUNDS as [IsotopeRound, IsotopeRound, IsotopeRound];
 const [gear, climb, aero] = BIKE_ROUNDS as [BikeRound, BikeRound, BikeRound];
-
-describe("Flight Simulator (worked by hand)", () => {
-  it("round 1: the stall speed is 25.0 m/s so 25.5–26.5 m/s lifts off efficiently", () => {
-    expect(STALL_SPEED).toBeCloseTo(25.0, 1);
-    expect(runFlight(takeoff, { cl: 1.6, speed: 26 }).success).toBe(true);
-    expect(runFlight(takeoff, { cl: 1.6, speed: 20 }).feedback).toMatch(/cannot leave the ground/);
-    expect(runFlight(takeoff, { cl: 1.6, speed: 40 }).feedback).toMatch(/needlessly long/);
-  });
-  it("round 2: 7.1° gives C_L = 0.63 at 40 m/s; 20° stalls", () => {
-    const ok = runFlight(angle, { speed: 40, angle: 7.1 });
-    expect(ok.requiredLiftCoefficient).toBeCloseTo(0.6254, 3);
-    expect(ok.success).toBe(true);
-    expect(runFlight(angle, { speed: 40, angle: 3 }).feedback).toMatch(/sinks/);
-    expect(runFlight(angle, { speed: 40, angle: 12 }).feedback).toMatch(/climbs/);
-    const stalled = runFlight(angle, { speed: 40, angle: 20 });
-    expect(stalled.stalled).toBe(true);
-    expect(stalled.feedback).toMatch(/stall angle/);
-  });
-  it("round 3: the best glide is L/D 12.9 at 35.9 m/s; below 25 m/s the wing stalls", () => {
-    expect(BEST_GLIDE_SPEED).toBeCloseTo(35.9, 1);
-    expect(BEST_GLIDE_RATIO).toBeCloseTo(12.94, 1);
-    expect(runFlight(glide, { speed: 36 }).success).toBe(true);
-    expect(runFlight(glide, { speed: 50 }).feedback).toMatch(/too fast/);
-    expect(runFlight(glide, { speed: 27 }).feedback).toMatch(/too slow/);
-    expect(runFlight(glide, { speed: 22 }).feedback).toMatch(/stalls/);
-  });
-  it("guards and plays through", async () => {
-    checkGuards(FlightSimulatorPage, FLIGHT_META, { sliders: { "Takeoff speed": 20 }, prediction: 25, feedback: /cannot leave the ground/ });
-  });
-  it("completes", async () => {
-    await playThrough(FlightSimulatorPage, FLIGHT_META, [
-      { sliders: { "Takeoff speed": 26 }, prediction: 25 },
-      { sliders: { "Angle of attack": 7.1 }, prediction: 7.1 },
-      { sliders: { Airspeed: 36 }, prediction: 35.9 },
-    ]);
-  });
-});
-
-describe("Pipe Puzzle (worked by hand)", () => {
-  it("round 1: 11.3 mm gives 20 m/s from 2 L/s", () => {
-    const o = runPipe(nozzle, { flow: 2, diameter: 11.3 });
-    expect(o.speed).toBeCloseTo(19.94, 1);
-    expect(o.success).toBe(true);
-    expect(runPipe(nozzle, { flow: 2, diameter: 20 }).feedback).toMatch(/too slow/);
-    expect(runPipe(nozzle, { flow: 2, diameter: 6 }).feedback).toMatch(/too fast/);
-  });
-  it("round 2: a 26.2 mm throat drops the pressure by 40 kPa", () => {
-    const o = runPipe(venturi, { flow: 5, pipe: 50, diameter: 26.2 });
-    expect(o.measured / 1000).toBeCloseTo(40, 0);
-    expect(o.success).toBe(true);
-    expect(runPipe(venturi, { flow: 5, pipe: 50, diameter: 40 }).feedback).toMatch(/too small/);
-    expect(runPipe(venturi, { flow: 5, pipe: 50, diameter: 15 }).feedback).toMatch(/too large/);
-  });
-  it("round 3: a 30 mm oil pipe carries 1 L/s at Re = 378; a wide pipe goes turbulent", () => {
-    const o = runPipe(oil, { length: 10, pressure: 50, diameter: 30 });
-    expect(o.measured * 1000).toBeCloseTo(0.99, 1);
-    expect(o.reynolds).toBeCloseTo(378, -1);
-    expect(o.success).toBe(true);
-    expect(runPipe(oil, { length: 10, pressure: 50, diameter: 40 }).feedback).toMatch(/too much/);
-    expect(runPipe(oil, { length: 10, pressure: 50, diameter: 60 }).feedback).toMatch(/turbulent/);
-    expect(runPipe(oil, { length: 10, pressure: 50, diameter: 20 }).feedback).toMatch(/too little/);
-  });
-  it("guards and plays through", async () => {
-    checkGuards(PipePuzzlePage, PIPE_META, { sliders: { "Nozzle diameter": 20 }, prediction: 11, feedback: /too slow/ });
-  });
-  it("completes", async () => {
-    await playThrough(PipePuzzlePage, PIPE_META, [
-      { sliders: { "Nozzle diameter": 11.3 }, prediction: 11.28 },
-      { sliders: { "Throat diameter": 26.2 }, prediction: 26.2 },
-      { sliders: { "Pipe diameter": 30 }, prediction: 30 },
-    ]);
-  });
-});
-
-describe("Floating Challenge (worked by hand)", () => {
-  it("round 1: 300 kg/m³ floats 30 % submerged; denser sinks deeper", () => {
-    expect(runFloat(block, { fluid: 1000, density: 300 }).success).toBe(true);
-    expect(runFloat(block, { fluid: 1000, density: 800 }).feedback).toMatch(/too deep/);
-    expect(runFloat(block, { fluid: 1000, density: 100 }).feedback).toMatch(/too high/);
-    expect(runFloat(block, { fluid: 1000, density: 1100 }).feedback).toMatch(/sinks/);
-  });
-  it("round 2: a 10.9 mm steel shell floats half submerged; a thick shell sinks", () => {
-    const ok = runFloat(shell, { fluid: 1000, thickness: 10.9 });
-    expect(ok.objectDensity).toBeCloseTo(500, -1);
-    expect(ok.success).toBe(true);
-    expect(runFloat(shell, { fluid: 1000, thickness: 50 }).floating).toBe(false);
-    expect(runFloat(shell, { fluid: 1000, thickness: 5 }).feedback).toMatch(/too high/);
-  });
-  it("round 3: an egg floats 90 % submerged in 1178 kg/m³ brine and sinks in fresh water", () => {
-    expect(runFloat(egg, { egg: 1060, fluid: 1178 }).success).toBe(true);
-    expect(runFloat(egg, { egg: 1060, fluid: 1000 }).floating).toBe(false);
-    expect(runFloat(egg, { egg: 1060, fluid: 1300 }).feedback).toMatch(/too high/);
-  });
-  it("guards and plays through", async () => {
-    checkGuards(FloatingChallengePage, FLOAT_META, { sliders: { "Block density": 800 }, prediction: 300, feedback: /too deep/ });
-  });
-  it("completes", async () => {
-    await playThrough(FloatingChallengePage, FLOAT_META, [
-      { sliders: { "Block density": 300 }, prediction: 300 },
-      { sliders: { "Wall thickness": 10.9 }, prediction: 10.85 },
-      { sliders: { "Salt water density": 1178 }, prediction: 1177.8 },
-    ]);
-  });
-});
 
 describe("Nuclear Puzzle (worked by hand)", () => {
   it("round 1: the curve peaks near A = 56–62 at about 8.8 MeV; light and heavy nuclei are far below", () => {
@@ -334,10 +221,9 @@ describe("Bicycle Physics (worked by hand)", () => {
 
 describe("catalog", () => {
   it("lists the round-based games of this batch and drops them from coming soon", () => {
-    for (const id of ["flight-simulator", "pipe-puzzle", "floating-challenge", "nuclear-puzzle", "half-life-challenge", "fusion-simulator", "energy-detective", "isotope-explorer", "bicycle-physics"]) {
+    for (const id of ["nuclear-puzzle", "half-life-challenge", "fusion-simulator", "energy-detective", "isotope-explorer", "bicycle-physics"]) {
       expect(findCatalogEntry(id)?.kind).toBe("game");
     }
-    expect(PHYSICS_WORLDS.find((w) => w.id === "fluids")!.comingSoon).toEqual([]);
     expect(PHYSICS_WORLDS.find((w) => w.id === "nuclear")!.comingSoon).toEqual([]);
     expect(PHYSICS_WORLDS.find((w) => w.id === "everyday")!.comingSoon).toEqual([]);
   });
